@@ -1,0 +1,54 @@
+import 'package:clerk_auth/clerk_auth.dart';
+import '../models/user_role.dart';
+
+/// Service abstraction for interacting with Clerk authentication and reading user metadata.
+///
+/// NOTE ON CLERK FLUTTER MATURITY:
+/// The `clerk_flutter` SDK is a community-maintained package in active beta (v0.0.18-beta).
+/// API surface and object models may evolve across releases. This service abstracts
+/// direct SDK calls so changes can be maintained in a single place.
+class AuthService {
+  /// Extracts the dynamically assigned [UserRole] from a Clerk [User] object.
+  /// Reads directly from `user.publicMetadata['role']`.
+  static UserRole getUserRole(User? user) {
+    if (user == null) return UserRole.unknown;
+
+    try {
+      final metadata = user.publicMetadata;
+      if (metadata != null && metadata.containsKey('role')) {
+        final roleVal = metadata['role']?.toString();
+        return UserRole.fromString(roleVal);
+      }
+    } catch (_) {
+      // Fallback if metadata structure varies across beta versions
+    }
+
+    return UserRole.patient; // Default expectation for kiosk users
+  }
+
+  /// Extracts the primary email address or identifier of the user.
+  static String getUserEmail(User? user) {
+    if (user == null) return 'guest@jivya.health';
+    
+    if (user.email != null && user.email!.isNotEmpty) {
+      return user.email!;
+    }
+
+    if (user.username != null && user.username!.isNotEmpty) {
+      return user.username!;
+    }
+
+    return user.id;
+  }
+
+  /// Formats user's display name
+  static String getUserDisplayName(User? user) {
+    if (user == null) return 'Patient Guest';
+
+    if (user.hasName) {
+      return user.name;
+    }
+
+    return getUserEmail(user);
+  }
+}

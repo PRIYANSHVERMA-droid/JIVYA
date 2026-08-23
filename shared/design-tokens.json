@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "name": "Jivya Design System Tokens",
+  "version": "1.0.0",
+  "tokens": {
+    "color": {
+      "brand": {
+        "primary": { "value": "#0284c7", "description": "Sky 600 - Main medical accent" },
+        "primary-dark": { "value": "#0369a1", "description": "Sky 700 - Hover & active state" },
+        "primary-light": { "value": "#e0f2fe", "description": "Sky 100 - Background tint" },
+        "secondary": { "value": "#0f766e", "description": "Teal 700 - Clinical secondary" },
+        "accent": { "value": "#6366f1", "description": "Indigo 500 - Highlight color" }
+      },
+      "roles": {
+        "doctor": { "value": "#2563eb", "description": "Blue 600 - Doctor dashboard badge" },
+        "admin": { "value": "#7c3aed", "description": "Violet 600 - Admin dashboard badge" },
+        "patient": { "value": "#059669", "description": "Emerald 600 - Patient kiosk badge" }
+      },
+      "feedback": {
+        "success": { "value": "#16a34a", "description": "Green 600" },
+        "warning": { "value": "#d97706", "description": "Amber 600" },
+        "error": { "value": "#dc2626", "description": "Red 600" },
+        "info": { "value": "#2563eb", "description": "Blue 600" }
+      },
+      "neutral": {
+        "bg-page": { "value": "#f8fafc", "description": "Slate 50" },
+        "bg-surface": { "value": "#ffffff", "description": "White" },
+        "text-primary": { "value": "#0f172a", "description": "Slate 900" },
+        "text-secondary": { "value": "#475569", "description": "Slate 600" },
+        "border": { "value": "#e2e8f0", "description": "Slate 200" }
+      }
+    },
+    "typography": {
+      "fontFamily": {
+        "sans": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+      },
+      "fontSize": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.125rem",
+        "xl": "1.25rem",
+        "2xl": "1.5rem",
+        "3xl": "1.875rem",
+        "4xl": "2.25rem"
+      }
+    },
+    "spacing": {
+      "xs": "4px",
+      "sm": "8px",
+      "md": "16px",
+      "lg": "24px",
+      "xl": "32px",
+      "2xl": "48px"
+    },
+    "borderRadius": {
+      "sm": "4px",
+      "md": "8px",
+      "lg": "12px",
+      "xl": "16px",
+      "full": "9999px"
+    }
+  }
+}

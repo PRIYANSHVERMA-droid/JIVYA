@@ -1,0 +1,11 @@
+{
+  "name": "Jivya Patient Kiosk",
+  "short_name": "Jivya Kiosk",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0284C7",
+  "theme_color": "#0284C7",
+  "description": "Jivya Patient Kiosk Self-Service Application",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
