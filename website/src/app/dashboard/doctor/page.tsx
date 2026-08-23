@@ -1,6 +1,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import Image from "next/image";
 import { Stethoscope, Activity, Users, Calendar, Clock, CheckCircle2 } from "lucide-react";
 
 export default async function DoctorDashboardPage() {
@@ -14,9 +15,13 @@ export default async function DoctorDashboardPage() {
       {/* Top Navbar */}
       <header className="px-6 lg:px-12 h-16 flex items-center justify-between border-b border-slate-200 bg-white">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm">
-            <Stethoscope className="w-5 h-5" />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="JIVYYA Logo"
+            width={36}
+            height={36}
+            className="rounded-lg object-contain"
+          />
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-lg text-slate-900">Jivyya Clinical Portal</span>

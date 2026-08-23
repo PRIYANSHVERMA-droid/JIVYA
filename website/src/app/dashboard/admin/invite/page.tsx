@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { UserPlus, ArrowLeft, Mail, Shield, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function AdminInvitePage() {
@@ -56,7 +57,14 @@ export default function AdminInvitePage() {
             <span>Back to Console</span>
           </Link>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <Image
+            src="/logo.png"
+            alt="JIVYYA Logo"
+            width={28}
+            height={28}
+            className="rounded-md object-contain"
+          />
           <span className="font-bold text-base text-slate-900">Jivyya Admin Console</span>
           <span className="text-xs uppercase px-2 py-0.5 bg-violet-100 text-violet-700 rounded-full font-semibold">
             Admin

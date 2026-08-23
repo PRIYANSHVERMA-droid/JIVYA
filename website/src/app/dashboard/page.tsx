@@ -1,6 +1,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { UserButton } from "@clerk/nextjs";
 import { AlertCircle, ShieldAlert, ArrowRight } from "lucide-react";
 
@@ -26,7 +27,16 @@ export default async function DashboardRedirectPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <header className="px-6 h-16 flex items-center justify-between border-b border-slate-200 bg-white">
-        <span className="font-bold text-lg text-slate-900">Jivyya &bull; Role Onboarding</span>
+        <div className="flex items-center gap-2.5">
+          <Image
+            src="/logo.png"
+            alt="JIVYYA Logo"
+            width={32}
+            height={32}
+            className="rounded-md object-contain"
+          />
+          <span className="font-bold text-lg text-slate-900">Jivyya &bull; Role Onboarding</span>
+        </div>
         <UserButton />
       </header>
 

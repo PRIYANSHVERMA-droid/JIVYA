@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 import { UserButton } from "@clerk/nextjs";
 import { Stethoscope, ShieldCheck, UserCheck, ArrowRight, Sparkles } from "lucide-react";
@@ -12,9 +13,14 @@ export default async function HomePage() {
       {/* Header */}
       <header className="px-6 lg:px-12 h-16 flex items-center justify-between border-b border-slate-200 bg-white/80 backdrop-blur-md sticky top-0 z-50">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center text-white shadow-sm">
-            <Stethoscope className="w-5 h-5" />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="JIVYYA Logo"
+            width={38}
+            height={38}
+            className="rounded-lg object-contain"
+            priority
+          />
           <span className="font-bold text-xl tracking-tight text-slate-900">JIVYYA</span>
           <span className="text-xs uppercase px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-medium">Healthcare</span>
         </div>

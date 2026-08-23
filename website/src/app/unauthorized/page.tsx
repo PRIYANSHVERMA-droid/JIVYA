@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { UserButton, SignOutButton } from "@clerk/nextjs";
 import { ShieldAlert, ArrowLeft, LogOut, Home } from "lucide-react";
 
@@ -18,7 +19,16 @@ export default async function UnauthorizedPage({ searchParams }: UnauthorizedPag
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
       <header className="px-6 h-16 flex items-center justify-between border-b border-slate-200 bg-white">
-        <span className="font-bold text-lg text-slate-900">Jivyya &bull; Access Control</span>
+        <div className="flex items-center gap-2.5">
+          <Image
+            src="/logo.png"
+            alt="JIVYYA Logo"
+            width={32}
+            height={32}
+            className="rounded-md object-contain"
+          />
+          <span className="font-bold text-lg text-slate-900">Jivyya &bull; Access Control</span>
+        </div>
         <UserButton />
       </header>
 
