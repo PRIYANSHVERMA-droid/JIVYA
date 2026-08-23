@@ -6,7 +6,7 @@ import { ShieldCheck, ShieldAlert, Server, Settings, Users, Key, CheckCircle2, U
 export default async function AdminDashboardPage() {
   const user = await currentUser();
   const role = (user?.publicMetadata?.role as string) || "admin";
-  const userEmail = user?.emailAddresses[0]?.emailAddress || "admin@jivya.health";
+  const userEmail = user?.emailAddresses[0]?.emailAddress || "admin@jivyya.com";
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -18,7 +18,7 @@ export default async function AdminDashboardPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-lg text-slate-900">Jivya Admin Console</span>
+              <span className="font-bold text-lg text-slate-900">Jivyya Admin Console</span>
               <span className="text-xs uppercase px-2 py-0.5 bg-violet-100 text-violet-700 rounded-full font-semibold">
                 Admin
               </span>

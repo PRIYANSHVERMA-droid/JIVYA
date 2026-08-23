@@ -6,7 +6,7 @@ import 'config/clerk_config.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/kiosk_home_screen.dart';
 
-/// Jivya Patient Kiosk Application Entrypoint
+/// Jivyya Patient Kiosk Application Entrypoint
 ///
 /// NOTE ON CLERK FLUTTER SDK MATURITY:
 /// Clerk's Flutter SDK (`clerk_flutter` and `clerk_auth`) is community-maintained
@@ -24,11 +24,11 @@ void main() async {
     // If .env is missing or invalid, fallback safely to --dart-define or defaults
   }
 
-  runApp(const JivyaKioskApp());
+  runApp(const JivyyaKioskApp());
 }
 
-class JivyaKioskApp extends StatelessWidget {
-  const JivyaKioskApp({super.key});
+class JivyyaKioskApp extends StatelessWidget {
+  const JivyyaKioskApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class JivyaKioskApp extends StatelessWidget {
         publishableKey: ClerkConfig.publishableKey,
       ),
       child: MaterialApp(
-        title: 'Jivya Patient Kiosk',
+        title: 'Jivyya Patient Kiosk',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,

@@ -22,7 +22,7 @@ class LoginScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Jivya Kiosk Header Brand
+                  // Jivyya Kiosk Header Brand
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -45,7 +45,7 @@ class LoginScreen extends StatelessWidget {
                   const SizedBox(height: 20),
 
                   const Text(
-                    'JIVYA PATIENT KIOSK',
+                    'JIVYYA PATIENT KIOSK',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,

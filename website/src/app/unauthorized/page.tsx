@@ -18,7 +18,7 @@ export default async function UnauthorizedPage({ searchParams }: UnauthorizedPag
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
       <header className="px-6 h-16 flex items-center justify-between border-b border-slate-200 bg-white">
-        <span className="font-bold text-lg text-slate-900">Jivya &bull; Access Control</span>
+        <span className="font-bold text-lg text-slate-900">Jivyya &bull; Access Control</span>
         <UserButton />
       </header>
 
@@ -38,7 +38,7 @@ export default async function UnauthorizedPage({ searchParams }: UnauthorizedPag
           </h1>
 
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            You do not have the required permissions to view this section of the Jivya Healthcare Portal.
+            You do not have the required permissions to view this section of the Jivyya Healthcare Portal.
           </p>
 
           {/* Role Status Matrix */}

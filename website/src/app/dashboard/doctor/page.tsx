@@ -6,7 +6,7 @@ import { Stethoscope, Activity, Users, Calendar, Clock, CheckCircle2 } from "luc
 export default async function DoctorDashboardPage() {
   const user = await currentUser();
   const role = (user?.publicMetadata?.role as string) || "doctor";
-  const userEmail = user?.emailAddresses[0]?.emailAddress || "doctor@jivya.health";
+  const userEmail = user?.emailAddresses[0]?.emailAddress || "doctor@jivyya.com";
   const displayName = user?.firstName ? `Dr. ${user.firstName} ${user.lastName || ""}` : userEmail;
 
   return (
@@ -19,7 +19,7 @@ export default async function DoctorDashboardPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-lg text-slate-900">Jivya Clinical Portal</span>
+              <span className="font-bold text-lg text-slate-900">Jivyya Clinical Portal</span>
               <span className="text-xs uppercase px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">
                 Doctor
               </span>

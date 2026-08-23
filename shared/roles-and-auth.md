@@ -1,6 +1,6 @@
-# Jivya Roles and Authentication Specification
+# Jivyya Roles and Authentication Specification
 
-This document defines the unified authentication and role-based access control (RBAC) model across all Jivya platforms (Next.js Website and Flutter Kiosk App) using **Clerk**.
+This document defines the unified authentication and role-based access control (RBAC) model across all Jivyya platforms (Next.js Website and Flutter Kiosk App) using **Clerk**.
 
 ---
 
@@ -16,7 +16,7 @@ This ensures:
 
 ## 2. User Roles
 
-Jivya supports three distinct user roles:
+Jivyya supports three distinct user roles:
 
 | Role | Target Platform | Primary Description | Access Route (Website) |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "name": "Jivya Design System Tokens",
+  "name": "Jivyya Design System Tokens",
   "version": "1.0.0",
   "tokens": {
     "color": {

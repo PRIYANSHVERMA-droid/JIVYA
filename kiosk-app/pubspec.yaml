@@ -1,5 +1,5 @@
 name: kiosk_app
-description: "Jivya Patient Kiosk Application with Clerk Authentication"
+description: "Jivyya Patient Kiosk Application with Clerk Authentication"
 publish_to: 'none'
 version: 1.0.0+1
 

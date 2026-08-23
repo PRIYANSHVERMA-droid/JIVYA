@@ -1,4 +1,4 @@
-# Jivya Patient Kiosk App (Flutter)
+# Jivyya Patient Kiosk App (Flutter)
 
 Patient-facing kiosk application built with Flutter, targeting Android tablets and Web. Integrated with Clerk for authentication and user identification.
 

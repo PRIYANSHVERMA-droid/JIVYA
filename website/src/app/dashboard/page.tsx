@@ -26,7 +26,7 @@ export default async function DashboardRedirectPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <header className="px-6 h-16 flex items-center justify-between border-b border-slate-200 bg-white">
-        <span className="font-bold text-lg text-slate-900">Jivya &bull; Role Onboarding</span>
+        <span className="font-bold text-lg text-slate-900">Jivyya &bull; Role Onboarding</span>
         <UserButton />
       </header>
 

@@ -15,7 +15,7 @@ export default async function HomePage() {
           <div className="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center text-white shadow-sm">
             <Stethoscope className="w-5 h-5" />
           </div>
-          <span className="font-bold text-xl tracking-tight text-slate-900">JIVYA</span>
+          <span className="font-bold text-xl tracking-tight text-slate-900">JIVYYA</span>
           <span className="text-xs uppercase px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-medium">Healthcare</span>
         </div>
 
@@ -141,7 +141,7 @@ export default async function HomePage() {
 
       {/* Footer */}
       <footer className="py-6 border-t border-slate-200 text-center text-xs text-slate-500 bg-white">
-        Jivya Healthcare Platform &bull; Monorepo Project Scaffold
+        Jivyya Healthcare Platform &bull; Monorepo Project Scaffold
       </footer>
     </div>
   );

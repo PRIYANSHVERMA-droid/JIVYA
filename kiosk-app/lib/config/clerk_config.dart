@@ -1,6 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-/// Configuration management for Clerk authentication in the Jivya Kiosk App.
+/// Configuration management for Clerk authentication in the Jivyya Kiosk App.
 ///
 /// Keys are obtained from Clerk Dashboard > API Keys (Manual Setup).
 /// Loaded securely from .env file or --dart-define compiler arguments.

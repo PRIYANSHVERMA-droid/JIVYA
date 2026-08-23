@@ -23,7 +23,7 @@ class KioskHomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: CustomAppBar(
-        title: 'JIVYA KIOSK',
+        title: 'JIVYYA KIOSK',
         subtitle: 'Self-Service Patient Terminal',
         actions: [
           // Sign Out Action

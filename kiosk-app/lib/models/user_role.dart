@@ -1,4 +1,4 @@
-/// User role classification across the Jivya ecosystem.
+/// User role classification across the Jivyya ecosystem.
 enum UserRole {
   patient,
   doctor,

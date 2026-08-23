@@ -18,7 +18,7 @@ export default async function PatientDashboardPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-lg text-slate-900">Jivya Patient Portal</span>
+              <span className="font-bold text-lg text-slate-900">Jivyya Patient Portal</span>
               <span className="text-xs uppercase px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full font-semibold">
                 Patient
               </span>

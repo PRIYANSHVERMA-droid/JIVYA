@@ -1,6 +1,6 @@
-# Jivya API Contract & Architecture Baseline
+# Jivyya API Contract & Architecture Baseline
 
-This document outlines the API contracts, authentication headers, and data transfer objects for Jivya services.
+This document outlines the API contracts, authentication headers, and data transfer objects for Jivyya services.
 
 ---
 
@@ -21,7 +21,7 @@ Backend services verify the token using Clerk's JSON Web Key Set (JWKS) endpoint
 
 ### 2.1 User Profile
 ```typescript
-interface JivyaUserProfile {
+interface JivyyaUserProfile {
   id: string;             // Clerk User ID (e.g., "user_2...")
   email: string;
   firstName?: string;
@@ -57,7 +57,7 @@ Standardized RFC 7807 problem details:
 
 ```json
 {
-  "type": "https://api.jivya.health/errors/unauthorized",
+  "type": "https://api.jivyya.com/errors/unauthorized",
   "title": "Unauthorized Access",
   "status": 403,
   "detail": "User does not have the required 'doctor' role to access this resource.",

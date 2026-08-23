@@ -28,7 +28,7 @@ class AuthService {
 
   /// Extracts the primary email address or identifier of the user.
   static String getUserEmail(User? user) {
-    if (user == null) return 'guest@jivya.health';
+    if (user == null) return 'guest@jivyya.com';
     
     if (user.email != null && user.email!.isNotEmpty) {
       return user.email!;

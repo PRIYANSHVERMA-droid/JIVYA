@@ -1,4 +1,4 @@
-# Jivya Healthcare Monorepo
+# Jivyya Healthcare Monorepo
 
 Unified healthcare ecosystem monorepo powering:
 1. **`website/`**: Next.js 14+ clinical and administrative web portal with role-based dashboards (`doctor`, `admin`, `patient`).
@@ -63,7 +63,7 @@ Both the Next.js web application and the Flutter kiosk application connect to th
 
 ### 1. Get Your Clerk API Keys (Manual Setup)
 1. Log in to your [Clerk Dashboard](https://dashboard.clerk.com).
-2. Select your application (`JIVYA` / `app_3IJA7VnWIBvcTcXAvV9IkwQvDZ7`).
+2. Select your application (`JIVYYA` / `app_3IJA7VnWIBvcTcXAvV9IkwQvDZ7`).
 3. In the sidebar, navigate to **Configure > API Keys** (Manual Setup).
 4. Copy:
    - **Publishable Key**: starts with `pk_test_...` (or `pk_live_...`)
@@ -83,7 +83,7 @@ To allow Next.js middleware to inspect roles without making additional backend q
 
 ### 3. Role Assignment Architecture
 
-JIVYA uses an automated and controlled role assignment architecture via Clerk `publicMetadata.role`:
+JIVYYA uses an automated and controlled role assignment architecture via Clerk `publicMetadata.role`:
 
 - **Automatic Patient Role Assignment (Self-Registration):**
   - When a patient registers via the normal sign-up flow (`/sign-up`), a Clerk webhook fires the `user.created` event to `/api/webhooks/clerk`.
