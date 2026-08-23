@@ -9,7 +9,11 @@ export const metadata: Metadata = {
   title: "Jivyya Healthcare Portal",
   description: "Doctor & Admin Clinical Management Platform",
   icons: {
-    icon: "/icon.png",
+    icon: [
+      { url: "/icon.png", type: "image/png" },
+      { url: "/favicon.ico" },
+    ],
+    shortcut: "/icon.png",
     apple: "/apple-icon.png",
   },
 };
