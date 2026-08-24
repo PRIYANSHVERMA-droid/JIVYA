@@ -1,0 +1,57 @@
+﻿import * as React from "react";
+import { Loader2 } from "lucide-react";
+
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "doctor" | "admin";
+export type ButtonSize = "sm" | "md" | "lg";
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  isLoading?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
+}
+
+const variantStyles: Record<ButtonVariant, string> = {
+  primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm focus-visible:ring-brand-500",
+  secondary: "bg-clinical-700 text-white hover:bg-clinical-800 active:bg-clinical-900 shadow-sm focus-visible:ring-clinical-600",
+  outline: "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 active:bg-slate-100 shadow-subtle focus-visible:ring-brand-500",
+  ghost: "bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-brand-500",
+  danger: "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm focus-visible:ring-rose-500",
+  doctor: "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm focus-visible:ring-blue-500",
+  admin: "bg-violet-600 text-white hover:bg-violet-700 active:bg-violet-800 shadow-sm focus-visible:ring-violet-500",
+};
+
+const sizeStyles: Record<ButtonSize, string> = {
+  sm: "px-3 py-1.5 text-xs font-medium rounded-lg gap-1.5",
+  md: "px-4 py-2.5 text-sm font-medium rounded-xl gap-2",
+  lg: "px-6 py-3 text-base font-semibold rounded-xl gap-2.5",
+};
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  isLoading = false,
+  leftIcon,
+  rightIcon,
+  className = "",
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      disabled={disabled || isLoading}
+      className={`inline-flex items-center justify-center transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      {...props}
+    >
+      {isLoading ? (
+        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+      ) : (
+        leftIcon && <span className="shrink-0">{leftIcon}</span>
+      )}
+      <span>{children}</span>
+      {!isLoading && rightIcon && <span className="shrink-0">{rightIcon}</span>}
+    </button>
+  );
+}
