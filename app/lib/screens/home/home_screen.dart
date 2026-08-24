@@ -1,311 +1,335 @@
-import 'package:flutter/material.dart';
-import 'package:clerk_flutter/clerk_flutter.dart';
-import 'package:clerk_auth/clerk_auth.dart';
-import '../../services/auth_service.dart';
-import '../../widgets/custom_app_bar.dart';
+﻿import "package:flutter/material.dart";
+import "package:clerk_auth/clerk_auth.dart";
+import "../../services/auth_service.dart";
+import "../../theme/app_theme.dart";
+import "../../mock/mock_patient_data.dart";
+import "../appointments/appointments_screen.dart";
+import "../prescriptions/prescriptions_screen.dart";
+import "../records/medical_records_screen.dart";
+import "../reports/lab_reports_screen.dart";
+import "../profile/profile_screen.dart";
 
-/// Patient App Home Screen
-///
-/// Displays authenticated session details, dynamic user role parsed from
-/// Clerk publicMetadata, patient healthcare actions, and a logout button.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final User? user;
 
   const HomeScreen({super.key, this.user});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+
+  @override
   Widget build(BuildContext context) {
-    // Dynamically resolve role from Clerk user publicMetadata
-    final role = AuthService.getUserRole(user);
-    final userEmail = AuthService.getUserEmail(user);
-    final displayName = AuthService.getUserDisplayName(user);
+    final screens = [
+      _buildHomeView(),
+      const AppointmentsScreen(),
+      const PrescriptionsScreen(),
+      const MedicalRecordsScreen(),
+      ProfileScreen(user: widget.user),
+    ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: CustomAppBar(
-        title: 'JIVYYA',
-        subtitle: 'Healthcare Portal & Services',
-        actions: [
-          // Sign Out Action
-          FilledButton.tonalIcon(
-            onPressed: () async {
-              final auth = ClerkAuth.of(context);
-              try {
-                await auth.signOut();
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Signing out: $e')),
-                  );
-                }
-              }
-            },
-            icon: const Icon(Icons.logout_rounded, size: 18),
-            label: const Text('Log Out'),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFEE2E2),
-              foregroundColor: const Color(0xFFDC2626),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            ),
+      body: screens[_selectedIndex],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        backgroundColor: Colors.white,
+        elevation: 2,
+        indicatorColor: AppTheme.primaryLight,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded, color: AppTheme.primarySky),
+            label: "Home",
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_today_outlined),
+            selectedIcon: Icon(Icons.calendar_today_rounded, color: AppTheme.primarySky),
+            label: "Visits",
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.medication_outlined),
+            selectedIcon: Icon(Icons.medication_rounded, color: AppTheme.primarySky),
+            label: "Rx",
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.folder_outlined),
+            selectedIcon: Icon(Icons.folder_rounded, color: AppTheme.primarySky),
+            label: "Records",
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person_rounded, color: AppTheme.primarySky),
+            label: "Profile",
           ),
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 800),
+    );
+  }
+
+  Widget _buildHomeView() {
+    final role = AuthService.getUserRole(widget.user);
+    final displayName = AuthService.getUserDisplayName(widget.user);
+
+    return Scaffold(
+      backgroundColor: AppTheme.bgPage,
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppTheme.primarySky,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.local_hospital_rounded, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              "JIVYYA",
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, letterSpacing: -0.3),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LabReportsScreen()),
+              );
+            },
+            icon: const Icon(Icons.science_outlined, color: AppTheme.textSecondary),
+            tooltip: "Lab Reports",
+          ),
+          IconButton(
+            onPressed: () => setState(() => _selectedIndex = 4),
+            icon: const Icon(Icons.account_circle_outlined, color: AppTheme.textSecondary),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Welcome Header Card
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF047857), Color(0xFF0F766E)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x33047857),
+                    blurRadius: 14,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Welcome Card
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF047857), Color(0xFF0F766E)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x4D047857),
-                          blurRadius: 16,
-                          offset: Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: const Color(0x33FFFFFF),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.check_circle_outline,
-                                      color: Colors.white, size: 16),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    'AUTHENTICATED SESSION',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Dynamic Role Badge
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                'Role: ${role.displayName.toUpperCase()}',
-                                style: TextStyle(
-                                  color: Color(role.colorValue),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          'Welcome, $displayName',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Account: $userEmail',
-                          style: const TextStyle(
-                            color: Color(0xE6FFFFFF),
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Role Verification Card
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Dynamic Metadata Inspection',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildInfoRow('Clerk User ID', user?.id ?? 'N/A'),
-                        const Divider(height: 20, color: Color(0xFFF1F5F9)),
-                        _buildInfoRow('Dynamic Role', role.displayName),
-                        const Divider(height: 20, color: Color(0xFFF1F5F9)),
-                        _buildInfoRow(
-                          'Metadata Source',
-                          'user.publicMetadata["role"] = "${user?.publicMetadata?['role'] ?? 'unassigned (defaulted to patient)'}"',
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Quick Action Grid
-                  const Text(
-                    'Quick Actions',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  GridView.count(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    childAspectRatio: 1.6,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildActionCard(
-                        icon: Icons.qr_code_scanner_rounded,
-                        title: 'Express Check-In',
-                        subtitle: 'Scan appointment QR or token',
-                        color: const Color(0xFF0284C7),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0x33FFFFFF),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          "PATIENT CARE PORTAL",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
                       ),
-                      _buildActionCard(
-                        icon: Icons.calendar_today_rounded,
-                        title: "Today's Appointments",
-                        subtitle: 'View scheduled doctor visits',
-                        color: const Color(0xFF059669),
-                      ),
-                      _buildActionCard(
-                        icon: Icons.assignment_turned_in_rounded,
-                        title: 'Token & Queue Status',
-                        subtitle: 'Check your live queue position',
-                        color: const Color(0xFF7C3AED),
-                      ),
-                      _buildActionCard(
-                        icon: Icons.support_agent_rounded,
-                        title: 'Help & Reception',
-                        subtitle: 'Request assistance from staff',
-                        color: const Color(0xFFD97706),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          role.displayName.toUpperCase(),
+                          style: TextStyle(
+                            color: Color(role.colorValue),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  Text(
+                    "Hello, $displayName",
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    "Your health records and queue status are live",
+                    style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
 
-                  const SizedBox(height: 32),
+            const SizedBox(height: 20),
 
-                  // Logout Button
-                  SizedBox(
-                    height: 52,
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final auth = ClerkAuth.of(context);
-                        try {
-                          await auth.signOut();
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Error signing out: $e')),
-                            );
-                          }
-                        }
-                      },
-                      icon: const Icon(Icons.logout_rounded,
-                          color: Color(0xFFDC2626)),
-                      label: const Text(
-                        'Log Out',
+            // Live Queue Banner
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.borderLight),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x05000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primarySky,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        "#14",
                         style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
                           fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFFDC2626),
+                          fontFamily: "monospace",
                         ),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFFCA5A5)),
-                        backgroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Active Token: OPD Room 302",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary,
+                          ),
                         ),
+                        SizedBox(height: 2),
+                        Text(
+                          "Dr. Ananya Roy • Cardiology OPD",
+                          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      "In Progress",
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.patientEmerald,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+
+            const SizedBox(height: 24),
+
+            // Quick Actions Grid
+            const Text(
+              "Health Services",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            GridView.count(
+              crossAxisCount: 2,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 14,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 1.4,
+              children: [
+                _buildActionCard(
+                  icon: Icons.calendar_today_rounded,
+                  title: "Appointments",
+                  subtitle: "1 Today • View visits",
+                  color: AppTheme.primarySky,
+                  onTap: () => setState(() => _selectedIndex = 1),
+                ),
+                _buildActionCard(
+                  icon: Icons.medication_rounded,
+                  title: "Prescriptions",
+                  subtitle: "2 Active Medications",
+                  color: AppTheme.patientEmerald,
+                  onTap: () => setState(() => _selectedIndex = 2),
+                ),
+                _buildActionCard(
+                  icon: Icons.folder_shared_rounded,
+                  title: "Medical Records",
+                  subtitle: "Diagnosis & EHR logs",
+                  color: AppTheme.adminViolet,
+                  onTap: () => setState(() => _selectedIndex = 3),
+                ),
+                _buildActionCard(
+                  icon: Icons.science_rounded,
+                  title: "Lab Reports",
+                  subtitle: "Lipid & ECG results",
+                  color: AppTheme.clinicalTeal,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LabReportsScreen()),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFF64748B),
-          ),
-        ),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'monospace',
-              color: Color(0xFF0F172A),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -314,51 +338,49 @@ class HomeScreen extends StatelessWidget {
     required String title,
     required String subtitle,
     required Color color,
+    required VoidCallback onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x05000000),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppTheme.borderLight),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 20),
             ),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF0F172A),
+            const Spacer(),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFF64748B),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.textSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
