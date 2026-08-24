@@ -1,0 +1,89 @@
+﻿import * as React from "react";
+import {
+  Stethoscope,
+  Users,
+  Building2,
+  CalendarCheck,
+  ClipboardList,
+  ShieldCheck,
+  Smartphone,
+  Activity,
+  Layers,
+  Lock,
+  HeartPulse,
+  Pill,
+} from "lucide-react";
+
+export function FeatureGrid() {
+  const features = [
+    {
+      icon: <Activity className="w-6 h-6 text-brand-600" />,
+      title: "Real-Time Digital Queueing",
+      description:
+        "Patients receive digital tokens via the mobile app upon arrival. OPD room screens and doctor dashboards sync wait times automatically.",
+    },
+    {
+      icon: <Stethoscope className="w-6 h-6 text-blue-600" />,
+      title: "Clinical Consultation Workspace",
+      description:
+        "Fast, information-dense workspace for clinicians to review vitals, write diagnosis notes (ICD-10 aligned), and generate prescriptions.",
+    },
+    {
+      icon: <Smartphone className="w-6 h-6 text-emerald-600" />,
+      title: "Cross-Platform Patient App",
+      description:
+        "Native Flutter mobile app empowering patients to schedule visits, track live token queues, download Rx PDFs, and view test results.",
+    },
+    {
+      icon: <Building2 className="w-6 h-6 text-violet-600" />,
+      title: "Hospital & Staff Administration",
+      description:
+        "Invite doctors and department heads with pre-assigned RBAC permissions. Monitor facility throughput, clinic metrics, and security audit trails.",
+    },
+    {
+      icon: <Pill className="w-6 h-6 text-teal-600" />,
+      title: "Standardized Digital Rx",
+      description:
+        "Structured dosage, frequency, and duration schemas prevent medication ambiguity and provide instant access on the patient portal.",
+    },
+    {
+      icon: <Lock className="w-6 h-6 text-rose-600" />,
+      title: "Granular Role Security",
+      description:
+        "Protected by Clerk JWT metadata and strict Next.js middleware guards, ensuring patient privacy and clinician isolation.",
+    },
+  ];
+
+  return (
+    <section id="features" className="py-20 bg-white border-t border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-brand-600">
+            Engineered For Modern Clinical Operations
+          </h2>
+          <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
+            One Unified Architecture Across Every Healthcare Touchpoint
+          </p>
+          <p className="text-base text-slate-600 mt-4">
+            Eliminate fragmented software. JIVYYA integrates the waiting room, doctor consultation desk, and hospital administrative command center into a single ecosystem.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {features.map((feature, i) => (
+            <div
+              key={i}
+              className="p-8 bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200 shadow-subtle hover:shadow-card transition-all duration-200"
+            >
+              <div className="w-12 h-12 rounded-xl bg-white shadow-subtle border border-slate-200 flex items-center justify-center mb-5">
+                {feature.icon}
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 tracking-tight">{feature.title}</h3>
+              <p className="text-sm text-slate-600 mt-2 leading-relaxed">{feature.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
