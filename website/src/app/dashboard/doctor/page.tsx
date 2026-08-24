@@ -67,7 +67,7 @@ export default async function DoctorDashboardPage() {
               <span>Today&apos;s Patients</span>
             </div>
             <p className="text-3xl font-extrabold text-slate-900 mt-3">12</p>
-            <p className="text-xs text-slate-500 mt-1">4 waiting in kiosk queue</p>
+            <p className="text-xs text-slate-500 mt-1">4 waiting in clinic queue</p>
           </div>
 
           <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">

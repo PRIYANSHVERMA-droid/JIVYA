@@ -1,15 +1,15 @@
 # Jivyya Roles and Authentication Specification
 
-This document defines the unified authentication and role-based access control (RBAC) model across all Jivyya platforms (Next.js Website and Flutter Kiosk App) using **Clerk**.
+This document defines the unified authentication and role-based access control (RBAC) model across all Jivyya platforms (Next.js Website and Flutter App) using **Clerk**.
 
 ---
 
 ## 1. Unified Identity Strategy
 
-Both the **Next.js Website** and the **Flutter Kiosk App** connect to the same Clerk instance (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY`).
+Both the **Next.js Website** and the **Flutter App** connect to the same Clerk instance (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY`).
 This ensures:
 - Single source of truth for user identities, credentials, and session tokens.
-- Cross-platform account recognition (an account created on the kiosk can sign in to the web, and vice-versa).
+- Cross-platform account recognition (an account created on mobile can sign in to the web, and vice-versa).
 - Centralized role and permission management.
 
 ---
@@ -20,7 +20,7 @@ Jivyya supports three distinct user roles:
 
 | Role | Target Platform | Primary Description | Access Route (Website) |
 |---|---|---|---|
-| `patient` | Flutter Kiosk & Web | Registered patients undergoing check-in, appointments, triage | `/dashboard/patient` |
+| `patient` | Flutter App & Web | Registered patients undergoing appointments, check-in, triage | `/dashboard/patient` |
 | `doctor` | Next.js Web | Clinicians, medical staff, consultants | `/dashboard/doctor` |
 | `admin` | Next.js Web | Clinic administrators, system supervisors | `/dashboard/admin` |
 
@@ -37,7 +37,7 @@ Roles are stored in Clerk's `publicMetadata` JSON object attached to the `User` 
 ```
 
 ### Why `publicMetadata`?
-- **Read Access**: Frontend clients (Next.js App & Flutter Kiosk) can read `publicMetadata` to dynamically render role-specific views and perform navigation.
+- **Read Access**: Frontend clients (Next.js App & Flutter App) can read `publicMetadata` to dynamically render role-specific views and perform navigation.
 - **Write Security**: `publicMetadata` cannot be modified by frontend clients. It can only be written via the Clerk Dashboard or via Clerk's Backend API using the `CLERK_SECRET_KEY`.
 
 ---

@@ -72,10 +72,10 @@ export default async function AdminDashboardPage() {
           <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-3 text-slate-900 font-semibold mb-2">
               <Server className="w-5 h-5 text-violet-600" />
-              <span>Active Kiosk Devices</span>
+              <span>Connected App Devices</span>
             </div>
             <p className="text-3xl font-extrabold text-slate-900 mt-3">6</p>
-            <p className="text-xs text-slate-500 mt-1">All tablets online and healthy</p>
+            <p className="text-xs text-slate-500 mt-1">Mobile & web clients online and healthy</p>
           </div>
 
           <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">

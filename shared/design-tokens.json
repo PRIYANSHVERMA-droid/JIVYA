@@ -14,7 +14,7 @@
       "roles": {
         "doctor": { "value": "#2563eb", "description": "Blue 600 - Doctor dashboard badge" },
         "admin": { "value": "#7c3aed", "description": "Violet 600 - Admin dashboard badge" },
-        "patient": { "value": "#059669", "description": "Emerald 600 - Patient kiosk badge" }
+        "patient": { "value": "#059669", "description": "Emerald 600 - Patient portal & app badge" }
       },
       "feedback": {
         "success": { "value": "#16a34a", "description": "Green 600" },

@@ -1,0 +1,11 @@
+{
+  "name": "Jivyya",
+  "short_name": "Jivyya",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0284C7",
+  "theme_color": "#0284C7",
+  "description": "Jivyya Mobile & Web Application",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}

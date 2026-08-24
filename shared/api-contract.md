@@ -6,7 +6,7 @@ This document outlines the API contracts, authentication headers, and data trans
 
 ## 1. Authentication Standards
 
-All backend API requests from the **Next.js Web App** or **Flutter Kiosk App** must include the Clerk Session Bearer Token in the `Authorization` header:
+All backend API requests from the **Next.js Web App** or **Flutter App** must include the Clerk Session Bearer Token in the `Authorization` header:
 
 ```http
 Authorization: Bearer <clerk_session_jwt>
@@ -31,11 +31,11 @@ interface JivyyaUserProfile {
 }
 ```
 
-### 2.2 Patient Kiosk Check-In (Future Contract)
+### 2.2 Patient Digital Check-In
 ```typescript
 interface PatientCheckInRequest {
   patientId: string;
-  kioskDeviceId: string;
+  deviceId: string;
   reasonForVisit: string;
   symptoms?: string[];
 }

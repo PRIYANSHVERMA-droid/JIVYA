@@ -69,7 +69,7 @@ export default async function HomePage() {
         </h1>
 
         <p className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Integrated monorepo architecture powering clinical doctor dashboards, administrative controls, and patient check-in kiosks with unified Clerk authentication.
+          Integrated monorepo architecture powering clinical doctor dashboards, administrative controls, and patient mobile and web applications with unified Clerk authentication.
         </p>
 
         {/* CTA Buttons */}
@@ -134,9 +134,9 @@ export default async function HomePage() {
             <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
               <UserCheck className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900">Patient & Kiosk</h3>
+            <h3 className="text-lg font-bold text-slate-900">Patient Portal &amp; App</h3>
             <p className="text-sm text-slate-600 mt-2">
-              On-premise tablet/kiosk self check-in, token generation, and web patient portal.
+              Patient mobile app, appointment booking, digital check-in, and web patient portal.
             </p>
             <div className="mt-4 text-xs font-mono text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded inline-block">
               Route: /dashboard/patient

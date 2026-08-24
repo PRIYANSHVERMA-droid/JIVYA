@@ -81,10 +81,10 @@ export default async function PatientDashboardPage() {
           <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-3 text-slate-900 font-semibold mb-2">
               <HeartPulse className="w-5 h-5 text-emerald-600" />
-              <span>Kiosk Self Check-In</span>
+              <span>Patient Mobile App</span>
             </div>
             <p className="text-3xl font-extrabold text-emerald-600 mt-3">Available</p>
-            <p className="text-xs text-slate-500 mt-1">Use the tablet kiosk at clinic lobby</p>
+            <p className="text-xs text-slate-500 mt-1">Available on Android, iOS &amp; Web</p>
           </div>
         </div>
 

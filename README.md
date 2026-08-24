@@ -2,7 +2,7 @@
 
 Unified healthcare ecosystem monorepo powering:
 1. **`website/`**: Next.js 14+ clinical and administrative web portal with role-based dashboards (`doctor`, `admin`, `patient`).
-2. **`kiosk-app/`**: Flutter patient self-service check-in kiosk (Android & Web).
+2. **`app/`**: Flutter patient application (Android, iOS & Web).
 3. **`shared/`**: Shared API contracts, role/RBAC specifications, and design system tokens.
 
 ---
@@ -10,7 +10,7 @@ Unified healthcare ecosystem monorepo powering:
 ## 📁 Repository Structure
 
 ```
-jivya/
+jivyya/
 ├── website/                     # Next.js 14+ (App Router, TypeScript, Tailwind CSS, Clerk)
 │   ├── src/
 │   │   ├── app/
@@ -30,7 +30,7 @@ jivya/
 │   ├── .env.example                       # Web environment variables
 │   └── package.json
 │
-├── kiosk-app/                   # Flutter Patient Kiosk (Android & Web)
+├── app/                         # Flutter Patient App (Android, iOS & Web)
 │   ├── lib/
 │   │   ├── config/
 │   │   │   └── clerk_config.dart          # Publishable key resolver (.env / --dart-define)
@@ -38,13 +38,13 @@ jivya/
 │   │   │   └── user_role.dart             # Role enum & metadata parser
 │   │   ├── screens/
 │   │   │   ├── auth/login_screen.dart     # Patient sign-in UI (Clerk authentication)
-│   │   │   └── home/kiosk_home_screen.dart# Kiosk home with dynamic role & sign out
+│   │   │   └── home/home_screen.dart      # Patient home with dynamic role & sign out
 │   │   ├── services/
 │   │   │   └── auth_service.dart          # Clerk metadata extraction & user parsing
 │   │   ├── widgets/
-│   │   │   └── custom_app_bar.dart        # Reusable kiosk header
+│   │   │   └── custom_app_bar.dart        # Reusable app header
 │   │   └── main.dart                      # ClerkAuth root provider
-│   ├── .env.example                       # Kiosk environment variables
+│   ├── .env.example                       # App environment variables
 │   └── pubspec.yaml
 │
 ├── shared/                      # Shared contracts and design tokens
@@ -59,11 +59,11 @@ jivya/
 
 ## 🔑 Clerk Authentication Setup (Manual Setup)
 
-Both the Next.js web application and the Flutter kiosk application connect to the **SAME Clerk instance**. An account created or updated on one platform is instantly recognized by the other.
+Both the Next.js web application and the Flutter application connect to the **SAME Clerk instance**. An account created or updated on one platform is instantly recognized by the other.
 
 ### 1. Get Your Clerk API Keys (Manual Setup)
 1. Log in to your [Clerk Dashboard](https://dashboard.clerk.com).
-2. Select your application (`JIVYYA` / `app_3IJA7VnWIBvcTcXAvV9IkwQvDZ7`).
+2. Select your application (`JIVYYA`).
 3. In the sidebar, navigate to **Configure > API Keys** (Manual Setup).
 4. Copy:
    - **Publishable Key**: starts with `pk_test_...` (or `pk_live_...`)
@@ -138,15 +138,15 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 📱 Running the Flutter Kiosk App
+## 📱 Running the Flutter App
 
 ### 1. Configure Environment Variables
-In the `kiosk-app/` directory, copy `.env.example` to `.env`:
+In the `app/` directory, copy `.env.example` to `.env`:
 ```bash
-cd kiosk-app
+cd app
 cp .env.example .env
 ```
-Edit `kiosk-app/.env`:
+Edit `app/.env`:
 ```env
 CLERK_PUBLISHABLE_KEY=pk_test_your_actual_publishable_key
 CLERK_SECRET_KEY=sk_test_your_actual_secret_key
@@ -159,7 +159,7 @@ flutter pub get
 # Run on Chrome (Web)
 flutter run -d chrome
 
-# Run on Android Tablet / Emulator
+# Run on Android Device / Emulator
 flutter run -d android
 ```
 
@@ -177,9 +177,9 @@ flutter run -d chrome --dart-define=CLERK_PUBLISHABLE_KEY=pk_test_your_actual_pu
    - Publisher: `clerk.com` / `clerk-community` on pub.dev.
    - Status: Active **Beta**. Breaking API changes may occur prior to v1.0. All Clerk calls are abstracted in `lib/services/auth_service.dart` and `lib/config/clerk_config.dart` to minimize upstream churn.
 
-2. **Cross-Platform Account Recognition (Website & Kiosk)**:
-   - **Confirmed**: A user registered via the Next.js website signs into the Flutter kiosk app using the exact same credentials because both frontends communicate with the same Clerk instance.
-   - User creation for the kiosk can happen directly via the website sign-up flow (`/sign-up`), or via Clerk's prebuilt authentication widgets.
+2. **Cross-Platform Account Recognition (Website & App)**:
+   - **Confirmed**: A user registered via the Next.js website signs into the Flutter app using the exact same credentials because both frontends communicate with the same Clerk instance.
+   - User creation can happen directly via the website sign-up flow (`/sign-up`), or via Clerk's prebuilt authentication widgets.
 
 3. **Role Retrieval from `publicMetadata`**:
    - The Flutter SDK retrieves `user.publicMetadata['role']` upon session synchronization.
@@ -208,7 +208,7 @@ flutter run -d chrome --dart-define=CLERK_PUBLISHABLE_KEY=pk_test_your_actual_pu
 1. **Sign Up on Website**:
    - Navigate to `http://localhost:3000/sign-up` and create an account (e.g., `patient1@example.com`).
    - Set the role to `"patient"` in the Clerk Dashboard.
-2. **Log In on Flutter Kiosk**:
-   - Run `flutter run -d chrome` in `kiosk-app/`.
+2. **Log In on Flutter App**:
+   - Run `flutter run -d chrome` in `app/`.
    - Sign in with `patient1@example.com`.
-   - The Kiosk Home Screen reads `user.publicMetadata['role']` and displays `Role: PATIENT` with an active session indicator and a single-click "Log Out" button.
+   - The Home Screen reads `user.publicMetadata['role']` and displays `Role: PATIENT` with an active session indicator and a single-click "Log Out" button.
