@@ -1,34 +1,57 @@
-# Jivyya Roles and Authentication Specification
+# JIVYA Roles and Authentication Specification
 
-This document defines the unified authentication and role-based access control (RBAC) model across all Jivyya platforms (Next.js Website and Flutter App) using **Clerk**.
+This document defines the unified authentication and role-based access-control model across the JIVYA website and JIVYA app using the same Clerk instance.
 
----
+## 1. Unified identity
 
-## 1. Unified Identity Strategy
+Both clients use the same Clerk instance. Clerk is responsible for authentication and the identity of the user; JIVYA is responsible for application roles and healthcare-data authorization.
 
-Both the **Next.js Website** and the **Flutter App** connect to the same Clerk instance (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY`).
-This ensures:
-- Single source of truth for user identities, credentials, and session tokens.
-- Cross-platform account recognition (an account created on mobile can sign in to the web, and vice-versa).
-- Centralized role and permission management.
+## 2. Current roles
 
----
-
-## 2. User Roles
-
-Jivyya supports three distinct user roles:
-
-| Role | Target Platform | Primary Description | Access Route (Website) |
+| Role | Platform | Purpose | Website route |
 |---|---|---|---|
-| `patient` | Flutter App & Web | Registered patients undergoing appointments, check-in, triage | `/dashboard/patient` |
-| `doctor` | Next.js Web | Clinicians, medical staff, consultants | `/dashboard/doctor` |
-| `admin` | Next.js Web | Clinic administrators, system supervisors | `/dashboard/admin` |
+| `patient` | JIVYA app + web | Patient access | `/dashboard/patient` |
+| `doctor` | Web | Clinical portal | `/dashboard/doctor` |
+| `admin` | Web | Hospital/system administration | `/dashboard/admin` |
 
----
+Additional roles such as `triage`, `nurse`, and `ayush_practitioner` can be added later without changing the authentication model.
 
-## 3. Role Storage in Clerk (`publicMetadata`)
+## 3. No manual role assignment for normal users
 
-Roles are stored in Clerk's `publicMetadata` JSON object attached to the `User` resource:
+The system must never ask a patient to choose a privileged role during registration.
+
+### Patient self-registration
+
+1. User signs up normally.
+2. Clerk sends the `user.created` webhook to JIVYA.
+3. If the account has no pre-assigned role, the webhook sets:
+
+```json
+{
+  "role": "patient"
+}
+```
+
+4. The user is redirected to the patient experience.
+
+### Doctor/admin onboarding
+
+Doctors and admins do not self-select their role.
+
+1. An authorized JIVYA admin opens the Admin Console.
+2. The admin enters the staff member's email and selects the permitted role.
+3. JIVYA calls Clerk's Backend API to create an invitation with `publicMetadata.role`.
+4. The staff member accepts the invitation and completes Clerk sign-up.
+5. Clerk carries the invitation metadata into the new user's `publicMetadata`.
+6. JIVYA automatically routes the user to the correct dashboard.
+
+This removes the need to manually open Clerk and edit every user's metadata.
+
+## 4. Why `publicMetadata` is used in the current free-tier architecture
+
+JIVYA currently uses Clerk's user `publicMetadata` for the application role. It can be read by the clients but can only be written through Clerk's Backend API or the Clerk Dashboard, so a user cannot safely promote themselves from `patient` to `doctor` from the client.
+
+Example:
 
 ```json
 {
@@ -36,38 +59,36 @@ Roles are stored in Clerk's `publicMetadata` JSON object attached to the `User` 
 }
 ```
 
-### Why `publicMetadata`?
-- **Read Access**: Frontend clients (Next.js App & Flutter App) can read `publicMetadata` to dynamically render role-specific views and perform navigation.
-- **Write Security**: `publicMetadata` cannot be modified by frontend clients. It can only be written via the Clerk Dashboard or via Clerk's Backend API using the `CLERK_SECRET_KEY`.
+The current implementation therefore does **not require Clerk Organizations** for the MVP role flow.
 
----
+When JIVYA becomes a multi-hospital SaaS product, organization-level tenancy and permissions can be introduced as a separate layer. The JIVYA backend should still remain the source of truth for access to actual patient records.
 
-## 4. Session Claims Configuration (JWT Custom Claims)
+## 5. Routing
 
-To ensure high-performance middleware checks in Next.js without making extra API calls on every request, configure Clerk to include `metadata` in the JWT Session Token:
+After authentication, `/dashboard` acts as the role router:
 
-1. Navigate to **Clerk Dashboard** > **Configure** > **Sessions** > **Customize session token**.
-2. Add the following claim template:
+```text
+patient -> /dashboard/patient
+doctor  -> /dashboard/doctor
+admin   -> /dashboard/admin
+```
+
+Unknown or missing roles go to an onboarding/pending state rather than granting access.
+
+## 6. Security rules
+
+Frontend routing is only a UX mechanism. Every protected server route/API must also verify authentication and authorization.
+
+A doctor must not gain access to patient records merely because the browser can reach a URL. Future healthcare APIs must additionally enforce the hospital/clinic relationship and patient-record permissions in JIVYA's backend.
+
+## 7. Session claims
+
+For fast Next.js route checks, the Clerk session token can expose the user's public metadata through a custom claim:
+
 ```json
 {
   "metadata": "{{user.public_metadata}}"
 }
 ```
-3. Save the changes. Now `auth().sessionClaims?.metadata?.role` will be available directly in Next.js middleware and server components.
 
----
-
-## 5. Setting User Roles via Clerk Dashboard
-
-1. Open your [Clerk Dashboard](https://dashboard.clerk.com).
-2. Go to **Users**.
-3. Select or search for the user.
-4. Scroll down to **Metadata** > **Public metadata**.
-5. Click **Edit** and enter:
-   ```json
-   {
-     "role": "doctor"
-   }
-   ```
-   *(Options: `"doctor"`, `"admin"`, or `"patient"`)*
-6. Click **Save**.
+The middleware reads the role from this claim and blocks unauthorized dashboard routes.
