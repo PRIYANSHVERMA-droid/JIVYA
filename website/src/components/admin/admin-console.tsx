@@ -22,6 +22,7 @@ import {
   AlertCircle,
   FileText,
   MapPin,
+  RefreshCw,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +60,19 @@ export function AdminConsole({ adminName }: { adminName: string }) {
   const [doctorsList, setDoctorsList] = React.useState<HospitalDoctor[]>(MOCK_HOSPITAL_DOCTORS);
   const [applicationsList, setApplicationsList] = React.useState<HospitalApplication[]>(MOCK_HOSPITAL_APPLICATIONS);
   const [auditLogs, setAuditLogs] = React.useState<AuditLog[]>(MOCK_AUDIT_LOGS);
+  const [isRefreshingApps, setIsRefreshingApps] = React.useState(false);
+
+  const loadApplications = React.useCallback(async () => {
+    try {
+      setIsRefreshingApps(true);
+      const apps = await HospitalOnboardingService.getApplications();
+      if (apps && apps.length > 0) {
+        setApplicationsList(apps);
+      }
+    } finally {
+      setIsRefreshingApps(false);
+    }
+  }, []);
 
   // Sync tab from URL query params
   React.useEffect(() => {
@@ -68,14 +82,19 @@ export function AdminConsole({ adminName }: { adminName: string }) {
     }
   }, [searchParams]);
 
-  // Fetch live applications on load and tab change
+  // Fetch live applications on mount, tab change, and storage events
   React.useEffect(() => {
-    HospitalOnboardingService.getApplications().then((apps) => {
-      if (apps && apps.length > 0) {
-        setApplicationsList(apps);
+    loadApplications();
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "jivyya_hospital_applications") {
+        loadApplications();
       }
-    });
-  }, [activeTab]);
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, [activeTab, loadApplications]);
 
   const handleTabChange = (newTab: string) => {
     setActiveTab(newTab);
@@ -578,22 +597,28 @@ export function AdminConsole({ adminName }: { adminName: string }) {
       )}
 
       {/* TAB: HOSPITAL ONBOARDING APPLICATIONS & APPROVALS */}
+      {/* TAB: HOSPITAL ONBOARDING APPLICATIONS & APPROVALS */}
       {activeTab === "applications" && (
         <Card>
           <CardHeader className="flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <CardTitle>Hospital Applications &amp; Tenancy Approvals</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <span>Hospital Applications &amp; Tenancy Approvals</span>
+                <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-bold font-mono">
+                  {applicationsList.length} Total
+                </span>
+              </CardTitle>
               <CardDescription>
                 Review incoming healthcare facility requests, provision isolated tenant workspaces, and dispatch official Clerk administrator invitations.
               </CardDescription>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-              <div className="relative flex-1 sm:w-64">
+            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+              <div className="relative flex-1 sm:w-56">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search Ref ID, Hospital, Email..."
+                  placeholder="Search Hospital, Ref ID, Email..."
                   value={appSearchQuery}
                   onChange={(e) => setAppSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
@@ -610,6 +635,17 @@ export function AdminConsole({ adminName }: { adminName: string }) {
                 <option value="approved">Approved &amp; Provisioned</option>
                 <option value="rejected">Rejected</option>
               </select>
+
+              <button
+                type="button"
+                onClick={loadApplications}
+                disabled={isRefreshingApps}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition cursor-pointer disabled:opacity-50"
+                title="Reload Latest Applications"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-violet-600 ${isRefreshingApps ? "animate-spin" : ""}`} />
+                <span>Refresh</span>
+              </button>
             </div>
           </CardHeader>
 
@@ -627,11 +663,14 @@ export function AdminConsole({ adminName }: { adminName: string }) {
             <TableBody>
               {applicationsList
                 .filter((app) => {
+                  const q = (appSearchQuery || "").toLowerCase();
                   const matchesSearch =
-                    app.hospitalName.toLowerCase().includes(appSearchQuery.toLowerCase()) ||
-                    app.referenceId.toLowerCase().includes(appSearchQuery.toLowerCase()) ||
-                    app.adminContact.email.toLowerCase().includes(appSearchQuery.toLowerCase()) ||
-                    app.registrationNumber.toLowerCase().includes(appSearchQuery.toLowerCase());
+                    !q ||
+                    (app.hospitalName || "").toLowerCase().includes(q) ||
+                    (app.referenceId || "").toLowerCase().includes(q) ||
+                    (app.adminContact?.email || "").toLowerCase().includes(q) ||
+                    (app.adminContact?.fullName || "").toLowerCase().includes(q) ||
+                    (app.registrationNumber || "").toLowerCase().includes(q);
                   const matchesStatus =
                     appStatusFilter === "all" || app.status === appStatusFilter;
                   return matchesSearch && matchesStatus;
@@ -640,8 +679,8 @@ export function AdminConsole({ adminName }: { adminName: string }) {
                   <TableRow key={app.id}>
                     <TableCell>
                       <div>
-                        <p className="font-mono font-bold text-xs text-brand-700">{app.referenceId}</p>
-                        <p className="text-[11px] text-slate-400">{app.submittedAt}</p>
+                        <p className="font-mono font-bold text-xs text-brand-700">{app.referenceId || "JIV-REQ"}</p>
+                        <p className="text-[11px] text-slate-400">{app.submittedAt || "Recently"}</p>
                       </div>
                     </TableCell>
 
@@ -649,7 +688,7 @@ export function AdminConsole({ adminName }: { adminName: string }) {
                       <div>
                         <p className="font-bold text-slate-900">{app.hospitalName}</p>
                         <p className="text-[11px] text-slate-500">
-                          {app.hospitalType} &bull; Reg: {app.registrationNumber}
+                          {app.hospitalType || "Hospital"} &bull; Reg: {app.registrationNumber || "N/A"}
                         </p>
                       </div>
                     </TableCell>
@@ -657,19 +696,19 @@ export function AdminConsole({ adminName }: { adminName: string }) {
                     <TableCell>
                       <div>
                         <p className="text-xs font-medium text-slate-800">
-                          {app.facility.city}, {app.facility.state}
+                          {app.facility?.city || "City"}, {app.facility?.state || "State"}
                         </p>
                         <p className="text-[11px] text-slate-500">
-                          {app.facility.bedsCount} Beds &bull; {app.facility.consultationRoomsCount} OPD Rooms
+                          {app.facility?.bedsCount ?? 0} Beds &bull; {app.facility?.consultationRoomsCount ?? 1} OPD Rooms
                         </p>
                       </div>
                     </TableCell>
 
                     <TableCell>
                       <div>
-                        <p className="text-xs font-bold text-slate-800">{app.adminContact.fullName}</p>
-                        <p className="text-[11px] text-slate-500">{app.adminContact.designation}</p>
-                        <p className="text-[11px] font-mono text-slate-400">{app.adminContact.email}</p>
+                        <p className="text-xs font-bold text-slate-800">{app.adminContact?.fullName || "Administrator"}</p>
+                        <p className="text-[11px] text-slate-500">{app.adminContact?.designation || "Medical Superintendent"}</p>
+                        <p className="text-[11px] font-mono text-slate-400">{app.adminContact?.email || ""}</p>
                       </div>
                     </TableCell>
 
