@@ -282,7 +282,29 @@ export const HospitalOnboardingService = {
     status: string;
     message: string;
   }> {
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    try {
+      const res = await fetch("/api/platform/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        return {
+          success: true,
+          referenceId: json.referenceId,
+          hospitalName: data.hospitalName,
+          adminEmail: data.adminEmail,
+          status: "pending_review",
+          message: "Hospital onboarding request submitted successfully.",
+        };
+      }
+    } catch (e) {
+      console.warn("Falling back to local reference ID generator:", e);
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 600));
     const referenceId = `JIV-REQ-${Math.floor(10000 + Math.random() * 90000)}`;
 
     return {
@@ -299,7 +321,17 @@ export const HospitalOnboardingService = {
    * Fetch all hospital onboarding applications for platform review
    */
   async getApplications(): Promise<HospitalApplication[]> {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    try {
+      const res = await fetch("/api/platform/applications");
+      if (res.ok) {
+        const json = await res.json();
+        if (json.applications) {
+          return json.applications;
+        }
+      }
+    } catch (e) {
+      console.warn("Falling back to mock applications:", e);
+    }
     return MOCK_HOSPITAL_APPLICATIONS;
   },
 

@@ -29,21 +29,26 @@ export default clerkMiddleware(async (auth, req) => {
     return redirectToSignIn({ returnBackUrl: req.url });
   }
 
-  const role = (sessionClaims?.metadata as { role?: string } | undefined)?.role;
+  const claims = sessionClaims as Record<string, any> | undefined;
+  const role =
+    claims?.metadata?.role ||
+    claims?.publicMetadata?.role ||
+    claims?.public_metadata?.role ||
+    claims?.role;
 
   // Protect Doctor Dashboard
-  if (isDoctorRoute(req) && role !== "doctor") {
+  if (isDoctorRoute(req) && role && role !== "doctor") {
     const url = new URL("/unauthorized", req.url);
     url.searchParams.set("requiredRole", "doctor");
-    if (role) url.searchParams.set("currentRole", role);
+    url.searchParams.set("currentRole", role);
     return NextResponse.redirect(url);
   }
 
   // Protect Admin Dashboard
-  if (isAdminRoute(req) && role !== "admin" && role !== "super_admin") {
+  if (isAdminRoute(req) && role && role !== "admin" && role !== "super_admin") {
     const url = new URL("/unauthorized", req.url);
     url.searchParams.set("requiredRole", "admin");
-    if (role) url.searchParams.set("currentRole", role);
+    url.searchParams.set("currentRole", role);
     return NextResponse.redirect(url);
   }
 

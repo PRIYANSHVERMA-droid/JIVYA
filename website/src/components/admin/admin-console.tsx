@@ -54,6 +54,15 @@ export function AdminConsole({ adminName }: { adminName: string }) {
   const [applicationsList, setApplicationsList] = React.useState<HospitalApplication[]>(MOCK_HOSPITAL_APPLICATIONS);
   const [auditLogs, setAuditLogs] = React.useState<AuditLog[]>(MOCK_AUDIT_LOGS);
 
+  // Fetch live applications on load and tab change
+  React.useEffect(() => {
+    HospitalOnboardingService.getApplications().then((apps) => {
+      if (apps && apps.length > 0) {
+        setApplicationsList(apps);
+      }
+    });
+  }, [activeTab]);
+
   // Search & Filter for Doctors
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedDeptFilter, setSelectedDeptFilter] = React.useState("all");
