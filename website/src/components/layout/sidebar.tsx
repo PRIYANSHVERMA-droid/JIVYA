@@ -21,6 +21,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Pill,
+  Building2,
+  Lock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 

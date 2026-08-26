@@ -47,12 +47,26 @@ import {
   HospitalApplication,
 } from "@/types/healthcare";
 
+import { useSearchParams, useRouter } from "next/navigation";
+
 export function AdminConsole({ adminName }: { adminName: string }) {
-  const [activeTab, setActiveTab] = React.useState("doctors");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const currentTabFromUrl = searchParams.get("tab") || "applications";
+
+  const [activeTab, setActiveTab] = React.useState(currentTabFromUrl);
   const [hospital, setHospital] = React.useState<HospitalTenant>(MOCK_PRIMARY_HOSPITAL);
   const [doctorsList, setDoctorsList] = React.useState<HospitalDoctor[]>(MOCK_HOSPITAL_DOCTORS);
   const [applicationsList, setApplicationsList] = React.useState<HospitalApplication[]>(MOCK_HOSPITAL_APPLICATIONS);
   const [auditLogs, setAuditLogs] = React.useState<AuditLog[]>(MOCK_AUDIT_LOGS);
+
+  // Sync tab from URL query params
+  React.useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam) {
+      setActiveTab(tabParam === "staff" ? "doctors" : tabParam);
+    }
+  }, [searchParams]);
 
   // Fetch live applications on load and tab change
   React.useEffect(() => {
@@ -62,6 +76,13 @@ export function AdminConsole({ adminName }: { adminName: string }) {
       }
     });
   }, [activeTab]);
+
+  const handleTabChange = (newTab: string) => {
+    setActiveTab(newTab);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", newTab);
+    router.replace(`/dashboard/admin?${params.toString()}`, { scroll: false });
+  };
 
   // Search & Filter for Doctors
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -270,15 +291,14 @@ export function AdminConsole({ adminName }: { adminName: string }) {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <Button
-            variant="admin"
-            size="md"
-            className="bg-white text-violet-950 hover:bg-slate-100 shadow-subtle"
+          <button
+            type="button"
             onClick={() => setAddDoctorModalOpen(true)}
-            leftIcon={<UserPlus className="w-4 h-4 text-violet-950" />}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-violet-950 font-bold text-xs hover:bg-slate-100 transition shadow-subtle cursor-pointer"
           >
-            Add Doctor
-          </Button>
+            <UserPlus className="w-4 h-4 text-violet-900" />
+            <span>Add Doctor</span>
+          </button>
         </div>
       </div>
 
@@ -387,19 +407,19 @@ export function AdminConsole({ adminName }: { adminName: string }) {
       {/* 4. Tabs */}
       <Tabs
         activeTab={activeTab}
-        onChange={setActiveTab}
+        onChange={handleTabChange}
         tabs={[
-          {
-            id: "doctors",
-            label: "Doctors & Clinicians",
-            count: doctorsList.length,
-            icon: <Stethoscope className="w-4 h-4" />,
-          },
           {
             id: "applications",
             label: "Hospital Approvals",
             count: applicationsList.filter((a) => a.status === "pending_review").length,
             icon: <Building2 className="w-4 h-4" />,
+          },
+          {
+            id: "doctors",
+            label: "Doctors & Clinicians",
+            count: doctorsList.length,
+            icon: <Stethoscope className="w-4 h-4" />,
           },
           {
             id: "departments",
