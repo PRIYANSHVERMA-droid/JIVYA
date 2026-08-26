@@ -38,26 +38,54 @@ export async function POST(req: Request) {
 
     let invitationId: string | null = null;
     let invitationStatus: "dispatched" | "simulated" = "dispatched";
+    let invitationError: string | null = null;
 
     try {
-      // Call Clerk backend API to dispatch official invitation
+      // Call Clerk backend API
       const client = typeof clerkClient === "function" ? await clerkClient() : clerkClient;
-      const invitation = await client.invitations.createInvitation({
-        emailAddress: normalizedEmail,
-        publicMetadata: {
-          role: "admin",
-          hospitalId: hospitalId,
-          hospitalName: hospitalName,
-          registrationNumber: registrationNumber || "",
-          adminDesignation: adminDesignation || "Hospital Administrator",
-          status: "active",
-        },
-        ignoreExisting: true,
-      });
 
-      invitationId = invitation.id;
+      // 1. Check if user account already exists in Clerk
+      try {
+        const existingUsers = await client.users.getUserList({ emailAddress: [normalizedEmail] });
+        if (existingUsers.data && existingUsers.data.length > 0) {
+          const user = existingUsers.data[0];
+          await client.users.updateUser(user.id, {
+            publicMetadata: {
+              ...(user.publicMetadata as Record<string, any> || {}),
+              role: "admin",
+              hospitalId: hospitalId,
+              hospitalName: hospitalName,
+              status: "active",
+            },
+          });
+          invitationId = `user_${user.id}`;
+          invitationStatus = "dispatched";
+        }
+      } catch (userLookupErr: any) {
+        console.warn("User lookup note:", userLookupErr.message);
+      }
+
+      // 2. If not already an existing user, dispatch an official Clerk invitation
+      if (!invitationId) {
+        const invitation = await client.invitations.createInvitation({
+          emailAddress: normalizedEmail,
+          publicMetadata: {
+            role: "admin",
+            hospitalId: hospitalId,
+            hospitalName: hospitalName,
+            registrationNumber: registrationNumber || "",
+            adminDesignation: adminDesignation || "Hospital Administrator",
+            status: "active",
+          },
+          ignoreExisting: true,
+        });
+
+        invitationId = invitation.id;
+        invitationStatus = "dispatched";
+      }
     } catch (clerkErr: any) {
       console.warn("Clerk invitation dispatch warning (fallback for mock/local mode):", clerkErr.message);
+      invitationError = clerkErr.message;
       invitationStatus = "simulated";
       invitationId = `inv_sim_${Date.now()}`;
     }
@@ -72,6 +100,7 @@ export async function POST(req: Request) {
       adminFullName: adminFullName || "Hospital Administrator",
       invitationStatus,
       invitationId,
+      invitationError,
       approvedAt: new Date().toISOString(),
       message: `Hospital "${hospitalName}" approved. Tenant "${hospitalId}" provisioned with Clerk invitation dispatched to ${normalizedEmail}.`,
     });

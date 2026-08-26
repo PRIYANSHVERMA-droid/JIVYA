@@ -118,6 +118,7 @@ export function AdminConsole({ adminName }: { adminName: string }) {
     adminEmail: string;
     invitationStatus: string;
     invitationId: string;
+    invitationError?: string | null;
   } | null>(null);
 
   // Add Doctor Modal & Form
@@ -1359,9 +1360,20 @@ export function AdminConsole({ adminName }: { adminName: string }) {
 
                 <div className="flex items-center justify-between border-t border-slate-200/60 pt-2">
                   <span className="text-slate-400 font-semibold">Clerk Invitation Status</span>
-                  <Badge variant="success">Dispatched (Free Delivery)</Badge>
+                  <Badge variant={approvalResult.invitationStatus === "dispatched" ? "success" : "warning"}>
+                    {approvalResult.invitationStatus === "dispatched" ? "Dispatched (Free Delivery)" : "Simulated / Upgraded"}
+                  </Badge>
                 </div>
               </div>
+
+              {approvalResult.invitationError && (
+                <div className="p-3.5 bg-amber-50 rounded-2xl border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Clerk API Note:</strong> {approvalResult.invitationError}
+                  </div>
+                </div>
+              )}
 
               <div className="p-4 bg-violet-50 rounded-2xl border border-violet-200 text-xs text-violet-900 flex items-start gap-3">
                 <Shield className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
