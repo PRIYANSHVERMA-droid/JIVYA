@@ -40,7 +40,7 @@ export default clerkMiddleware(async (auth, req) => {
   }
 
   // Protect Admin Dashboard
-  if (isAdminRoute(req) && role !== "admin") {
+  if (isAdminRoute(req) && role !== "admin" && role !== "super_admin") {
     const url = new URL("/unauthorized", req.url);
     url.searchParams.set("requiredRole", "admin");
     if (role) url.searchParams.set("currentRole", role);
@@ -49,9 +49,9 @@ export default clerkMiddleware(async (auth, req) => {
 
   // Protect Patient Dashboard
   if (isPatientRoute(req) && role && role !== "patient") {
-    // If role is explicitly doctor or admin, redirect them to their respective dashboard instead
+    // If role is explicitly doctor, admin or super_admin, redirect them to their respective dashboard instead
     if (role === "doctor") return NextResponse.redirect(new URL("/dashboard/doctor", req.url));
-    if (role === "admin") return NextResponse.redirect(new URL("/dashboard/admin", req.url));
+    if (role === "admin" || role === "super_admin") return NextResponse.redirect(new URL("/dashboard/admin", req.url));
   }
 
   return NextResponse.next();
