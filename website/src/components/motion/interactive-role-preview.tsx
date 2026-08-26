@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -182,7 +182,7 @@ export function InteractiveRolePreview() {
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                   <h4 className="font-bold text-slate-900 text-sm">Active Consultation</h4>
-                  <p className="text-[11px] text-slate-500">Dr. Ananya Roy &bull; OPD 302</p>
+                  <p className="text-[11px] text-slate-500">Cardiology Specialist &bull; OPD Room 302</p>
                 </div>
                 <span className="text-xs font-mono font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
                   Token #14
@@ -190,7 +190,7 @@ export function InteractiveRolePreview() {
               </div>
 
               <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100">
-                <p className="font-bold text-slate-900 text-xs">Aarav Sharma (34M)</p>
+                <p className="font-bold text-slate-900 text-xs">Patient #1042 (34M)</p>
                 <p className="text-[11px] text-slate-600 mt-0.5">Stage 1 Essential Hypertension (ICD-10 I10)</p>
               </div>
 
@@ -218,7 +218,7 @@ export function InteractiveRolePreview() {
               <div className="p-4 bg-gradient-to-r from-emerald-600 to-teal-700 rounded-xl text-white">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">LIVE QUEUE TOKEN</span>
                 <h4 className="text-3xl font-extrabold font-mono mt-1">#14</h4>
-                <p className="text-xs text-emerald-100 mt-1">OPD Room 302 &bull; Dr. Ananya Roy</p>
+                <p className="text-xs text-emerald-100 mt-1">OPD Room 302 &bull; Cardiology Wing</p>
               </div>
 
               <div className="space-y-2">
@@ -263,7 +263,7 @@ export function InteractiveRolePreview() {
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs space-y-1.5">
                 <span className="font-bold text-slate-700">Audit Log Stream:</span>
-                <p className="text-slate-600 text-[11px]">&bull; Doctor Dr. Vikram Seth invited to General OPD</p>
+                <p className="text-slate-600 text-[11px]">&bull; Internal Medicine Physician invited to General OPD</p>
                 <p className="text-slate-600 text-[11px]">&bull; Clerk RBAC token verified for 6 clinical terminals</p>
               </div>
             </div>

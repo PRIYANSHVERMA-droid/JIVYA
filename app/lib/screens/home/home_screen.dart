@@ -245,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          "Dr. Ananya Roy • Cardiology OPD",
+                          "Cardiology Specialist • OPD Room 302",
                           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                         ),
                       ],

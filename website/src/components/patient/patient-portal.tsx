@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import {
@@ -42,7 +42,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
   const [selectedReport, setSelectedReport] = React.useState<DiagnosticReport | null>(null);
 
   // New Booking State
-  const [bookDoctor, setBookDoctor] = React.useState("Dr. Ananya Roy (Cardiology)");
+  const [bookDoctor, setBookDoctor] = React.useState("Cardiology Consultant (OPD 302)");
   const [bookDate, setBookDate] = React.useState("2026-08-28");
   const [bookTime, setBookTime] = React.useState("10:00 AM");
   const [bookReason, setBookReason] = React.useState("");
@@ -108,7 +108,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
               <Badge variant="info">In Consultation</Badge>
             </div>
             <p className="text-xs text-sky-800 mt-0.5">
-              Dr. Ananya Roy &bull; OPD Room 302 &bull; Cardiology Wing
+              Cardiology Specialist &bull; OPD Room 302 &bull; Cardiology Wing
             </p>
           </div>
         </div>
@@ -176,7 +176,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
               <CardHeader className="flex items-center justify-between">
                 <div>
                   <CardTitle>Current Daily Medications</CardTitle>
-                  <CardDescription>Prescribed by Dr. Ananya Roy</CardDescription>
+                  <CardDescription>Prescribed by Cardiology Specialist</CardDescription>
                 </div>
                 <Badge variant="success">Active Regimen</Badge>
               </CardHeader>
@@ -231,11 +231,11 @@ export function PatientPortal({ patientName }: { patientName: string }) {
               <CardContent className="space-y-4 text-xs">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-base">
-                    AR
+                    CS
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">Dr. Ananya Roy</h4>
-                    <p className="text-slate-500">Interventional Cardiologist</p>
+                    <h4 className="font-bold text-slate-900 text-sm">Cardiology Specialist</h4>
+                    <p className="text-slate-500">Interventional Cardiology</p>
                     <p className="text-[10px] text-blue-600 font-semibold mt-0.5">Cardiology Wing &bull; OPD 302</p>
                   </div>
                 </div>
@@ -465,9 +465,9 @@ export function PatientPortal({ patientName }: { patientName: string }) {
                 onChange={(e) => setBookDoctor(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
               >
-                <option value="Dr. Ananya Roy (Cardiology)">Dr. Ananya Roy (Cardiology)</option>
-                <option value="Dr. Vikram Seth (Internal Medicine)">Dr. Vikram Seth (Internal Medicine)</option>
-                <option value="Dr. Priya Sundaram (Pulmonology)">Dr. Priya Sundaram (Pulmonology)</option>
+                <option value="Cardiology Consultant (OPD 302)">Cardiology Consultant (OPD 302)</option>
+                <option value="Internal Medicine Specialist (OPD 104)">Internal Medicine Specialist (OPD 104)</option>
+                <option value="Pulmonology Consultant (OPD 208)">Pulmonology Consultant (OPD 208)</option>
               </select>
             </FormField>
 
@@ -539,7 +539,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
 
           <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 text-left space-y-1.5">
             <p><strong>Patient:</strong> {patientName}</p>
-            <p><strong>Doctor:</strong> Dr. Ananya Roy</p>
+            <p><strong>Consultant:</strong> Cardiology Specialist (OPD 302)</p>
             <p><strong>Status:</strong> In Consultation</p>
           </div>
 

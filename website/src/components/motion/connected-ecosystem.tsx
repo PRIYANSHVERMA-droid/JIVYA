@@ -114,7 +114,7 @@ export function ConnectedEcosystem() {
             </span>
           </div>
           <h4 className="font-bold text-white text-sm">Digital Check-In</h4>
-          <p className="text-xs text-slate-400 mt-1">Aarav Sharma &bull; Token #14</p>
+          <p className="text-xs text-slate-400 mt-1">Patient ID #1042 &bull; Token #14</p>
           <div className="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
             <span>Wait: ~10 min</span>
             <span className="text-emerald-400 font-semibold">Live Queue</span>
@@ -163,8 +163,8 @@ export function ConnectedEcosystem() {
               CLINICIAN
             </span>
           </div>
-          <h4 className="font-bold text-white text-sm">Dr. Ananya Roy</h4>
-          <p className="text-xs text-slate-400 mt-1">Cardiology &bull; OPD 302</p>
+          <h4 className="font-bold text-white text-sm">Attending Physician</h4>
+          <p className="text-xs text-slate-400 mt-1">Cardiology &bull; OPD Room 302</p>
           <div className="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
             <span>BP 128/84</span>
             <span className="text-blue-400 font-semibold">Rx Ready</span>

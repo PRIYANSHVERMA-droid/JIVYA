@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import { Bell, Check, Clock, AlertTriangle, Info, CheckCircle2 } from "lucide-react";
@@ -16,7 +16,7 @@ const INITIAL_NOTIFICATIONS: Notification[] = [
   {
     id: "n-1",
     title: "Critical Lab Result Ready",
-    description: "Lipid profile flagged for Aarav Sharma (Cardiology).",
+    description: "Lipid profile flagged for Patient #1042 (Cardiology).",
     time: "5 min ago",
     type: "warning",
     read: false,
@@ -24,7 +24,7 @@ const INITIAL_NOTIFICATIONS: Notification[] = [
   {
     id: "n-2",
     title: "Patient Checked In",
-    description: "Pooja Verma token #15 is now waiting in OPD 302 queue.",
+    description: "Patient #1043 token #15 is now waiting in OPD 302 queue.",
     time: "18 min ago",
     type: "info",
     read: false,
@@ -32,7 +32,7 @@ const INITIAL_NOTIFICATIONS: Notification[] = [
   {
     id: "n-3",
     title: "Doctor Invitation Accepted",
-    description: "Dr. Vikram Seth joined the Internal Medicine department.",
+    description: "Consultant Physician joined the Internal Medicine department.",
     time: "2 hours ago",
     type: "success",
     read: true,

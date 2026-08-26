@@ -1,10 +1,10 @@
-﻿import '../models/patient_domain.dart';
+import '../models/patient_domain.dart';
 
 class MockPatientData {
   static const List<AppointmentModel> appointments = [
     AppointmentModel(
       id: "apt-101",
-      doctorName: "Dr. Ananya Roy",
+      doctorName: "Cardiology Specialist",
       doctorSpecialty: "Cardiology",
       department: "Cardiology OPD",
       date: "Today, Aug 24",
@@ -16,7 +16,7 @@ class MockPatientData {
     ),
     AppointmentModel(
       id: "apt-102",
-      doctorName: "Dr. Vikram Seth",
+      doctorName: "Internal Medicine Specialist",
       doctorSpecialty: "Internal Medicine",
       department: "General OPD",
       date: "Sep 02, 2026",
@@ -31,7 +31,7 @@ class MockPatientData {
   static const List<PrescriptionModel> prescriptions = [
     PrescriptionModel(
       id: "RX-901",
-      doctorName: "Dr. Ananya Roy",
+      doctorName: "Cardiology Specialist",
       date: "Aug 24, 2026",
       status: "Active",
       notes: "Maintain low sodium diet and monitor morning blood pressure log.",
@@ -57,7 +57,7 @@ class MockPatientData {
   static const List<MedicalRecordModel> records = [
     MedicalRecordModel(
       id: "rec-501",
-      doctorName: "Dr. Ananya Roy",
+      doctorName: "Cardiology Specialist",
       department: "Cardiology",
       date: "Aug 10, 2026",
       diagnosis: "Stage 1 Essential Hypertension",
@@ -66,7 +66,7 @@ class MockPatientData {
     ),
     MedicalRecordModel(
       id: "rec-502",
-      doctorName: "Dr. Priya Sundaram",
+      doctorName: "Pulmonology Specialist",
       department: "Pulmonology",
       date: "Jun 15, 2026",
       diagnosis: "Acute Bronchitis (Resolved)",

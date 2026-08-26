@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import {
@@ -463,7 +463,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
           <CardHeader>
             <div>
               <CardTitle>Doctor Appointment Roster</CardTitle>
-              <CardDescription>Scheduled visits for Dr. {doctorName}</CardDescription>
+              <CardDescription>Scheduled visits for {doctorName}</CardDescription>
             </div>
           </CardHeader>
           <Table>
