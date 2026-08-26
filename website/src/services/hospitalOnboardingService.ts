@@ -266,6 +266,36 @@ export const MOCK_HOSPITAL_APPLICATIONS: HospitalApplication[] = [
   },
 ];
 
+const STORAGE_KEY = "jivyya_hospital_applications";
+
+function getLocalApps(): HospitalApplication[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLocalApp(app: HospitalApplication) {
+  if (typeof window === "undefined") return;
+  try {
+    const existing = getLocalApps();
+    const updated = [app, ...existing.filter((x) => x.referenceId !== app.referenceId && x.id !== app.id)];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch (e) {}
+}
+
+function updateLocalAppStatus(appId: string, status: "approved" | "rejected", extra?: Partial<HospitalApplication>) {
+  if (typeof window === "undefined") return;
+  try {
+    const existing = getLocalApps();
+    const updated = existing.map((x) => (x.id === appId ? { ...x, status, ...extra } : x));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch (e) {}
+}
+
 /**
  * Isolated Frontend Integration Service for Hospital Onboarding & Tenancy
  * The senior backend team will replace these endpoints with authenticated API routes.
@@ -282,30 +312,67 @@ export const HospitalOnboardingService = {
     status: string;
     message: string;
   }> {
+    const referenceId = `JIV-REQ-${Math.floor(10000 + Math.random() * 90000)}`;
+
+    const newApp: HospitalApplication = {
+      id: `app-${Date.now()}`,
+      referenceId,
+      hospitalName: data.hospitalName,
+      legalName: data.legalName,
+      hospitalType: data.hospitalType,
+      registrationNumber: data.registrationNumber || `REG-${Date.now()}`,
+      facility: {
+        address: data.address || "",
+        city: data.city || "",
+        state: data.state || "",
+        pinCode: data.pinCode || "",
+        country: "India",
+        bedsCount: Number(data.bedsCount) || 0,
+        consultationRoomsCount: Number(data.consultationRoomsCount) || 1,
+        hasEmergency247: Boolean(data.hasEmergency247),
+        hasInpatient: Boolean(data.hasInpatient),
+        hasOutpatient: Boolean(data.hasOutpatient),
+        hasDiagnostic: Boolean(data.hasDiagnostic),
+      },
+      departments: [
+        ...(data.selectedDepartments || []),
+        ...(data.customDepartments || []),
+      ],
+      operations: {
+        opdWorkingHours: data.opdWorkingHours || "08:00 AM - 08:00 PM",
+        departmentTimings: data.departmentTimings || "OPD: 09:00 AM - 05:00 PM",
+        avgDailyPatientVolume: data.avgDailyPatientVolume || "200-300 patients/day",
+        expectedDoctorCount: Number(data.expectedDoctorCount) || 10,
+        expectedStaffCount: Number(data.expectedStaffCount) || 20,
+        hasDigitalCheckIn: Boolean(data.hasDigitalCheckIn),
+        hasTokenQueue: Boolean(data.hasTokenQueue),
+        hasDocumentScanning: Boolean(data.hasDocumentScanning),
+        hasAiHistory: Boolean(data.hasAiHistory),
+        hasAbhaIntegration: Boolean(data.hasAbhaIntegration),
+      },
+      adminContact: {
+        fullName: data.adminFullName || "Hospital Administrator",
+        designation: data.adminDesignation || "Medical Superintendent",
+        email: data.adminEmail || "",
+        phone: data.adminPhone || "",
+      },
+      status: "pending_review",
+      submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
+    };
+
+    // Save to browser localStorage immediately
+    saveLocalApp(newApp);
+
+    // Also dispatch to Next.js API route
     try {
-      const res = await fetch("/api/platform/applications", {
+      await fetch("/api/platform/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-
-      if (res.ok) {
-        const json = await res.json();
-        return {
-          success: true,
-          referenceId: json.referenceId,
-          hospitalName: data.hospitalName,
-          adminEmail: data.adminEmail,
-          status: "pending_review",
-          message: "Hospital onboarding request submitted successfully.",
-        };
-      }
     } catch (e) {
-      console.warn("Falling back to local reference ID generator:", e);
+      console.warn("API post warning:", e);
     }
-
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    const referenceId = `JIV-REQ-${Math.floor(10000 + Math.random() * 90000)}`;
 
     return {
       success: true,
@@ -321,18 +388,33 @@ export const HospitalOnboardingService = {
    * Fetch all hospital onboarding applications for platform review
    */
   async getApplications(): Promise<HospitalApplication[]> {
+    let serverApps: HospitalApplication[] = [];
     try {
       const res = await fetch("/api/platform/applications");
       if (res.ok) {
         const json = await res.json();
-        if (json.applications) {
-          return json.applications;
+        if (json.applications && Array.isArray(json.applications)) {
+          serverApps = json.applications;
         }
       }
     } catch (e) {
-      console.warn("Falling back to mock applications:", e);
+      console.warn("Falling back to local storage applications:", e);
     }
-    return MOCK_HOSPITAL_APPLICATIONS;
+
+    const localApps = getLocalApps();
+    const all = [...localApps, ...serverApps, ...MOCK_HOSPITAL_APPLICATIONS];
+    const seen = new Set<string>();
+    const merged: HospitalApplication[] = [];
+
+    for (const item of all) {
+      const key = item.referenceId || item.id;
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(item);
+      }
+    }
+
+    return merged;
   },
 
   /**
@@ -346,6 +428,19 @@ export const HospitalOnboardingService = {
     approvedAt: string;
     message: string;
   }> {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    const fallbackHospitalId = `JIV-HOSP-${num}`;
+    const approvedAt = new Date().toISOString();
+
+    let result = {
+      success: true,
+      hospitalId: fallbackHospitalId,
+      invitationStatus: "dispatched" as "dispatched" | "simulated",
+      invitationId: `inv_${Date.now()}`,
+      approvedAt,
+      message: `Hospital "${application.hospitalName}" approved. Tenant "${fallbackHospitalId}" provisioned with Clerk invitation dispatched to ${application.adminContact.email}.`,
+    };
+
     try {
       const res = await fetch("/api/platform/approve-hospital", {
         method: "POST",
@@ -363,32 +458,27 @@ export const HospitalOnboardingService = {
 
       if (res.ok) {
         const data = await res.json();
-        return data;
+        result = data;
       }
     } catch (e) {
       console.warn("API call fallback for local demo mode:", e);
     }
 
-    // Client-side fallback if unauthenticated / demo mode
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    const num = Math.floor(1000 + Math.random() * 9000);
-    const hospitalId = `JIV-HOSP-${num}`;
-
-    return {
-      success: true,
-      hospitalId,
+    // Persist status change locally
+    updateLocalAppStatus(application.id, "approved", {
+      assignedHospitalId: result.hospitalId,
+      approvedAt: result.approvedAt,
       invitationStatus: "dispatched",
-      invitationId: `inv_${Date.now()}`,
-      approvedAt: new Date().toISOString(),
-      message: `Hospital "${application.hospitalName}" approved. Tenant "${hospitalId}" provisioned with Clerk invitation dispatched to ${application.adminContact.email}.`,
-    };
+    });
+
+    return result;
   },
 
   /**
    * Reject a hospital onboarding application
    */
   async rejectApplication(applicationId: string, notes?: string): Promise<{ success: boolean; message: string }> {
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    updateLocalAppStatus(applicationId, "rejected", { reviewNotes: notes });
     return {
       success: true,
       message: `Application ${applicationId} status updated to rejected.`,
