@@ -13,7 +13,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
         <Reveal direction="down" duration={600}>
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold uppercase tracking-wider mb-8 shadow-subtle">
             <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-            <span>Next-Gen Healthcare OS &bull; Hackathon Pitch Demo</span>
+            <span>Unified Healthcare Operating System</span>
           </div>
         </Reveal>
 
@@ -41,28 +41,21 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
               <>
                 <Link href="/get-started">
                   <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                    Launch Live Demo
+                    Get Started with JIVYYA
                   </Button>
                 </Link>
-                <Link href="/pitch">
-                  <Button variant="outline" size="lg" className="border-slate-300 text-slate-700">
-                    View Pitch Deck
+                <Link href="/sign-in">
+                  <Button variant="outline" size="lg">
+                    Sign In to Portal
                   </Button>
                 </Link>
               </>
             ) : (
-              <div className="flex flex-col sm:flex-row items-center gap-3">
-                <Link href="/dashboard">
-                  <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                    Access Role Dashboard
-                  </Button>
-                </Link>
-                <Link href="/pitch">
-                  <Button variant="outline" size="lg">
-                    View Pitch Deck
-                  </Button>
-                </Link>
-              </div>
+              <Link href="/dashboard">
+                <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                  Access Role Dashboard
+                </Button>
+              </Link>
             )}
           </div>
         </Reveal>

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { animate, stagger } from "animejs";
 
 interface RevealProps {
   children: React.ReactNode;
@@ -17,76 +16,74 @@ export function Reveal({
   children,
   direction = "up",
   delay = 0,
-  duration = 750,
+  duration = 600,
   className = "",
-  staggerChildren = false,
-  staggerDelay = 80,
 }: RevealProps) {
+  const [isVisible, setIsVisible] = React.useState(false);
   const elementRef = React.useRef<HTMLDivElement>(null);
-  const [hasAnimated, setHasAnimated] = React.useState(false);
 
   React.useEffect(() => {
+    // If reduced motion is preferred, show immediately
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) {
-      setHasAnimated(true);
+      setIsVisible(true);
       return;
     }
 
+    // Fast timer fallback so content is never blank
+    const fallbackTimer = setTimeout(() => {
+      setIsVisible(true);
+    }, 400 + delay);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasAnimated) {
-          setHasAnimated(true);
-
-          const params: Record<string, any> = {
-            opacity: [0, 1],
-            duration,
-            ease: "outCubic",
-          };
-
-          if (direction === "up") params.translateY = [25, 0];
-          if (direction === "down") params.translateY = [-25, 0];
-          if (direction === "left") params.translateX = [25, 0];
-          if (direction === "right") params.translateX = [-25, 0];
-
-          try {
-            if (staggerChildren && elementRef.current) {
-              animate(elementRef.current.children, {
-                ...params,
-                delay: stagger(staggerDelay, { start: delay }),
-              });
-            } else if (elementRef.current) {
-              animate(elementRef.current, {
-                ...params,
-                delay,
-              });
-            }
-          } catch (_) {
-            if (elementRef.current) {
-              elementRef.current.style.opacity = "1";
-            }
-          }
-
+        if (entry.isIntersecting) {
+          setIsVisible(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.05, rootMargin: "50px" }
     );
 
     if (elementRef.current) {
       observer.observe(elementRef.current);
     }
 
-    return () => observer.disconnect();
-  }, [direction, delay, duration, staggerChildren, staggerDelay, hasAnimated]);
+    return () => {
+      clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
+  }, [delay]);
+
+  const getTransformClass = () => {
+    if (isVisible) return "translate-x-0 translate-y-0 opacity-100";
+    switch (direction) {
+      case "up":
+        return "translate-y-6 opacity-0";
+      case "down":
+        return "-translate-y-6 opacity-0";
+      case "left":
+        return "translate-x-6 opacity-0";
+      case "right":
+        return "-translate-x-6 opacity-0";
+      default:
+        return "opacity-0";
+    }
+  };
 
   return (
     <div
       ref={elementRef}
-      className={`opacity-0 transition-opacity duration-300 ${className}`}
-      style={{ willChange: "transform, opacity" }}
+      className={`transition-all ease-out ${getTransformClass()} ${className}`}
+      style={{
+        transitionDuration: `${duration}ms`,
+        transitionDelay: `${delay}ms`,
+        willChange: "transform, opacity",
+      }}
     >
       {children}
     </div>
   );
 }
+
 

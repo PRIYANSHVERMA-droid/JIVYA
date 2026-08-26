@@ -6,7 +6,6 @@ const isAdminRoute = createRouteMatcher(["/dashboard/admin(.*)"]);
 const isPatientRoute = createRouteMatcher(["/dashboard/patient(.*)"]);
 const isPublicRoute = createRouteMatcher([
   "/",
-  "/pitch(.*)",
   "/doctors(.*)",
   "/patients(.*)",
   "/hospitals(.*)",

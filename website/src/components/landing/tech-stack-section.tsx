@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 import { Code2, Server, Smartphone, Lock, Sparkles, Layers, Cpu, Database } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 
@@ -47,7 +47,7 @@ export function TechStackSection() {
           </div>
         </Reveal>
 
-        <Reveal staggerChildren staggerDelay={100}>
+        <Reveal direction="up" delay={100}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {stackItems.map((item, idx) => (
               <div

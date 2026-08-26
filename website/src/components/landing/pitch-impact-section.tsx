@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 import {
   TrendingUp,
   Clock,
@@ -88,7 +88,7 @@ export function PitchImpactSection() {
         </Reveal>
 
         {/* 4 Core Impact Metrics */}
-        <Reveal staggerChildren staggerDelay={100}>
+        <Reveal direction="up" delay={100}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
             {metrics.map((m, idx) => (
               <div

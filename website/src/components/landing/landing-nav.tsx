@@ -53,7 +53,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
           <Link href="/#features" className="hover:text-brand-600 transition">
             Platform
           </Link>
@@ -66,11 +66,8 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
           <Link href="/hospitals" className="hover:text-brand-600 transition">
             Hospital Admin
           </Link>
-          <Link href="/pitch" className="hover:text-brand-600 transition text-brand-700 font-semibold flex items-center gap-1">
-            <span>Pitch Deck</span>
-          </Link>
           <Link href="/#security" className="hover:text-brand-600 transition">
-            Security
+            Security &amp; Privacy
           </Link>
         </nav>
 
