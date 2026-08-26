@@ -1,4 +1,4 @@
-﻿import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 const isDoctorRoute = createRouteMatcher(["/dashboard/doctor(.*)"]);
@@ -6,6 +6,7 @@ const isAdminRoute = createRouteMatcher(["/dashboard/admin(.*)"]);
 const isPatientRoute = createRouteMatcher(["/dashboard/patient(.*)"]);
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/pitch(.*)",
   "/doctors(.*)",
   "/patients(.*)",
   "/hospitals(.*)",

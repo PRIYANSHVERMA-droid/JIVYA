@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Activity, CheckCircle2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,9 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         {/* Animated Badge */}
         <Reveal direction="down" duration={600}>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold uppercase tracking-wider mb-8 shadow-subtle">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold uppercase tracking-wider mb-8 shadow-subtle">
             <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-            <span>Unified Healthcare Operating System</span>
+            <span>Next-Gen Healthcare OS &bull; Hackathon Pitch Demo</span>
           </div>
         </Reveal>
 
@@ -41,21 +41,28 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
               <>
                 <Link href="/get-started">
                   <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                    Get Started with JIVYYA
+                    Launch Live Demo
                   </Button>
                 </Link>
-                <Link href="/sign-in">
-                  <Button variant="outline" size="lg">
-                    Sign In to Portal
+                <Link href="/pitch">
+                  <Button variant="outline" size="lg" className="border-slate-300 text-slate-700">
+                    View Pitch Deck
                   </Button>
                 </Link>
               </>
             ) : (
-              <Link href="/dashboard">
-                <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Access Role Dashboard
-                </Button>
-              </Link>
+              <div className="flex flex-col sm:flex-row items-center gap-3">
+                <Link href="/dashboard">
+                  <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                    Access Role Dashboard
+                  </Button>
+                </Link>
+                <Link href="/pitch">
+                  <Button variant="outline" size="lg">
+                    View Pitch Deck
+                  </Button>
+                </Link>
+              </div>
             )}
           </div>
         </Reveal>
