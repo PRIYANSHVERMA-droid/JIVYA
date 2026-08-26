@@ -299,3 +299,29 @@ export interface CreateDoctorInput {
   opdSchedule: string;
 }
 
+export interface HospitalApplication {
+  id: string;
+  referenceId: string;
+  hospitalName: string;
+  legalName?: string;
+  hospitalType: HospitalType;
+  registrationNumber: string;
+  facility: HospitalFacility;
+  departments: string[];
+  operations: HospitalOperations;
+  adminContact: {
+    fullName: string;
+    designation: string;
+    email: string;
+    phone: string;
+  };
+  status: "pending_review" | "approved" | "rejected";
+  submittedAt: string;
+  approvedAt?: string;
+  assignedHospitalId?: string;
+  invitationStatus?: "pending" | "dispatched" | "accepted";
+  clerkInvitationId?: string;
+  reviewNotes?: string;
+}
+
+
