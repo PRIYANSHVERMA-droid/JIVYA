@@ -79,13 +79,22 @@ class _HomeScreenState extends State<HomeScreen> {
         titleSpacing: 20,
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppTheme.primarySky,
-                borderRadius: BorderRadius.circular(8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                "assets/images/icon.png",
+                width: 28,
+                height: 28,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primarySky,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.local_hospital_rounded, color: Colors.white, size: 20),
+                ),
               ),
-              child: const Icon(Icons.local_hospital_rounded, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
             const Text(

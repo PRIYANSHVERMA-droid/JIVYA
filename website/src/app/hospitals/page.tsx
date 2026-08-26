@@ -44,9 +44,9 @@ export default async function HospitalsProductPage() {
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/get-started">
+              <Link href="/hospitals/onboard">
                 <Button variant="admin" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Request Hospital Setup
+                  Set Up Your Hospital
                 </Button>
               </Link>
               <Link href="/sign-in?redirect_url=/dashboard/admin">
@@ -116,7 +116,7 @@ export default async function HospitalsProductPage() {
               Our team assists in setting up departments, clinician accounts, and OPD room check-in points.
             </p>
             <div className="mt-6 flex justify-center">
-              <Link href="/get-started">
+              <Link href="/hospitals/onboard">
                 <Button variant="admin" size="lg" className="bg-white text-purple-950 hover:bg-purple-50" rightIcon={<ArrowRight className="w-4 h-4" />}>
                   Start Hospital Onboarding
                 </Button>

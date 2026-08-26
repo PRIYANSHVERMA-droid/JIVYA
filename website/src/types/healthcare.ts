@@ -1,4 +1,4 @@
-﻿export type UserRole = "patient" | "doctor" | "admin";
+export type UserRole = "patient" | "doctor" | "admin";
 
 export interface UserProfile {
   id: string;
@@ -132,3 +132,170 @@ export interface AuditLog {
   ipAddress?: string;
   status: "success" | "warning" | "failure";
 }
+
+// ==========================================
+// Multi-Hospital Tenancy & Onboarding Types
+// ==========================================
+
+export type HospitalType =
+  | "Hospital"
+  | "Clinic"
+  | "Multi-specialty Hospital"
+  | "Diagnostic Centre"
+  | "AYUSH Facility"
+  | "Other";
+
+export type HospitalStatus =
+  | "draft"
+  | "pending_review"
+  | "approved"
+  | "setup_in_progress"
+  | "active"
+  | "suspended";
+
+export interface Department {
+  id: string;
+  hospitalId: string;
+  name: string;
+  code: string;
+  headOfDepartment?: string;
+  activeDoctorsCount?: number;
+  status: "active" | "inactive";
+}
+
+export interface HospitalFacility {
+  address: string;
+  city: string;
+  state: string;
+  pinCode: string;
+  country: string;
+  bedsCount: number;
+  consultationRoomsCount: number;
+  hasEmergency247: boolean;
+  hasInpatient: boolean;
+  hasOutpatient: boolean;
+  hasDiagnostic: boolean;
+}
+
+export interface HospitalOperations {
+  opdWorkingHours: string;
+  departmentTimings: string;
+  avgDailyPatientVolume: string;
+  expectedDoctorCount: number;
+  expectedStaffCount: number;
+  hasDigitalCheckIn: boolean;
+  hasTokenQueue: boolean;
+  hasDocumentScanning: boolean;
+  hasAiHistory: boolean;
+  hasAbhaIntegration: boolean;
+}
+
+export interface HospitalAdminContact {
+  fullName: string;
+  designation: string;
+  email: string;
+  phone: string;
+}
+
+export interface HospitalTenant {
+  id: string;
+  code: string; // e.g. JIV-HOSP-0142
+  name: string;
+  legalName: string;
+  type: HospitalType;
+  registrationNumber: string;
+  facility: HospitalFacility;
+  departments: Department[];
+  operations: HospitalOperations;
+  adminContact: HospitalAdminContact;
+  status: HospitalStatus;
+  setupProgress: number; // 0 to 100
+  createdAt: string;
+}
+
+export interface HospitalDoctor {
+  id: string;
+  doctorId: string; // e.g. JIV-HOSP01-DOC-0042
+  hospitalId: string;
+  hospitalName: string;
+  departmentId: string;
+  departmentName: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  gender?: string;
+  medicalRegistrationNumber: string;
+  registrationCouncil: string;
+  specialization: string;
+  qualification: string;
+  experienceYears: number;
+  consultationRoom: string;
+  designation: string;
+  opdSchedule: string;
+  status: "pending_first_login" | "active" | "suspended";
+  joinedDate: string;
+}
+
+export interface HospitalOnboardingInput {
+  // Step 1: Identity
+  hospitalName: string;
+  legalName: string;
+  hospitalType: HospitalType;
+  registrationNumber: string;
+
+  // Step 2: Facility
+  address: string;
+  city: string;
+  state: string;
+  pinCode: string;
+  country: string;
+  bedsCount: number;
+  consultationRoomsCount: number;
+  hasEmergency247: boolean;
+  hasInpatient: boolean;
+  hasOutpatient: boolean;
+  hasDiagnostic: boolean;
+
+  // Step 3: Departments
+  selectedDepartments: string[];
+  customDepartments: string[];
+
+  // Step 4: Operations
+  opdWorkingHours: string;
+  departmentTimings: string;
+  avgDailyPatientVolume: string;
+  expectedDoctorCount: number;
+  expectedStaffCount: number;
+  hasDigitalCheckIn: boolean;
+  hasTokenQueue: boolean;
+  hasDocumentScanning: boolean;
+  hasAiHistory: boolean;
+  hasAbhaIntegration: boolean;
+
+  // Step 5: Admin Contact
+  adminFullName: string;
+  adminDesignation: string;
+  adminEmail: string;
+  adminPhone: string;
+}
+
+export interface CreateDoctorInput {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  gender?: string;
+  medicalRegistrationNumber: string;
+  registrationCouncil: string;
+  specialization: string;
+  departmentId: string;
+  departmentName: string;
+  qualification: string;
+  experienceYears: number;
+  consultationRoom: string;
+  designation: string;
+  opdSchedule: string;
+}
+

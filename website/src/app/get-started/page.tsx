@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 import Link from "next/link";
 import {
   UserCheck,
@@ -87,9 +87,9 @@ export default function GetStartedPage() {
             </div>
 
             <div className="mt-8 pt-6 border-t border-slate-100">
-              <Link href="/hospitals" className="block">
+              <Link href="/hospitals/onboard" className="block">
                 <Button variant="admin" size="md" className="w-full" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Hospital Onboarding
+                  Set Up Hospital
                 </Button>
               </Link>
             </div>

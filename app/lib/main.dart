@@ -1,4 +1,4 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
 import "package:flutter_dotenv/flutter_dotenv.dart";
 import "package:clerk_flutter/clerk_flutter.dart";
 import "config/clerk_config.dart";
@@ -34,7 +34,7 @@ class JivyyaApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         home: ClerkAuthBuilder(
           signedInBuilder: (context, authState) =>
-              HomeScreen(user: authState.user),
+              HomeScreen(user: authState.client.user ?? authState.user),
           signedOutBuilder: (context, authState) => const LoginScreen(),
         ),
       ),

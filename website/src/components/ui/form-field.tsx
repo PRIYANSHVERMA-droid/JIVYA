@@ -1,8 +1,8 @@
-﻿import * as React from "react";
+import * as React from "react";
 
 interface FormFieldProps {
   label: string;
-  id: string;
+  id?: string;
   error?: string;
   hint?: string;
   required?: boolean;
@@ -17,11 +17,14 @@ export function FormField({
   required,
   children,
 }: FormFieldProps) {
+  const generatedId = React.useId();
+  const inputId = id || generatedId;
+
   return (
     <div className="space-y-1.5">
       <label
-        htmlFor={id}
-        className="block text-xs font-semibold text-slate-700 tracking-wide"
+        htmlFor={inputId}
+        className="block text-xs font-bold text-slate-700 tracking-wide uppercase"
       >
         {label} {required && <span className="text-rose-500">*</span>}
       </label>
