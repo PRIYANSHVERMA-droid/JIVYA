@@ -13,9 +13,24 @@ interface LandingNavProps {
 
 export function LandingNav({ isSignedIn }: LandingNavProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200">
+    <header
+      className={`sticky top-0 z-50 transition-all duration-200 ${
+        scrolled
+          ? "bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-subtle"
+          : "bg-white/80 backdrop-blur-sm border-b border-slate-100"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 group">
@@ -37,22 +52,22 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
           </div>
         </Link>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-          <Link href="#features" className="hover:text-brand-600 transition">
+        {/* Desktop Navigation Links */}
+        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          <Link href="/#features" className="hover:text-brand-600 transition">
             Platform
           </Link>
-          <Link href="#doctors" className="hover:text-brand-600 transition">
+          <Link href="/doctors" className="hover:text-brand-600 transition">
             For Doctors
           </Link>
-          <Link href="#patients" className="hover:text-brand-600 transition">
+          <Link href="/patients" className="hover:text-brand-600 transition">
             For Patients
           </Link>
-          <Link href="#enterprise" className="hover:text-brand-600 transition">
+          <Link href="/hospitals" className="hover:text-brand-600 transition">
             Hospital Admin
           </Link>
-          <Link href="#security" className="hover:text-brand-600 transition">
-            Security &amp; HIPAA
+          <Link href="/#security" className="hover:text-brand-600 transition">
+            Security &amp; Privacy
           </Link>
         </nav>
 
@@ -65,7 +80,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
                   Sign In
                 </Button>
               </Link>
-              <Link href="/sign-up">
+              <Link href="/get-started">
                 <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
                   Get Started
                 </Button>
@@ -75,7 +90,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
             <div className="flex items-center gap-3">
               <Link href="/dashboard">
                 <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-                  Access Portal
+                  Go to Dashboard
                 </Button>
               </Link>
               <UserButton />
@@ -95,42 +110,42 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
 
       {/* Mobile Menu Dropdown */}
       {mobileOpen && (
-        <div className="md:hidden bg-white border-b border-slate-200 px-6 py-5 space-y-4">
+        <div className="md:hidden bg-white border-b border-slate-200 px-6 py-5 space-y-4 shadow-dropdown">
           <nav className="flex flex-col space-y-3 text-sm font-medium text-slate-700">
             <Link
-              href="#features"
+              href="/#features"
               onClick={() => setMobileOpen(false)}
               className="py-1 hover:text-brand-600"
             >
               Platform Overview
             </Link>
             <Link
-              href="#doctors"
+              href="/doctors"
               onClick={() => setMobileOpen(false)}
               className="py-1 hover:text-brand-600"
             >
               For Doctors &amp; Clinicians
             </Link>
             <Link
-              href="#patients"
+              href="/patients"
               onClick={() => setMobileOpen(false)}
               className="py-1 hover:text-brand-600"
             >
-              For Patients &amp; Mobile App
+              For Patients &amp; JIVYYA App
             </Link>
             <Link
-              href="#enterprise"
+              href="/hospitals"
               onClick={() => setMobileOpen(false)}
               className="py-1 hover:text-brand-600"
             >
-              Hospital &amp; Clinic Administration
+              Hospital &amp; Facility Admin
             </Link>
             <Link
-              href="#security"
+              href="/#security"
               onClick={() => setMobileOpen(false)}
               className="py-1 hover:text-brand-600"
             >
-              Security &amp; Compliance
+              Security &amp; Privacy
             </Link>
           </nav>
           <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
@@ -141,9 +156,9 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
                     Sign In
                   </Button>
                 </Link>
-                <Link href="/sign-up" className="w-full">
+                <Link href="/get-started" className="w-full">
                   <Button variant="primary" size="md" className="w-full">
-                    Create Account
+                    Get Started
                   </Button>
                 </Link>
               </>

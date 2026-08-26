@@ -1,8 +1,7 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
 import "package:clerk_auth/clerk_auth.dart";
 import "../../services/auth_service.dart";
 import "../../theme/app_theme.dart";
-import "../../mock/mock_patient_data.dart";
 import "../appointments/appointments_screen.dart";
 import "../prescriptions/prescriptions_screen.dart";
 import "../records/medical_records_screen.dart";
@@ -357,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
+                color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, color: color, size: 20),

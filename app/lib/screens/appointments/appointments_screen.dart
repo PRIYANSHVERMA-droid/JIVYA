@@ -1,4 +1,4 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
 import "../../mock/mock_patient_data.dart";
 import "../../theme/app_theme.dart";
 
@@ -7,7 +7,7 @@ class AppointmentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = MockPatientData.appointments;
+    const list = MockPatientData.appointments;
 
     return Scaffold(
       appBar: AppBar(
