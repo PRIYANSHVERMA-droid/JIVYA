@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -50,10 +50,11 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
 
   const adminNavItems: NavItem[] = [
     { label: "Admin Console", href: "/dashboard/admin", icon: <LayoutDashboard className="w-4 h-4" /> },
-    { label: "Staff & Doctors", href: "/dashboard/admin?tab=staff", icon: <Users className="w-4 h-4" /> },
-    { label: "Invite Member", href: "/dashboard/admin/invite", icon: <UserPlus className="w-4 h-4" /> },
+    { label: "Hospital Approvals", href: "/dashboard/admin?tab=applications", icon: <Shield className="w-4 h-4" /> },
+    { label: "Staff & Doctors", href: "/dashboard/admin?tab=doctors", icon: <Users className="w-4 h-4" /> },
+    { label: "Departments", href: "/dashboard/admin?tab=departments", icon: <Building2 className="w-4 h-4" /> },
     { label: "Clinic Metrics", href: "/dashboard/admin?tab=analytics", icon: <Activity className="w-4 h-4" /> },
-    { label: "Audit & Security", href: "/dashboard/admin?tab=audit", icon: <Shield className="w-4 h-4" /> },
+    { label: "Audit & Security", href: "/dashboard/admin?tab=audit", icon: <Lock className="w-4 h-4" /> },
   ];
 
   const patientNavItems: NavItem[] = [
