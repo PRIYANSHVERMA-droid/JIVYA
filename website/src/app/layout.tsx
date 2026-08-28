@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   },
 };
 
+import { LanguageProvider } from "@/context/language-context";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,7 +29,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} bg-slate-50 text-slate-900 min-h-screen antialiased`}>
         <ClerkProvider>
-          {children}
+          <LanguageProvider>
+            {children}
+          </LanguageProvider>
         </ClerkProvider>
       </body>
     </html>

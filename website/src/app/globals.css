@@ -30,6 +30,34 @@ body {
   background: #94a3b8;
 }
 
+/* Comfort Mode (High-contrast, reduced eye fatigue theme) */
+.comfort-theme {
+  --background: #090d16;
+  --foreground: #f1f5f9;
+  background-color: #090d16;
+  color: #f1f5f9;
+}
+
+.comfort-theme header div {
+  background-color: rgba(15, 23, 42, 0.92);
+  border-color: rgba(51, 65, 85, 0.8);
+  color: #f1f5f9;
+}
+
+.comfort-theme section {
+  background: linear-gradient(180deg, #090d16 0%, #0f172a 100%);
+}
+
+.comfort-theme h1,
+.comfort-theme h2,
+.comfort-theme h3 {
+  color: #f8fafc;
+}
+
+.comfort-theme p {
+  color: #94a3b8;
+}
+
 /* Focus Ring Accessibility */
 *:focus-visible {
   outline: 2px solid #0284c7;
