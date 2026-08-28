@@ -44,7 +44,6 @@ export interface TranslationDict {
   nav_for_doctors: string;
   nav_hospitals: string;
   nav_security: string;
-  nav_comfort_mode: string;
   nav_sign_in: string;
   nav_get_started: string;
   nav_dashboard: string;
@@ -82,7 +81,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "For Doctors",
     nav_hospitals: "Hospital Admin",
     nav_security: "Security & Privacy",
-    nav_comfort_mode: "Comfort",
     nav_sign_in: "Sign In",
     nav_get_started: "Get Started",
     nav_dashboard: "Dashboard",
@@ -119,7 +117,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "डॉक्टरों के लिए",
     nav_hospitals: "अस्पताल प्रबंधन",
     nav_security: "सुरक्षा एवं गोपनीयता",
-    nav_comfort_mode: "कम्फर्ट मोड",
     nav_sign_in: "साइन इन",
     nav_get_started: "शुरू करें",
     nav_dashboard: "डैशबोर्ड",
@@ -156,7 +153,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "ডাক্তারদের জন্য",
     nav_hospitals: "হাসপাতাল প্রশাসন",
     nav_security: "নিরাপত্তা ও গোপনীয়তা",
-    nav_comfort_mode: "কমফোর্ট মোড",
     nav_sign_in: "সাইন ইন",
     nav_get_started: "শুরু করুন",
     nav_dashboard: "ড্যাশবোর্ড",
@@ -193,7 +189,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "వైద్యులకు",
     nav_hospitals: "హాస్పిటల్ అడ్మిన్",
     nav_security: "భద్రత & గోప్యత",
-    nav_comfort_mode: "కంఫర్ట్ మోడ్",
     nav_sign_in: "సైన్ ఇన్",
     nav_get_started: "ప్రారంభించండి",
     nav_dashboard: "డ్యాష్‌బోర్డ్",
@@ -230,7 +225,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "डॉक्टरांसाठी",
     nav_hospitals: "रुग्णालय प्रशासन",
     nav_security: "सुरक्षा आणि गोपनीयता",
-    nav_comfort_mode: "कम्फर्ट मोड",
     nav_sign_in: "साइन इन",
     nav_get_started: "सुरू करा",
     nav_dashboard: "डॅशबोर्ड",
@@ -267,7 +261,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "மருத்துவர்களுக்கு",
     nav_hospitals: "மருத்துவமனை நிர்வாகம்",
     nav_security: "பாதுகாப்பு & தனியுரிமை",
-    nav_comfort_mode: "கம்ஃபோர்ட் பயன்முறை",
     nav_sign_in: "உள்நுழைக",
     nav_get_started: "தொடங்குக",
     nav_dashboard: "டாஷ்போர்டு",
@@ -304,7 +297,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "ડોક્ટરો માટે",
     nav_hospitals: "હોસ્પિટલ એડમિન",
     nav_security: "સુરક્ષા અને ગોપનીયતા",
-    nav_comfort_mode: "કમ્ફર્ટ મોડ",
     nav_sign_in: "સાઇન ઇન",
     nav_get_started: "શરૂ કરો",
     nav_dashboard: "ડેશબોર્ડ",
@@ -341,7 +333,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "ವೈದ್ಯರಿಗೆ",
     nav_hospitals: "ಆಸ್ಪತ್ರೆ ಆಡಳಿತ",
     nav_security: "ಭದ್ರತೆ & ಗೌಪ್ಯತೆ",
-    nav_comfort_mode: "ಕಂಫರ್ಟ್ ಮೋಡ್",
     nav_sign_in: "ಸೈನ್ ಇನ್",
     nav_get_started: "ಪ್ರಾರಂಭಿಸಿ",
     nav_dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
@@ -378,7 +369,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "ഡോക്ടർമാർക്കായി",
     nav_hospitals: "ഹോസ്പിറ്റൽ അഡ്മിൻ",
     nav_security: "സുരക്ഷ & സ്വകാര്യത",
-    nav_comfort_mode: "കംഫർട്ട് മോഡ്",
     nav_sign_in: "സൈൻ ഇൻ",
     nav_get_started: "ആരംഭിക്കുക",
     nav_dashboard: "ഡാഷ്‌ബോർഡ്",
@@ -415,7 +405,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "ਡਾਕਟਰਾਂ ਲਈ",
     nav_hospitals: "ਹਸਪਤਾਲ ਪ੍ਰਸ਼ਾਸਨ",
     nav_security: "ਸੁਰੱਖਿਆ ਅਤੇ ਨਿੱਜਤਾ",
-    nav_comfort_mode: "ਕੰਫਰਟ ਮੋਡ",
     nav_sign_in: "ਸਾਈਨ ਇਨ",
     nav_get_started: "ਸ਼ੁਰੂ ਕਰੋ",
     nav_dashboard: "ਡੈਸ਼ਬੋਰਡ",
@@ -452,7 +441,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "ଡାକ୍ତରଙ୍କ ପାଇଁ",
     nav_hospitals: "ଡାକ୍ତରଖାନା ପ୍ରଶାସନ",
     nav_security: "ସୁରକ୍ଷା ଏବଂ ଗୋପନୀୟତା",
-    nav_comfort_mode: "କମ୍ଫର୍ଟ ମୋଡ୍",
     nav_sign_in: "ସାଇନ୍ ଇନ୍",
     nav_get_started: "ଆରମ୍ଭ କରନ୍ତୁ",
     nav_dashboard: "ଡ୍ୟାସବୋର୍ଡ",
@@ -489,7 +477,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     nav_for_doctors: "চিকিৎসকসকলৰ বাবে",
     nav_hospitals: "হাস্পতাল প্ৰশাসন",
     nav_security: "সুৰক্ষা আৰু গোপনীয়তা",
-    nav_comfort_mode: "কমফৰ্ট মোড",
     nav_sign_in: "ছাইন ইন",
     nav_get_started: "আৰম্ভ কৰক",
     nav_dashboard: "ডেশ্ববৰ্ড",
@@ -525,8 +512,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
 interface LanguageContextType {
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => void;
-  comfortMode: boolean;
-  setComfortMode: (val: boolean | ((prev: boolean) => boolean)) => void;
   t: (key: keyof TranslationDict) => string;
   currentLangOption: LanguageOption;
 }
@@ -535,17 +520,12 @@ const LanguageContext = React.createContext<LanguageContextType | undefined>(und
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = React.useState<LanguageCode>("en");
-  const [comfortMode, setComfortMode] = React.useState(false);
 
   React.useEffect(() => {
     try {
       const storedLang = localStorage.getItem("jivyya_lang") as LanguageCode | null;
       if (storedLang && TRANSLATIONS[storedLang]) {
         setLanguageState(storedLang);
-      }
-      const storedComfort = localStorage.getItem("jivyya_comfort");
-      if (storedComfort === "true") {
-        setComfortMode(true);
       }
     } catch (e) {}
   }, []);
@@ -555,16 +535,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem("jivyya_lang", lang);
     } catch (e) {}
-  };
-
-  const handleSetComfortMode = (val: boolean | ((prev: boolean) => boolean)) => {
-    setComfortMode((prev) => {
-      const next = typeof val === "function" ? val(prev) : val;
-      try {
-        localStorage.setItem("jivyya_comfort", String(next));
-      } catch (e) {}
-      return next;
-    });
   };
 
   const t = (key: keyof TranslationDict): string => {
@@ -580,15 +550,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       value={{
         language,
         setLanguage,
-        comfortMode,
-        setComfortMode: handleSetComfortMode,
         t,
         currentLangOption,
       }}
     >
-      <div className={comfortMode ? "comfort-theme transition-colors duration-300" : "transition-colors duration-300"}>
-        {children}
-      </div>
+      {children}
     </LanguageContext.Provider>
   );
 }
