@@ -12,6 +12,8 @@ body {
   background-color: var(--background);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
+  top: 0px !important;
+  position: static !important;
 }
 
 /* Custom Healthcare Scrollbar */
@@ -30,18 +32,43 @@ body {
   background: #94a3b8;
 }
 
-/* Seamless Google Translate Customizations */
-.goog-te-banner-frame.skiptranslate,
+/* 100% Google Translate Top Banner & Frame Suppression */
 .goog-te-banner-frame,
-iframe.goog-te-banner-frame {
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OooUFe,
+.VIpgJd-ZVi9od-ORHb,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc,
+.VIpgJd-ZVi9od-vH1Gmf-ibnC6b,
+#goog-gt-tt,
+.goog-te-balloon-frame {
   display: none !important;
   visibility: hidden !important;
-  height: 0 !important;
+  opacity: 0 !important;
+  height: 0px !important;
+  width: 0px !important;
+  max-height: 0px !important;
+  border: none !important;
+  pointer-events: none !important;
+  z-index: -9999 !important;
 }
 
-body {
+html body {
   top: 0px !important;
   position: static !important;
+}
+
+.skiptranslate {
+  display: none !important;
+}
+
+#google_translate_element {
+  display: none !important;
+}
+
+.goog-te-gadget {
+  display: none !important;
 }
 
 .goog-tooltip,
@@ -53,14 +80,6 @@ body {
   background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
-}
-
-#google_translate_element {
-  display: none !important;
-}
-
-.goog-te-gadget {
-  display: none !important;
 }
 
 /* Focus Ring Accessibility */
