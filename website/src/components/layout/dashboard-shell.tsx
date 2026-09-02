@@ -5,7 +5,7 @@ import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
 interface DashboardShellProps {
-  role: "doctor" | "admin" | "patient";
+  role: "doctor" | "admin" | "super_admin" | "patient";
   userEmail: string;
   children: React.ReactNode;
 }

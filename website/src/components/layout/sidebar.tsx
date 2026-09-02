@@ -34,7 +34,7 @@ export interface NavItem {
 }
 
 interface SidebarProps {
-  role: "doctor" | "admin" | "patient";
+  role: "doctor" | "admin" | "super_admin" | "patient";
   isOpen: boolean;
   onToggle: () => void;
 }
@@ -50,13 +50,21 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
     { label: "Diagnostic Reports", href: "/dashboard/doctor?tab=reports", icon: <FileText className="w-4 h-4" /> },
   ];
 
-  const adminNavItems: NavItem[] = [
-    { label: "Admin Console", href: "/dashboard/admin", icon: <LayoutDashboard className="w-4 h-4" /> },
-    { label: "Hospital Approvals", href: "/dashboard/admin?tab=applications", icon: <Shield className="w-4 h-4" /> },
+  const hospitalAdminNavItems: NavItem[] = [
+    { label: "Hospital Overview", href: "/dashboard/admin", icon: <LayoutDashboard className="w-4 h-4" /> },
     { label: "Staff & Doctors", href: "/dashboard/admin?tab=doctors", icon: <Users className="w-4 h-4" /> },
     { label: "Departments", href: "/dashboard/admin?tab=departments", icon: <Building2 className="w-4 h-4" /> },
-    { label: "Clinic Metrics", href: "/dashboard/admin?tab=analytics", icon: <Activity className="w-4 h-4" /> },
+    { label: "Facility Metrics", href: "/dashboard/admin?tab=analytics", icon: <Activity className="w-4 h-4" /> },
     { label: "Audit & Security", href: "/dashboard/admin?tab=audit", icon: <Lock className="w-4 h-4" /> },
+    { label: "Settings & Profile", href: "/dashboard/admin?tab=settings", icon: <Settings className="w-4 h-4" /> },
+  ];
+
+  const platformAdminNavItems: NavItem[] = [
+    { label: "Platform Overview", href: "/dashboard/platform-admin", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { label: "Hospital Approvals", href: "/dashboard/platform-admin?tab=applications", icon: <Building2 className="w-4 h-4" /> },
+    { label: "Active Tenants", href: "/dashboard/platform-admin?tab=tenants", icon: <Shield className="w-4 h-4" /> },
+    { label: "Audit & RBAC", href: "/dashboard/platform-admin?tab=audit", icon: <Lock className="w-4 h-4" /> },
+    { label: "Platform Config", href: "/dashboard/platform-admin?tab=system", icon: <Settings className="w-4 h-4" /> },
   ];
 
   const patientNavItems: NavItem[] = [
@@ -70,13 +78,16 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
   const navItems =
     role === "doctor"
       ? doctorNavItems
+      : role === "super_admin"
+      ? platformAdminNavItems
       : role === "admin"
-      ? adminNavItems
+      ? hospitalAdminNavItems
       : patientNavItems;
 
   const roleMeta = {
     doctor: { label: "Doctor Portal", badge: "Doctor", badgeVariant: "doctor" as const, color: "text-blue-600" },
-    admin: { label: "Admin Console", badge: "Administrator", badgeVariant: "admin" as const, color: "text-violet-600" },
+    admin: { label: "Hospital Admin", badge: "Hospital Admin", badgeVariant: "admin" as const, color: "text-violet-600" },
+    super_admin: { label: "Platform Admin", badge: "Super Admin", badgeVariant: "admin" as const, color: "text-indigo-600" },
     patient: { label: "Patient Care", badge: "Patient", badgeVariant: "patient" as const, color: "text-emerald-600" },
   }[role];
 

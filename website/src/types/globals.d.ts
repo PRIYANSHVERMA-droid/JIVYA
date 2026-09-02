@@ -1,4 +1,4 @@
-export type UserRole = "patient" | "doctor" | "admin";
+export type UserRole = "patient" | "doctor" | "admin" | "super_admin";
 
 declare global {
   interface CustomJwtSessionClaims {
@@ -7,3 +7,4 @@ declare global {
     };
   }
 }
+
