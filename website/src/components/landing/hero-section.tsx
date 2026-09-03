@@ -11,11 +11,11 @@ import {
   Stethoscope,
   Clock,
   Mic,
-  Volume2,
   ChevronRight,
-  Zap,
+  HeartPulse,
   Lock,
   Smartphone,
+  ClipboardList,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +35,6 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
     setIsSimulatingVoice(true);
     setSimStep("listening");
 
-    // Optional Speech Synthesis
     if ("speechSynthesis" in window) {
       const utterance = new SpeechSynthesisUtterance(t("demo_voice_prompt"));
       window.speechSynthesis.speak(utterance);
@@ -51,36 +50,36 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
 
   return (
     <section className="relative pt-6 pb-16 sm:pt-10 sm:pb-24 lg:pt-14 lg:pb-28 overflow-hidden bg-gradient-to-b from-slate-50/90 via-white to-slate-50/70">
-      {/* JIVYYA Brand Ambient Glows */}
+      {/* Warm Ambient Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-brand-400/10 via-clinical-400/10 to-sky-400/10 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute top-10 right-10 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: JIVYYA Hero Narrative & CTAs */}
+          {/* Left Column: Human-Centered Healthcare Narrative */}
           <div className="lg:col-span-7 text-left space-y-6">
-            {/* JIVYYA Unified OS Badge */}
+            {/* Compassionate Healthcare Badge */}
             <Reveal direction="down" duration={500}>
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold tracking-wide shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-                <span>{t("hero_badge")}</span>
+                <HeartPulse className="w-3.5 h-3.5 text-brand-600" />
+                <span>Patient-First Healthcare &bull; ABDM Compliant</span>
               </div>
             </Reveal>
 
-            {/* Headline with JIVYYA Teal/Blue Gradient */}
+            {/* Warm, Human Headline */}
             <Reveal direction="up" delay={100} duration={600}>
               <h1 className="text-4xl sm:text-6xl xl:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.08]">
-                {t("hero_title_part1")} <br />
+                Healthcare that listens. <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-clinical-600 to-sky-600">
-                  {t("hero_title_part2")}
+                  Before you even arrive.
                 </span>
               </h1>
             </Reveal>
 
-            {/* Subtitle & Narrative Body */}
+            {/* Humanized Subtitle */}
             <Reveal direction="up" delay={250} duration={600}>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl font-normal">
-                {t("hero_description")}
+                Share your symptoms, medical history, and medications from home in a simple 2-minute pre-consult checkup. When you meet your doctor, they already understand your story — no crowded waiting rooms, no repeating yourself, just focused medical care.
               </p>
             </Reveal>
 
@@ -94,7 +93,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                         type="button"
                         className="px-6 py-3 rounded-full bg-gradient-to-r from-brand-600 to-clinical-600 hover:from-brand-700 hover:to-clinical-700 text-white font-bold text-sm shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
                       >
-                        <span>{t("hero_cta_primary")}</span>
+                        <span>Start Health Checkup &amp; Book Visit</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
                     </Link>
@@ -104,7 +103,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                         className="px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-800 font-bold text-sm shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer"
                       >
                         <Stethoscope className="w-4 h-4 text-brand-600" />
-                        <span>{t("hero_cta_doctor")}</span>
+                        <span>For Doctors &amp; Clinics</span>
                       </button>
                     </Link>
                   </>
@@ -114,7 +113,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                       type="button"
                       className="px-6 py-3 rounded-full bg-gradient-to-r from-brand-600 to-clinical-600 text-white font-bold text-sm shadow-lg shadow-brand-500/25 flex items-center gap-2 cursor-pointer"
                     >
-                      <span>Access Role Dashboard</span>
+                      <span>Go to Healthcare Portal</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </Link>
@@ -122,44 +121,44 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
               </div>
             </Reveal>
 
-            {/* Trust Badges in JIVYYA Brand Tokens */}
+            {/* Humanized Trust Highlights */}
             <Reveal direction="up" delay={450} duration={600}>
               <div className="flex flex-wrap items-center gap-5 pt-3 text-xs font-semibold text-slate-600">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-clinical-600" />
-                  <span>{t("trust_abdm")}</span>
+                  <span>DPDP 2023 &amp; ABDM Verified</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-brand-600" />
-                  <span>{t("trust_time_saved")}</span>
+                  <Clock className="w-4 h-4 text-brand-600" />
+                  <span>Zero Waiting Room Chaos</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Lock className="w-4 h-4 text-indigo-600" />
-                  <span>{t("trust_security")}</span>
+                  <Stethoscope className="w-4 h-4 text-indigo-600" />
+                  <span>Doctor Reviews History First</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Smartphone className="w-4 h-4 text-teal-600" />
-                  <span>{t("trust_cross_platform")}</span>
+                  <span>Live Queue Token on Mobile</span>
                 </div>
               </div>
             </Reveal>
           </div>
 
-          {/* Right Column: 3D Interactive Clinical AI Card in JIVYYA Theme */}
+          {/* Right Column: 3D Interactive Patient Case Preview */}
           <div className="lg:col-span-5 relative">
             <Reveal direction="up" delay={200} duration={800}>
-              <ThreeDCard maxTilt={10} glare={true} className="cursor-pointer">
+              <ThreeDCard maxTilt={8} glare={true} className="cursor-pointer">
                 <div className="relative bg-white/95 backdrop-blur-xl rounded-[28px] p-6 sm:p-7 border border-slate-200/90 shadow-2xl shadow-brand-500/10 space-y-6">
                   {/* Top Bar inside Card */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-brand-600 animate-pulse" />
-                      <span className="text-[11px] font-mono font-extrabold tracking-wider text-slate-500 uppercase">
-                        {t("card_core_badge")}
+                      <div className="w-2.5 h-2.5 rounded-full bg-clinical-500 animate-pulse" />
+                      <span className="text-[11px] font-mono font-extrabold tracking-wider text-slate-600 uppercase">
+                        PRE-CONSULTATION INTAKE
                       </span>
                     </div>
 
-                    {/* Floating Clinical Brief 3D Card (Clickable to open doctor brief inspector) */}
+                    {/* Button to inspect full 15-question brief */}
                     <button
                       type="button"
                       onClick={() => setIsBriefModalOpen(true)}
@@ -167,64 +166,67 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                       className="group relative -mt-3 -mr-2 px-3.5 py-2.5 rounded-2xl bg-gradient-to-br from-brand-600 via-clinical-600 to-teal-700 text-white shadow-lg shadow-brand-600/30 hover:shadow-brand-600/50 hover:scale-105 transition-all text-left cursor-pointer border border-white/20"
                     >
                       <div className="text-[9px] font-bold tracking-widest text-brand-100 uppercase">
-                        {t("card_physician_brief")}
+                        15-POINT ASSESSMENT
                       </div>
                       <div className="text-xs font-black text-white flex items-center gap-1 mt-0.5">
-                        <span>{t("card_brief_summary")}</span>
+                        <span>Doctor Brief</span>
                         <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                       </div>
                     </button>
                   </div>
 
-                  {/* Vector Telemetry Rows in JIVYYA Brand Styling */}
-                  <div className="space-y-3 pt-1">
-                    {/* Row 1: Triage Vector */}
+                  {/* Clean, Human Clinical Summary Rows */}
+                  <div className="space-y-3 pt-1 text-xs">
+                    {/* Row 1: Primary Concern */}
                     <div className="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/70 flex items-center justify-between transition-all hover:bg-slate-100/70">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
                           <Activity className="w-4 h-4" />
                         </div>
-                        <span className="font-bold text-xs text-slate-800">
-                          {t("card_symptom_vector")}
-                        </span>
+                        <div>
+                          <span className="font-bold text-slate-800 block">Primary Health Concern</span>
+                          <span className="text-[11px] text-slate-500">Chest discomfort on exertion (3 days)</span>
+                        </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-100/80 text-brand-800 border border-brand-200">
-                        {t("card_confidence")}
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        Priority Triage
                       </span>
                     </div>
 
-                    {/* Row 2: Longitudinal ABDM Memory */}
+                    {/* Row 2: Health History & Allergies */}
                     <div className="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/70 flex items-center justify-between transition-all hover:bg-slate-100/70">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-xl bg-clinical-100 text-clinical-700 flex items-center justify-center">
-                          <Clock className="w-4 h-4" />
+                          <HeartPulse className="w-4 h-4" />
                         </div>
-                        <span className="font-bold text-xs text-slate-800">
-                          {t("card_memory")}
-                        </span>
+                        <div>
+                          <span className="font-bold text-slate-800 block">Medical History &amp; Allergies</span>
+                          <span className="text-[11px] text-slate-500">Hypertension &bull; No Known Drug Allergies</span>
+                        </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-clinical-100/80 text-clinical-800 border border-clinical-200">
-                        {t("card_memory_status")}
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-clinical-100 text-clinical-800 border border-clinical-200">
+                        ABDM Linked
                       </span>
                     </div>
 
-                    {/* Row 3: Specialty Matching */}
+                    {/* Row 3: Scheduled Doctor & Slot */}
                     <div className="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/70 flex items-center justify-between transition-all hover:bg-slate-100/70">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
                           <Stethoscope className="w-4 h-4" />
                         </div>
-                        <span className="font-bold text-xs text-slate-800">
-                          {t("card_specialty")}
-                        </span>
+                        <div>
+                          <span className="font-bold text-slate-800 block">Assigned Specialist</span>
+                          <span className="text-[11px] text-slate-500">Cardiology OPD &bull; Room 102</span>
+                        </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100/80 text-sky-800 border border-sky-200">
-                        {t("card_specialty_val")}
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                        Token #04
                       </span>
                     </div>
                   </div>
 
-                  {/* Interactive Voice Intake Demo Simulator in JIVYYA Brand Style */}
+                  {/* Interactive Voice Symptom Demo */}
                   <div className="p-3 bg-brand-50/60 rounded-2xl border border-brand-200/60 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -242,9 +244,9 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                         <span className="text-[11px] font-bold text-brand-950">
                           {isSimulatingVoice
                             ? simStep === "listening"
-                              ? t("demo_listening")
-                              : t("demo_extracted")
-                            : t("demo_voice_btn")}
+                              ? "Transcribing your symptoms..."
+                              : "Summary prepared for doctor"
+                            : "Hear Sample Pre-Consultation Narrative"}
                         </span>
                       </div>
 
@@ -253,7 +255,6 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                       </span>
                     </div>
 
-                    {/* Active Soundwave / Narrative simulation */}
                     {isSimulatingVoice && (
                       <div className="p-2 bg-white rounded-xl border border-brand-200/80 text-[10px] text-slate-600 font-mono flex items-center gap-2 animate-in fade-in">
                         <div className="flex items-center gap-0.5 text-brand-600">
@@ -266,25 +267,25 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                     )}
                   </div>
 
-                  {/* Footer Stats & Floating Pill */}
+                  {/* Footer Stats & Status */}
                   <div className="pt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-100">
                     <div className="flex items-center gap-1.5 font-semibold text-slate-700">
                       <ShieldCheck className="w-3.5 h-3.5 text-clinical-600" />
-                      <span>ABDM Level-2</span>
+                      <span>Consent-Guarded &amp; Encrypted</span>
                     </div>
 
-                    <span className="font-mono font-bold text-brand-600">
-                      {t("card_latency")}
+                    <span className="font-semibold text-brand-600">
+                      Ready for Doctor Review
                     </span>
                   </div>
 
-                  {/* Bottom Floating Pill: Live Intake Stream */}
+                  {/* Bottom Floating Pill */}
                   <div
                     style={{ transform: "translateZ(25px)" }}
                     className="absolute -bottom-4 left-6 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200/90 shadow-md flex items-center gap-2 text-[10px] font-bold text-slate-800"
                   >
-                    <span className="w-2 h-2 rounded-full bg-clinical-500 animate-ping" />
-                    <span>{t("card_voice_extraction")}</span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                    <span>Live Pre-Consult Brief Ready</span>
                   </div>
                 </div>
               </ThreeDCard>
@@ -293,7 +294,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
         </div>
       </div>
 
-      {/* Physician Brief 10-Second Inspector Modal */}
+      {/* Physician Brief Modal */}
       <PhysicianBriefModal
         isOpen={isBriefModalOpen}
         onClose={() => setIsBriefModalOpen(false)}

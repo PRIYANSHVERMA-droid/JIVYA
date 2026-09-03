@@ -14,6 +14,31 @@ export interface UserProfile {
 
 export type AppointmentStatus = "scheduled" | "in_progress" | "completed" | "cancelled" | "no_show";
 
+export interface ClinicalIntakeData {
+  intakeId: string;
+  submittedAt: string;
+  primaryConcern: string;
+  symptomDetails: string;
+  duration: string;
+  severityRating: number; // 1-10
+  progression: string;
+  triggers: string;
+  chronicConditions: string[];
+  currentMedications: string;
+  knownAllergies: string;
+  priorSurgeries: string;
+  lifestyle: {
+    smoking: boolean;
+    alcohol: boolean;
+    sedentary: boolean;
+  };
+  redFlags: string[];
+  consultationMode: "in_person" | "teleconsultation";
+  targetSpecialty: string;
+  triageCategory: "routine" | "priority" | "urgent";
+  clinicalSummary?: string;
+}
+
 export interface Appointment {
   id: string;
   patientId: string;
@@ -30,6 +55,7 @@ export interface Appointment {
   reason: string;
   tokenNumber: number;
   roomNumber: string;
+  intakeBrief?: ClinicalIntakeData;
   vitals?: {
     bloodPressure?: string;
     pulseRate?: number;

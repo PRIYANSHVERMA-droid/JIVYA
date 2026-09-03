@@ -9,379 +9,69 @@ import {
   AuditLog,
 } from "@/types/healthcare";
 
+// Clean, realistic zero-states for fresh installations and unonboarded clinics
 export const MOCK_CLINIC_METRICS: ClinicMetrics = {
-  totalPatientsToday: 48,
-  completedConsultations: 29,
-  activeQueueCount: 7,
-  avgWaitTimeMinutes: 14,
-  occupancyRatePercent: 82,
-  activeDoctorsCount: 12,
+  totalPatientsToday: 0,
+  completedConsultations: 0,
+  activeQueueCount: 0,
+  avgWaitTimeMinutes: 0,
+  occupancyRatePercent: 0,
+  activeDoctorsCount: 0,
 };
 
-export const MOCK_APPOINTMENTS: Appointment[] = [
-  {
-    id: "apt-101",
-    patientId: "pat-001",
-    patientName: "Patient #1042",
-    patientAge: 34,
-    patientGender: "Male",
-    doctorId: "doc-001",
-    doctorName: "Cardiology Consultant",
-    doctorSpecialty: "Cardiology",
-    department: "Cardiology",
-    date: "2026-08-24",
-    time: "10:30 AM",
-    status: "in_progress",
-    reason: "Post-op arrhythmia review & ECG evaluation",
-    tokenNumber: 14,
-    roomNumber: "OPD Room 302",
-    vitals: {
-      bloodPressure: "128/84 mmHg",
-      pulseRate: 74,
-      temperature: "98.4 °F",
-      spO2: "99%",
-      weightKg: 72.5,
-    },
-  },
-  {
-    id: "apt-102",
-    patientId: "pat-002",
-    patientName: "Patient #1043",
-    patientAge: 29,
-    patientGender: "Female",
-    doctorId: "doc-001",
-    doctorName: "Cardiology Consultant",
-    doctorSpecialty: "Cardiology",
-    department: "Cardiology",
-    date: "2026-08-24",
-    time: "11:00 AM",
-    status: "scheduled",
-    reason: "Routine hypertension medication checkup",
-    tokenNumber: 15,
-    roomNumber: "OPD Room 302",
-    vitals: {
-      bloodPressure: "135/88 mmHg",
-      pulseRate: 80,
-      temperature: "98.6 °F",
-      spO2: "98%",
-      weightKg: 61.0,
-    },
-  },
-  {
-    id: "apt-103",
-    patientId: "pat-003",
-    patientName: "Patient #1044",
-    patientAge: 45,
-    patientGender: "Male",
-    doctorId: "doc-001",
-    doctorName: "Cardiology Consultant",
-    doctorSpecialty: "Cardiology",
-    department: "Cardiology",
-    date: "2026-08-24",
-    time: "11:30 AM",
-    status: "scheduled",
-    reason: "Chest discomfort with exertion",
-    tokenNumber: 16,
-    roomNumber: "OPD Room 302",
-  },
-  {
-    id: "apt-104",
-    patientId: "pat-004",
-    patientName: "Patient #1045",
-    patientAge: 58,
-    patientGender: "Female",
-    doctorId: "doc-001",
-    doctorName: "Cardiology Consultant",
-    doctorSpecialty: "Cardiology",
-    department: "Cardiology",
-    date: "2026-08-24",
-    time: "09:30 AM",
-    status: "completed",
-    reason: "Holter monitor follow-up",
-    tokenNumber: 12,
-    roomNumber: "OPD Room 302",
-  },
-  {
-    id: "apt-105",
-    patientId: "pat-005",
-    patientName: "Patient #1046",
-    patientAge: 41,
-    patientGender: "Female",
-    doctorId: "doc-002",
-    doctorName: "Internal Medicine Specialist",
-    doctorSpecialty: "Internal Medicine",
-    department: "General OPD",
-    date: "2026-08-24",
-    time: "02:00 PM",
-    status: "scheduled",
-    reason: "Persistent migraine & elevated fasting glucose",
-    tokenNumber: 21,
-    roomNumber: "OPD Room 104",
-  },
-];
+export const MOCK_APPOINTMENTS: Appointment[] = [];
+export const MOCK_QUEUE_ITEMS: PatientQueueItem[] = [];
+export const MOCK_MEDICAL_RECORDS: MedicalRecord[] = [];
+export const MOCK_PRESCRIPTIONS: Prescription[] = [];
+export const MOCK_DIAGNOSTIC_REPORTS: DiagnosticReport[] = [];
+export const MOCK_STAFF_MEMBERS: StaffMember[] = [];
+export const MOCK_AUDIT_LOGS: AuditLog[] = [];
 
-export const MOCK_QUEUE_ITEMS: PatientQueueItem[] = [
-  {
-    id: "q-1",
-    appointmentId: "apt-101",
-    patientId: "pat-001",
-    patientName: "Patient #1042",
-    tokenNumber: 14,
-    estimatedWaitMinutes: 0,
-    department: "Cardiology",
-    doctorName: "Cardiology Consultant",
-    status: "in_consultation",
-    checkInTime: "10:15 AM",
-    priority: "normal",
-  },
-  {
-    id: "q-2",
-    appointmentId: "apt-102",
-    patientId: "pat-002",
-    patientName: "Patient #1043",
-    tokenNumber: 15,
-    estimatedWaitMinutes: 10,
-    department: "Cardiology",
-    doctorName: "Cardiology Consultant",
-    status: "waiting",
-    checkInTime: "10:40 AM",
-    priority: "normal",
-  },
-  {
-    id: "q-3",
-    appointmentId: "apt-103",
-    patientId: "pat-003",
-    patientName: "Patient #1044",
-    tokenNumber: 16,
-    estimatedWaitMinutes: 25,
-    department: "Cardiology",
-    doctorName: "Cardiology Consultant",
-    status: "triaged",
-    checkInTime: "10:48 AM",
-    priority: "urgent",
-  },
-  {
-    id: "q-4",
-    appointmentId: "apt-106",
-    patientId: "pat-006",
-    patientName: "Patient #1045",
-    tokenNumber: 17,
-    estimatedWaitMinutes: 40,
-    department: "Cardiology",
-    doctorName: "Cardiology Consultant",
-    status: "waiting",
-    checkInTime: "11:05 AM",
-    priority: "normal",
-  },
-];
+// Local storage storage keys for dynamic testing
+const APPOINTMENTS_STORAGE_KEY = "jivyya_appointments";
+const PRESCRIPTIONS_STORAGE_KEY = "jivyya_prescriptions";
+const RECORDS_STORAGE_KEY = "jivyya_records";
 
-export const MOCK_MEDICAL_RECORDS: MedicalRecord[] = [
-  {
-    id: "rec-501",
-    patientId: "pat-001",
-    doctorId: "doc-001",
-    doctorName: "Cardiology Consultant",
-    date: "2026-08-10",
-    diagnosis: "Stage 1 Essential Hypertension (ICD-10 I10)",
-    clinicalNotes:
-      "Patient reports mild intermittent palpitations over the past 2 weeks. Vitals stable. Advised 24-hr ambulatory BP monitoring.",
-    treatmentPlan: "Start Telmisartan 40mg once daily. Lifestyle modification: low sodium diet, 30 min daily brisk walk.",
-    department: "Cardiology",
-    attachments: [
-      {
-        id: "att-1",
-        name: "Resting_ECG_Lead12.pdf",
-        type: "pdf",
-        url: "#",
-        size: "1.4 MB",
-      },
-      {
-        id: "att-2",
-        name: "Echocardiogram_Summary.pdf",
-        type: "pdf",
-        url: "#",
-        size: "2.8 MB",
-      },
-    ],
-  },
-  {
-    id: "rec-502",
-    patientId: "pat-001",
-    doctorId: "doc-003",
-    doctorName: "Pulmonology Consultant",
-    date: "2026-06-15",
-    diagnosis: "Acute Bronchitis (ICD-10 J20.9)",
-    clinicalNotes: "Productive cough and mild fever for 4 days. Chest clear on auscultation, no wheezing.",
-    treatmentPlan: "Steam inhalation, Levocetirizine 5mg at bedtime, Paracetamol 650mg SOS.",
-    department: "Pulmonology",
-  },
-];
+export function getStoredAppointments(): Appointment[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(APPOINTMENTS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
-export const MOCK_PRESCRIPTIONS: Prescription[] = [
-  {
-    id: "rx-901",
-    patientId: "pat-001",
-    doctorId: "doc-001",
-    doctorName: "Cardiology Consultant",
-    date: "2026-08-24",
-    status: "active",
-    medications: [
-      {
-        name: "Telmisartan 40mg Tablets",
-        dosage: "40 mg",
-        frequency: "Once daily in the morning",
-        duration: "30 days",
-        instructions: "Take with or without food",
-      },
-      {
-        name: "Atorvastatin 10mg Tablets",
-        dosage: "10 mg",
-        frequency: "Once daily at night",
-        duration: "30 days",
-        instructions: "Take after dinner",
-      },
-    ],
-    notes: "Review BP log after 2 weeks in clinic or via patient portal.",
-  },
-  {
-    id: "rx-902",
-    patientId: "pat-001",
-    doctorId: "doc-003",
-    doctorName: "Pulmonology Consultant",
-    date: "2026-06-15",
-    status: "completed",
-    medications: [
-      {
-        name: "Azithromycin 500mg",
-        dosage: "500 mg",
-        frequency: "Once daily",
-        duration: "3 days",
-        instructions: "Complete entire course",
-      },
-    ],
-  },
-];
+export function saveStoredAppointment(apt: Appointment): Appointment[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const existing = getStoredAppointments();
+    const updated = [apt, ...existing];
+    localStorage.setItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}
 
-export const MOCK_DIAGNOSTIC_REPORTS: DiagnosticReport[] = [
-  {
-    id: "rep-301",
-    patientId: "pat-001",
-    patientName: "Patient #1042",
-    testName: "Comprehensive Lipid Profile & Fasting Blood Sugar",
-    category: "Biochemistry",
-    date: "2026-08-22",
-    status: "reviewed",
-    orderedBy: "Cardiology Consultant",
-    summary: "Mild hypercholesterolemia. Fasting glucose within normal clinical limits.",
-    values: [
-      { parameter: "Total Cholesterol", result: "215", unit: "mg/dL", referenceRange: "< 200", isAbnormal: true },
-      { parameter: "HDL Cholesterol", result: "48", unit: "mg/dL", referenceRange: "> 40", isAbnormal: false },
-      { parameter: "LDL Cholesterol", result: "138", unit: "mg/dL", referenceRange: "< 100", isAbnormal: true },
-      { parameter: "Triglycerides", result: "145", unit: "mg/dL", referenceRange: "< 150", isAbnormal: false },
-      { parameter: "Fasting Blood Sugar", result: "94", unit: "mg/dL", referenceRange: "70 - 100", isAbnormal: false },
-      { parameter: "HbA1c", result: "5.6", unit: "%", referenceRange: "< 5.7", isAbnormal: false },
-    ],
-  },
-  {
-    id: "rep-302",
-    patientId: "pat-001",
-    patientName: "Patient #1042",
-    testName: "12-Lead Electrocardiogram (ECG)",
-    category: "Cardiology",
-    date: "2026-08-20",
-    status: "normal",
-    orderedBy: "Cardiology Consultant",
-    summary: "Normal sinus rhythm, heart rate 72 bpm. Normal axis, no ST-T segment elevation or depression.",
-  },
-];
+export function getStoredPrescriptions(): Prescription[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(PRESCRIPTIONS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
-export const MOCK_STAFF_MEMBERS: StaffMember[] = [
-  {
-    id: "staff-1",
-    name: "Cardiology Lead",
-    email: "cardiology.lead@jivyya.com",
-    role: "doctor",
-    department: "Cardiology",
-    specialization: "Interventional Cardiology",
-    status: "active",
-    joinedDate: "2024-03-15",
-  },
-  {
-    id: "staff-2",
-    name: "Internal Medicine Lead",
-    email: "internal.med@jivyya.com",
-    role: "doctor",
-    department: "Internal Medicine",
-    specialization: "General Medicine & Diabetology",
-    status: "active",
-    joinedDate: "2024-05-20",
-  },
-  {
-    id: "staff-3",
-    name: "Pulmonology Lead",
-    email: "pulmonology.lead@jivyya.com",
-    role: "doctor",
-    department: "Pulmonology",
-    specialization: "Consultant Pulmonology",
-    status: "active",
-    joinedDate: "2024-08-01",
-  },
-  {
-    id: "staff-4",
-    name: "Facility Administrator",
-    email: "admin.operations@jivyya.com",
-    role: "admin",
-    department: "Operations & Administration",
-    status: "active",
-    joinedDate: "2024-01-10",
-  },
-  {
-    id: "staff-5",
-    name: "Pediatrics Consultant",
-    email: "pediatrics.lead@jivyya.com",
-    role: "doctor",
-    department: "Pediatrics",
-    specialization: "Pediatric Medicine",
-    status: "invited",
-    joinedDate: "2026-08-22",
-  },
-];
-
-export const MOCK_AUDIT_LOGS: AuditLog[] = [
-  {
-    id: "log-1",
-    actorEmail: "admin.operations@jivyya.com",
-    actorRole: "admin",
-    action: "INVITE_SENT",
-    target: "pediatrics.lead@jivyya.com (Doctor)",
-    timestamp: "2026-08-24 14:15:32",
-    status: "success",
-  },
-  {
-    id: "log-2",
-    actorEmail: "cardiology.lead@jivyya.com",
-    actorRole: "doctor",
-    action: "EHR_UPDATED",
-    target: "Patient ID pat-001 (Patient #1042)",
-    timestamp: "2026-08-24 10:45:10",
-    status: "success",
-  },
-  {
-    id: "log-3",
-    actorEmail: "cardiology.lead@jivyya.com",
-    actorRole: "doctor",
-    action: "PRESCRIPTION_GENERATED",
-    target: "Rx #rx-901 for Patient #1042",
-    timestamp: "2026-08-24 10:50:00",
-    status: "success",
-  },
-  {
-    id: "log-4",
-    actorEmail: "user@jivyya.com",
-    actorRole: "patient",
-    action: "UNAUTHORIZED_ACCESS_ATTEMPT",
-    target: "/dashboard/admin route",
-    timestamp: "2026-08-24 09:12:44",
-    status: "warning",
-  },
-];
+export function saveStoredPrescription(rx: Prescription): Prescription[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const existing = getStoredPrescriptions();
+    const updated = [rx, ...existing];
+    localStorage.setItem(PRESCRIPTIONS_STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}

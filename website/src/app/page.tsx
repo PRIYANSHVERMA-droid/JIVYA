@@ -5,7 +5,6 @@ import { PitchImpactSection } from "@/components/landing/pitch-impact-section";
 import { FeatureGrid } from "@/components/landing/feature-grid";
 import { RoleMatrixSection } from "@/components/landing/role-matrix-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
-import { TechStackSection } from "@/components/landing/tech-stack-section";
 import { TechSecuritySection } from "@/components/landing/tech-security-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
 
@@ -22,7 +21,6 @@ export default async function HomePage() {
         <FeatureGrid />
         <RoleMatrixSection />
         <HowItWorksSection />
-        <TechStackSection />
         <TechSecuritySection />
       </main>
       <LandingFooter />

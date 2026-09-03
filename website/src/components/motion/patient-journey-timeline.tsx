@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import { Smartphone, Activity, Stethoscope, Pill, CheckCircle2, ArrowRight } from "lucide-react";
@@ -9,11 +9,11 @@ export function PatientJourneyTimeline() {
   const steps = [
     {
       num: "01",
-      title: "Mobile Digital Check-In",
-      subtitle: "Contactless arrival on the JIVYYA App",
-      description: "Patient arrives at the facility and scans a quick QR code or confirms check-in via the JIVYYA App, immediately receiving digital token #14.",
+      title: "Pre-Consult Intake & Check-In",
+      subtitle: "15-Point health assessment & contactless arrival",
+      description: "Patient completes a 2-minute clinical intake covering symptoms, medications, and allergies, receiving an OPD arrival pass with their live token.",
       icon: <Smartphone className="w-5 h-5 text-emerald-600" />,
-      badge: "Step 01 • Patient App",
+      badge: "Step 01 • Patient Portal",
       badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
     },
     {

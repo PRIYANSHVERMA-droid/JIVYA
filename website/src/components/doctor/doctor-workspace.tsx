@@ -19,52 +19,79 @@ import {
   Eye,
   Download,
   AlertTriangle,
+  ClipboardList,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { Modal } from "@/components/ui/modal";
-import { FormField } from "@/components/ui/form-field";
 import { Tabs } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/ui/empty-state";
+import { FormField } from "@/components/ui/form-field";
 import {
-  MOCK_CLINIC_METRICS,
-  MOCK_APPOINTMENTS,
-  MOCK_QUEUE_ITEMS,
-  MOCK_MEDICAL_RECORDS,
-  MOCK_PRESCRIPTIONS,
-  MOCK_DIAGNOSTIC_REPORTS,
+  getStoredAppointments,
+  getStoredPrescriptions,
+  saveStoredPrescription,
 } from "@/data/mock";
 import { Appointment, PatientQueueItem, DiagnosticReport } from "@/types/healthcare";
+import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
 
 export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   const [activeTab, setActiveTab] = React.useState("overview");
-  const [queue, setQueue] = React.useState<PatientQueueItem[]>(MOCK_QUEUE_ITEMS);
-  const [selectedPatient, setSelectedPatient] = React.useState<PatientQueueItem | null>(queue[0] || null);
+  const [appointments, setAppointments] = React.useState<Appointment[]>([]);
+  const [queue, setQueue] = React.useState<PatientQueueItem[]>([]);
+  const [selectedPatient, setSelectedPatient] = React.useState<PatientQueueItem | null>(null);
+  const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
+  const [viewIntakeModal, setViewIntakeModal] = React.useState<Appointment | null>(null);
 
   // Rx Builder State
-  const [diagnosis, setDiagnosis] = React.useState("Stage 1 Essential Hypertension (ICD-10 I10)");
-  const [clinicalNotes, setClinicalNotes] = React.useState(
-    "Patient reports mild intermittent palpitations. Vitals stable. Advised 24-hr ambulatory BP monitoring."
-  );
+  const [diagnosis, setDiagnosis] = React.useState("");
+  const [clinicalNotes, setClinicalNotes] = React.useState("");
   const [medicationName, setMedicationName] = React.useState("");
   const [dosage, setDosage] = React.useState("");
   const [frequency, setFrequency] = React.useState("");
   const [duration, setDuration] = React.useState("");
-  const [rxList, setRxList] = React.useState([
-    { name: "Telmisartan 40mg Tablets", dosage: "40 mg", frequency: "Once daily in morning", duration: "30 days" },
-    { name: "Atorvastatin 10mg Tablets", dosage: "10 mg", frequency: "Once daily at night", duration: "30 days" },
-  ]);
+  const [rxList, setRxList] = React.useState<{ name: string; dosage: string; frequency: string; duration: string }[]>([]);
   const [rxSuccess, setRxSuccess] = React.useState(false);
 
-  // Selected Report Modal
-  const [viewReport, setViewReport] = React.useState<DiagnosticReport | null>(null);
+  React.useEffect(() => {
+    const storedApts = getStoredAppointments();
+    setAppointments(storedApts);
+
+    // Map stored appointments into queue items
+    const initialQueue: PatientQueueItem[] = storedApts.map((apt, index) => ({
+      id: `q-${apt.id}`,
+      appointmentId: apt.id,
+      patientId: apt.patientId,
+      patientName: apt.patientName,
+      tokenNumber: apt.tokenNumber,
+      estimatedWaitMinutes: index * 15,
+      department: apt.department,
+      doctorName: apt.doctorName,
+      status: index === 0 ? "in_consultation" : "waiting",
+      checkInTime: apt.time,
+      priority: apt.intakeBrief?.triageCategory === "urgent" ? "urgent" : "normal",
+    }));
+
+    setQueue(initialQueue);
+    if (initialQueue.length > 0) {
+      setSelectedPatient(initialQueue[0]);
+      setSelectedAppointment(storedApts[0]);
+    }
+  }, []);
 
   const handleAddMedication = () => {
     if (!medicationName || !dosage) return;
-    setRxList([...rxList, { name: medicationName, dosage, frequency: frequency || "Once daily", duration: duration || "7 days" }]);
+    setRxList([
+      ...rxList,
+      {
+        name: medicationName,
+        dosage,
+        frequency: frequency || "Once daily",
+        duration: duration || "7 days",
+      },
+    ]);
     setMedicationName("");
     setDosage("");
     setFrequency("");
@@ -73,22 +100,50 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
 
   const handleCompleteConsultation = () => {
     if (!selectedPatient) return;
+
+    if (rxList.length > 0 && selectedAppointment) {
+      saveStoredPrescription({
+        id: `rx-${Date.now()}`,
+        patientId: selectedAppointment.patientId,
+        doctorId: "doc-current",
+        doctorName,
+        date: new Date().toISOString().split("T")[0],
+        medications: rxList,
+        notes: clinicalNotes,
+        status: "active",
+      });
+    }
+
     setQueue((prev) =>
-      prev.map((item) => (item.id === selectedPatient.id ? { ...item, status: "completed" as const } : item))
+      prev.map((item) =>
+        item.id === selectedPatient.id ? { ...item, status: "completed" as const } : item
+      )
     );
     setRxSuccess(true);
-    setTimeout(() => setRxSuccess(false), 4000);
+    setTimeout(() => {
+      setRxSuccess(false);
+      setDiagnosis("");
+      setClinicalNotes("");
+      setRxList([]);
+    }, 3000);
   };
 
   const handleCallNext = () => {
     const nextInLine = queue.find((q) => q.status === "waiting" || q.status === "triaged");
     if (nextInLine) {
       setQueue((prev) =>
-        prev.map((item) => (item.id === nextInLine.id ? { ...item, status: "in_consultation" as const } : item))
+        prev.map((item) =>
+          item.id === nextInLine.id ? { ...item, status: "in_consultation" as const } : item
+        )
       );
       setSelectedPatient(nextInLine);
+      const matchedApt = appointments.find((a) => a.id === nextInLine.appointmentId);
+      if (matchedApt) setSelectedAppointment(matchedApt);
     }
   };
+
+  const activeQueueCount = queue.filter((q) => q.status !== "completed").length;
+  const completedTodayCount = queue.filter((q) => q.status === "completed").length;
 
   return (
     <div className="space-y-8">
@@ -96,60 +151,60 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       <div className="p-6 sm:p-8 bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-800 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/30 border border-blue-400/30 text-blue-100 text-xs font-semibold uppercase tracking-wider mb-3">
-            <CheckCircle2 className="w-3.5 h-3.5" /> Clinical Session Live &bull; OPD Room 302
+            <CheckCircle2 className="w-3.5 h-3.5" /> Clinical Session Active &bull; OPD Room 102
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Welcome, {doctorName}
           </h1>
           <p className="text-blue-100 text-xs sm:text-sm mt-1 max-w-xl">
-            Active Department: <strong className="text-white">Cardiology &bull; OPD Wing B</strong>. Real-time patient queue is synchronized.
+            Real-time outpatient consultation desk. Review pre-consultation patient assessments before consultations to streamline care delivery.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <Button
-            variant="outline"
-            size="md"
-            className="bg-white/10 hover:bg-white/20 text-white border-white/20"
-            onClick={handleCallNext}
-            leftIcon={<Activity className="w-4 h-4" />}
-          >
-            Call Next Patient
-          </Button>
-        </div>
+        {queue.length > 0 && (
+          <div className="flex items-center gap-3 shrink-0">
+            <Button
+              variant="outline"
+              size="md"
+              className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+              onClick={handleCallNext}
+              leftIcon={<Activity className="w-4 h-4" />}
+            >
+              Call Next Patient
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <StatCard
           title="Today's Patients"
-          value="12"
-          subtitle="4 in waiting queue"
-          trend={{ value: "+15% vs yesterday", isPositive: true }}
+          value={appointments.length.toString()}
+          subtitle={appointments.length === 0 ? "No patient bookings today" : `${activeQueueCount} currently active`}
           icon={<Users className="w-5 h-5 text-blue-600" />}
           iconBgColor="bg-blue-50"
         />
         <StatCard
-          title="Avg Wait Time"
-          value="11 min"
-          subtitle="Optimal clinical pace"
-          trend={{ value: "-4 min faster", isPositive: true }}
+          title="Active Waiting Queue"
+          value={activeQueueCount.toString()}
+          subtitle={activeQueueCount === 0 ? "Queue currently clear" : "Waiting for consultation"}
           icon={<Clock className="w-5 h-5 text-emerald-600" />}
           iconBgColor="bg-emerald-50"
         />
         <StatCard
-          title="Completed Today"
-          value="8"
-          subtitle="6 prescriptions issued"
+          title="Completed Consults"
+          value={completedTodayCount.toString()}
+          subtitle="Finalized with digital Rx"
           icon={<CheckCircle2 className="w-5 h-5 text-teal-600" />}
           iconBgColor="bg-teal-50"
         />
         <StatCard
-          title="Pending Lab Reviews"
-          value="2"
-          subtitle="1 flagged abnormal"
-          icon={<AlertCircle className="w-5 h-5 text-amber-600" />}
-          iconBgColor="bg-amber-50"
+          title="Pre-Consult Briefs"
+          value={appointments.filter((a) => a.intakeBrief).length.toString()}
+          subtitle="Intake summaries submitted"
+          icon={<ClipboardList className="w-5 h-5 text-indigo-600" />}
+          iconBgColor="bg-indigo-50"
         />
       </div>
 
@@ -159,22 +214,22 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         onChange={setActiveTab}
         tabs={[
           { id: "overview", label: "Consultation Desk", icon: <Stethoscope className="w-4 h-4" /> },
-          { id: "queue", label: "OPD Live Queue", count: queue.filter((q) => q.status !== "completed").length, icon: <Activity className="w-4 h-4" /> },
-          { id: "appointments", label: "Appointments Schedule", count: MOCK_APPOINTMENTS.length, icon: <Calendar className="w-4 h-4" /> },
-          { id: "reports", label: "Diagnostic Lab Reports", count: MOCK_DIAGNOSTIC_REPORTS.length, icon: <FileText className="w-4 h-4" /> },
+          { id: "queue", label: "OPD Live Queue", count: activeQueueCount, icon: <Activity className="w-4 h-4" /> },
+          { id: "appointments", label: "Appointments Schedule", count: appointments.length, icon: <Calendar className="w-4 h-4" /> },
+          { id: "reports", label: "Diagnostic Lab Orders", count: 0, icon: <FileText className="w-4 h-4" /> },
         ]}
       />
 
       {/* TAB 1: CONSULTATION DESK & RX WORKSPACE */}
       {activeTab === "overview" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column: Current Patient Vitals & Queue Switcher */}
+          {/* Left Column: Current Patient Vitals & Pre-Consultation Summary */}
           <div className="space-y-6">
             <Card>
               <CardHeader>
                 <div>
                   <CardTitle>Active Consultation</CardTitle>
-                  <CardDescription>Patient details &amp; vital signs</CardDescription>
+                  <CardDescription>Patient details &amp; clinical brief</CardDescription>
                 </div>
                 {selectedPatient && (
                   <Badge variant={selectedPatient.status === "in_consultation" ? "info" : "default"}>
@@ -193,32 +248,52 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 mt-1">
-                        Checked in at {selectedPatient.checkInTime} &bull; Cardiology OPD
+                        Appointment Slot: {selectedPatient.checkInTime} &bull; {selectedPatient.department}
                       </p>
                     </div>
 
-                    {/* Vitals Grid */}
-                    <div className="grid grid-cols-2 gap-3 text-xs">
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-slate-500 font-medium">Blood Pressure</span>
-                        <p className="text-sm font-bold text-slate-900 mt-0.5">128/84 mmHg</p>
+                    {/* Pre-Consultation Assessment Card */}
+                    {selectedAppointment?.intakeBrief ? (
+                      <div className="p-3.5 bg-brand-50/70 border border-brand-200 rounded-xl space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-brand-950 flex items-center gap-1.5">
+                            <ClipboardList className="w-3.5 h-3.5 text-brand-600" />
+                            Pre-Consult Intake Brief
+                          </span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-brand-700 border border-brand-200 font-bold">
+                            Severity: {selectedAppointment.intakeBrief.severityRating}/10
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                          Chief Concern: <strong className="text-slate-900">{selectedAppointment.intakeBrief.primaryConcern}</strong> ({selectedAppointment.intakeBrief.duration})
+                        </p>
+                        <p className="text-[11px] text-slate-600 italic">
+                          &ldquo;{selectedAppointment.intakeBrief.symptomDetails}&rdquo;
+                        </p>
+                        <div className="pt-2 border-t border-brand-200/80 flex items-center justify-between">
+                          <span className="text-[10px] text-slate-500">
+                            Allergies: <strong className="text-slate-700">{selectedAppointment.intakeBrief.knownAllergies}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setViewIntakeModal(selectedAppointment)}
+                            className="text-xs font-bold text-brand-600 hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Eye className="w-3 h-3" /> Full Brief
+                          </button>
+                        </div>
                       </div>
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-slate-500 font-medium">Pulse Rate</span>
-                        <p className="text-sm font-bold text-slate-900 mt-0.5">74 bpm</p>
+                    ) : (
+                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">
+                        No pre-consultation intake submitted for this patient.
                       </div>
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-slate-500 font-medium">SpO2</span>
-                        <p className="text-sm font-bold text-slate-900 mt-0.5">99% Room Air</p>
-                      </div>
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-slate-500 font-medium">Body Weight</span>
-                        <p className="text-sm font-bold text-slate-900 mt-0.5">72.5 kg</p>
-                      </div>
-                    </div>
+                    )}
                   </>
                 ) : (
-                  <EmptyState title="No Patient Selected" description="Select a patient from the queue or click Call Next." />
+                  <EmptyState
+                    title="No Active Patient Selected"
+                    description="When patients book consultations or check in at your OPD department, select them to begin review."
+                  />
                 )}
               </CardContent>
             </Card>
@@ -229,30 +304,43 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                 <CardTitle>Queue Quick Select</CardTitle>
                 <CardDescription>Click to switch active chart</CardDescription>
               </CardHeader>
-              <div className="divide-y divide-slate-100">
-                {queue.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setSelectedPatient(item)}
-                    className={`w-full p-3.5 text-left flex items-center justify-between transition-colors ${
-                      selectedPatient?.id === item.id ? "bg-blue-50/70" : "hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-mono font-bold text-xs flex items-center justify-center">
-                        #{item.tokenNumber}
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">{item.patientName}</p>
-                        <p className="text-[10px] text-slate-500">Wait: ~{item.estimatedWaitMinutes} min</p>
-                      </div>
-                    </div>
-                    <Badge variant={item.status === "in_consultation" ? "info" : item.status === "completed" ? "success" : "default"}>
-                      {item.status}
-                    </Badge>
-                  </button>
-                ))}
-              </div>
+              <CardContent>
+                {queue.length === 0 ? (
+                  <p className="text-xs text-slate-500 text-center py-4 italic">
+                    Queue is currently empty.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {queue.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedPatient(item);
+                          const matched = appointments.find((a) => a.id === item.appointmentId);
+                          if (matched) setSelectedAppointment(matched);
+                        }}
+                        className={`w-full p-3 text-left flex items-center justify-between transition-colors rounded-xl ${
+                          selectedPatient?.id === item.id ? "bg-blue-50/80" : "hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-mono font-bold text-xs flex items-center justify-center">
+                            #{item.tokenNumber}
+                          </span>
+                          <div>
+                            <p className="text-xs font-bold text-slate-900">{item.patientName}</p>
+                            <p className="text-[10px] text-slate-500">{item.checkInTime}</p>
+                          </div>
+                        </div>
+                        <Badge variant={item.status === "in_consultation" ? "info" : item.status === "completed" ? "success" : "default"}>
+                          {item.status}
+                        </Badge>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
             </Card>
           </div>
 
@@ -272,119 +360,122 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                 )}
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Diagnosis field */}
-                <FormField label="Clinical Diagnosis (ICD-10 Aligned)" id="diagnosis" required>
-                  <input
-                    id="diagnosis"
-                    type="text"
-                    value={diagnosis}
-                    onChange={(e) => setDiagnosis(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    placeholder="e.g. Stage 1 Essential Hypertension (ICD-10 I10)"
-                  />
-                </FormField>
-
-                {/* Clinical Notes */}
-                <FormField label="Clinical Assessment &amp; Examination Notes" id="notes" required>
-                  <textarea
-                    id="notes"
-                    rows={3}
-                    value={clinicalNotes}
-                    onChange={(e) => setClinicalNotes(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    placeholder="Document symptoms, auscultation, clinical reasoning..."
-                  />
-                </FormField>
-
-                {/* Medication Prescriptions Table */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Prescribed Medications (Rx)
-                    </h4>
-                  </div>
-
-                  <div className="rounded-xl border border-slate-200 overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Medication</TableHead>
-                          <TableHead>Dosage</TableHead>
-                          <TableHead>Frequency</TableHead>
-                          <TableHead>Duration</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {rxList.map((med, idx) => (
-                          <TableRow key={idx}>
-                            <TableCell className="font-semibold text-slate-900">{med.name}</TableCell>
-                            <TableCell>{med.dosage}</TableCell>
-                            <TableCell>{med.frequency}</TableCell>
-                            <TableCell>{med.duration}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-
-                  {/* Add Medication Quick Form */}
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                    <span className="text-xs font-bold text-slate-700">Add Medication to Rx</span>
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                {selectedPatient ? (
+                  <>
+                    <FormField label="Clinical Diagnosis" id="diagnosis" required>
                       <input
+                        id="diagnosis"
                         type="text"
-                        placeholder="Drug name (e.g. Metoprolol)"
-                        value={medicationName}
-                        onChange={(e) => setMedicationName(e.target.value)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                        value={diagnosis}
+                        onChange={(e) => setDiagnosis(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        placeholder="e.g. Acute Viral Bronchitis / Stage 1 Essential Hypertension"
                       />
-                      <input
-                        type="text"
-                        placeholder="Dosage (e.g. 25 mg)"
-                        value={dosage}
-                        onChange={(e) => setDosage(e.target.value)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    </FormField>
+
+                    <FormField label="Clinical Notes &amp; Findings" id="notes" required>
+                      <textarea
+                        id="notes"
+                        rows={3}
+                        value={clinicalNotes}
+                        onChange={(e) => setClinicalNotes(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        placeholder="Document observations, physical examination, and treatment recommendation..."
                       />
-                      <input
-                        type="text"
-                        placeholder="Frequency (e.g. BD pc)"
-                        value={frequency}
-                        onChange={(e) => setFrequency(e.target.value)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Duration (e.g. 14 days)"
-                        value={duration}
-                        onChange={(e) => setDuration(e.target.value)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
-                      />
+                    </FormField>
+
+                    {/* Rx Builder */}
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Prescribed Medications (Rx)
+                      </h4>
+
+                      {rxList.length > 0 && (
+                        <div className="rounded-xl border border-slate-200 overflow-hidden">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Medication</TableHead>
+                                <TableHead>Dosage</TableHead>
+                                <TableHead>Frequency</TableHead>
+                                <TableHead>Duration</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {rxList.map((med, idx) => (
+                                <TableRow key={idx}>
+                                  <TableCell className="font-semibold text-slate-900">{med.name}</TableCell>
+                                  <TableCell>{med.dosage}</TableCell>
+                                  <TableCell>{med.frequency}</TableCell>
+                                  <TableCell>{med.duration}</TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      )}
+
+                      {/* Add Medication Quick Form */}
+                      <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                        <span className="text-xs font-bold text-slate-700">Add Medication</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                          <input
+                            type="text"
+                            placeholder="Drug name (e.g. Paracetamol)"
+                            value={medicationName}
+                            onChange={(e) => setMedicationName(e.target.value)}
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Dosage (e.g. 650mg)"
+                            value={dosage}
+                            onChange={(e) => setDosage(e.target.value)}
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Frequency (e.g. BD pc)"
+                            value={frequency}
+                            onChange={(e) => setFrequency(e.target.value)}
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Duration (e.g. 5 days)"
+                            value={duration}
+                            onChange={(e) => setDuration(e.target.value)}
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                          />
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleAddMedication}
+                          leftIcon={<Plus className="w-3.5 h-3.5" />}
+                        >
+                          Add Medication Item
+                        </Button>
+                      </div>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleAddMedication}
-                      leftIcon={<Plus className="w-3.5 h-3.5" />}
-                    >
-                      Add Item
-                    </Button>
-                  </div>
-                </div>
 
-                {/* Finalize Buttons */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                  <Button variant="outline" size="md">
-                    Save Draft
-                  </Button>
-                  <Button
-                    variant="doctor"
-                    size="md"
-                    onClick={handleCompleteConsultation}
-                    leftIcon={<Send className="w-4 h-4" />}
-                  >
-                    Complete Consultation &amp; Sign Rx
-                  </Button>
-                </div>
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                      <Button
+                        variant="doctor"
+                        size="md"
+                        onClick={handleCompleteConsultation}
+                        leftIcon={<Send className="w-4 h-4" />}
+                      >
+                        Complete Consultation &amp; Sign Rx
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <EmptyState
+                    title="No Patient in Consultation"
+                    description="Select a patient from the waiting queue on the left to begin documenting clinical notes and generating an electronic prescription."
+                  />
+                )}
               </CardContent>
             </Card>
           </div>
@@ -397,217 +488,174 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
           <CardHeader>
             <div>
               <CardTitle>Live OPD Queue Manager</CardTitle>
-              <CardDescription>Cardiology Department &bull; Room 302</CardDescription>
+              <CardDescription>Department Waiting Queue</CardDescription>
             </div>
-            <Button variant="doctor" size="sm" onClick={handleCallNext}>
-              Call Next In Line
-            </Button>
+            {queue.length > 0 && (
+              <Button variant="doctor" size="sm" onClick={handleCallNext}>
+                Call Next In Line
+              </Button>
+            )}
           </CardHeader>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Token #</TableHead>
-                <TableHead>Patient Name</TableHead>
-                <TableHead>Check-In Time</TableHead>
-                <TableHead>Est. Wait</TableHead>
-                <TableHead>Priority</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {queue.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-mono font-bold text-slate-900">#{item.tokenNumber}</TableCell>
-                  <TableCell className="font-bold text-slate-900">{item.patientName}</TableCell>
-                  <TableCell>{item.checkInTime}</TableCell>
-                  <TableCell>{item.estimatedWaitMinutes} min</TableCell>
-                  <TableCell>
-                    <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
-                        item.priority === "urgent"
-                          ? "bg-rose-50 text-rose-700"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {item.priority.toUpperCase()}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={item.status === "in_consultation" ? "info" : item.status === "completed" ? "success" : "default"}>
-                      {item.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedPatient(item);
-                        setActiveTab("overview");
-                      }}
-                    >
-                      Open Chart
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
-
-      {/* TAB 3: APPOINTMENTS */}
-      {activeTab === "appointments" && (
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Doctor Appointment Roster</CardTitle>
-              <CardDescription>Scheduled visits for {doctorName}</CardDescription>
-            </div>
-          </CardHeader>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Patient</TableHead>
-                <TableHead>Age / Gender</TableHead>
-                <TableHead>Reason for Visit</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {MOCK_APPOINTMENTS.map((apt) => (
-                <TableRow key={apt.id}>
-                  <TableCell className="font-semibold text-slate-900">{apt.time}</TableCell>
-                  <TableCell className="font-bold text-slate-900">{apt.patientName}</TableCell>
-                  <TableCell>{apt.patientAge} yrs / {apt.patientGender}</TableCell>
-                  <TableCell className="max-w-xs truncate">{apt.reason}</TableCell>
-                  <TableCell>
-                    <Badge variant={apt.status === "in_progress" ? "info" : apt.status === "completed" ? "success" : "default"}>
-                      {apt.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const queueMatch = queue.find((q) => q.patientId === apt.patientId);
-                        if (queueMatch) setSelectedPatient(queueMatch);
-                        setActiveTab("overview");
-                      }}
-                    >
-                      Open Consultation
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
-
-      {/* TAB 4: DIAGNOSTIC REPORTS */}
-      {activeTab === "reports" && (
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <div>
-                <CardTitle>Diagnostic Lab &amp; Imaging Results</CardTitle>
-                <CardDescription>Reviewed and pending reports</CardDescription>
-              </div>
-            </CardHeader>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Test Name</TableHead>
-                  <TableHead>Patient</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {MOCK_DIAGNOSTIC_REPORTS.map((rep) => (
-                  <TableRow key={rep.id}>
-                    <TableCell className="font-bold text-slate-900">{rep.testName}</TableCell>
-                    <TableCell>{rep.patientName}</TableCell>
-                    <TableCell>{rep.category}</TableCell>
-                    <TableCell>{rep.date}</TableCell>
-                    <TableCell>
-                      <Badge variant={rep.status === "reviewed" ? "success" : "warning"}>
-                        {rep.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        leftIcon={<Eye className="w-3.5 h-3.5" />}
-                        onClick={() => setViewReport(rep)}
-                      >
-                        Inspect Values
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
-        </div>
-      )}
-
-      {/* View Report Modal */}
-      {viewReport && (
-        <Modal
-          isOpen={!!viewReport}
-          onClose={() => setViewReport(null)}
-          title={viewReport.testName}
-          description={`Patient: ${viewReport.patientName} • Date: ${viewReport.date}`}
-          maxWidth="lg"
-        >
-          <div className="space-y-4">
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="text-xs font-bold text-slate-700">Clinical Summary</span>
-              <p className="text-xs text-slate-600 mt-1">{viewReport.summary}</p>
-            </div>
-
-            {viewReport.values && (
+          <CardContent>
+            {queue.length === 0 ? (
+              <EmptyState
+                icon={Activity}
+                title="No Patients in Queue"
+                description="When patients check in for consultations, their real-time tokens and triage status will appear here."
+              />
+            ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Parameter</TableHead>
-                    <TableHead>Result</TableHead>
-                    <TableHead>Reference Range</TableHead>
+                    <TableHead>Token #</TableHead>
+                    <TableHead>Patient Name</TableHead>
+                    <TableHead>Scheduled Time</TableHead>
+                    <TableHead>Priority</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {viewReport.values.map((v, i) => (
-                    <TableRow key={i}>
-                      <TableCell className="font-medium text-slate-900">{v.parameter}</TableCell>
-                      <TableCell className={v.isAbnormal ? "font-bold text-rose-600" : "font-medium"}>
-                        {v.result} {v.unit} {v.isAbnormal && "(High)"}
+                  {queue.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="font-mono font-bold text-slate-900">#{item.tokenNumber}</TableCell>
+                      <TableCell className="font-bold text-slate-900">{item.patientName}</TableCell>
+                      <TableCell>{item.checkInTime}</TableCell>
+                      <TableCell>
+                        <span
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
+                            item.priority === "urgent" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-700"
+                          }`}
+                        >
+                          {item.priority.toUpperCase()}
+                        </span>
                       </TableCell>
-                      <TableCell className="text-xs text-slate-500">{v.referenceRange} {v.unit}</TableCell>
+                      <TableCell>
+                        <Badge variant={item.status === "in_consultation" ? "info" : item.status === "completed" ? "success" : "default"}>
+                          {item.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedPatient(item);
+                            const matched = appointments.find((a) => a.id === item.appointmentId);
+                            if (matched) setSelectedAppointment(matched);
+                            setActiveTab("overview");
+                          }}
+                        >
+                          Open Chart
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             )}
+          </CardContent>
+        </Card>
+      )}
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-              <Button variant="outline" size="sm" onClick={() => setViewReport(null)}>
-                Close
-              </Button>
-              <Button variant="primary" size="sm" leftIcon={<Download className="w-3.5 h-3.5" />}>
-                Export PDF
-              </Button>
-            </div>
-          </div>
-        </Modal>
+      {/* TAB 3: APPOINTMENTS SCHEDULE */}
+      {activeTab === "appointments" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Appointments Schedule</CardTitle>
+            <CardDescription>All scheduled patient visits and clinical assessment submissions</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {appointments.length === 0 ? (
+              <EmptyState
+                icon={Calendar}
+                title="No Appointments Scheduled Today"
+                description="When patients submit their health assessment and select an OPD slot, their booking will appear here."
+              />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date &amp; Time</TableHead>
+                    <TableHead>Patient Name</TableHead>
+                    <TableHead>Token</TableHead>
+                    <TableHead>Chief Concern</TableHead>
+                    <TableHead>Pre-Consult Brief</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {appointments.map((apt) => (
+                    <TableRow key={apt.id}>
+                      <TableCell className="font-bold text-slate-900">{apt.date} at {apt.time}</TableCell>
+                      <TableCell className="font-bold text-slate-900">{apt.patientName}</TableCell>
+                      <TableCell className="font-mono font-bold text-brand-600">#{apt.tokenNumber}</TableCell>
+                      <TableCell className="max-w-xs truncate text-xs">{apt.reason}</TableCell>
+                      <TableCell>
+                        {apt.intakeBrief ? (
+                          <button
+                            type="button"
+                            onClick={() => setViewIntakeModal(apt)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold border border-brand-200 transition cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> View 15-Q Brief
+                          </button>
+                        ) : (
+                          <span className="text-slate-400 text-xs italic">No brief</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={apt.status === "in_progress" ? "info" : "default"}>{apt.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const matchedQueue = queue.find((q) => q.appointmentId === apt.id);
+                            if (matchedQueue) setSelectedPatient(matchedQueue);
+                            setSelectedAppointment(apt);
+                            setActiveTab("overview");
+                          }}
+                        >
+                          Review Patient
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 4: LAB REPORTS */}
+      {activeTab === "reports" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Diagnostic Lab Orders &amp; Results</CardTitle>
+            <CardDescription>Pathology, radiology, and biochemical investigations</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <EmptyState
+              icon={FileText}
+              title="No Pending Lab Reviews"
+              description="Diagnostic results ordered during outpatient consultations will appear here for physician verification."
+            />
+          </CardContent>
+        </Card>
+      )}
+
+      {/* MODAL: View Clinical Intake Brief */}
+      {viewIntakeModal && (
+        <IntakeBriefModal
+          isOpen={!!viewIntakeModal}
+          onClose={() => setViewIntakeModal(null)}
+          intake={viewIntakeModal.intakeBrief}
+          patientName={viewIntakeModal.patientName}
+        />
       )}
     </div>
   );
