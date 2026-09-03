@@ -90,15 +90,14 @@ export function PatientPortal({ patientName }: { patientName: string }) {
               Digital Token #{activeAppointment.tokenNumber}
             </Button>
           )}
-          <Button
-            variant="primary"
-            size="md"
-            className="bg-white text-emerald-800 hover:bg-emerald-50 shadow-sm font-bold"
+          <button
+            type="button"
             onClick={() => setIntakeModalOpen(true)}
-            leftIcon={<Plus className="w-4 h-4" />}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-950 font-extrabold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer border border-emerald-100"
           >
-            Start Health Intake &amp; Book Visit
-          </Button>
+            <Plus className="w-4 h-4 text-emerald-700 stroke-[2.5]" />
+            <span className="text-emerald-950 font-extrabold">Start Health Intake &amp; Book Visit</span>
+          </button>
         </div>
       </div>
 
