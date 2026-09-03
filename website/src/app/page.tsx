@@ -13,7 +13,7 @@ export default async function HomePage() {
   const isSignedIn = !!userId;
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50">
+    <div className="flex flex-col min-h-screen bg-bg-primary text-text-primary">
       <LandingNav isSignedIn={isSignedIn} />
       <main className="flex-1">
         <HeroSection isSignedIn={isSignedIn} />

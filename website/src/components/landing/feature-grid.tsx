@@ -54,17 +54,17 @@ export function FeatureGrid() {
   ];
 
   return (
-    <section id="features" className="py-20 bg-white border-t border-slate-200">
+    <section id="features" className="py-20 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-brand-600">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               Engineered For Modern Clinical Operations
             </h2>
-            <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
+            <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-2">
               One Unified Architecture Across Every Healthcare Touchpoint
             </p>
-            <p className="text-base text-slate-600 mt-4">
+            <p className="text-base text-slate-600 dark:text-slate-400 mt-4">
               Eliminate fragmented software. JIVYYA integrates the waiting room, doctor consultation desk, and hospital administrative command center into a single connected ecosystem.
             </p>
           </div>
@@ -75,13 +75,13 @@ export function FeatureGrid() {
             {features.map((feature, i) => (
               <div
                 key={i}
-                className="p-8 bg-slate-50/70 hover:bg-white rounded-3xl border border-slate-200 shadow-subtle hover:shadow-dropdown transition-all duration-300 transform hover:-translate-y-1"
+                className="p-8 bg-slate-50/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800/80 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-dropdown transition-all duration-300 transform hover:-translate-y-1"
               >
-                <div className="w-12 h-12 rounded-2xl bg-white shadow-subtle border border-slate-200 flex items-center justify-center mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 shadow-subtle border border-slate-200 dark:border-slate-700/80 flex items-center justify-center mb-5">
                   {feature.icon}
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">{feature.title}</h3>
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">{feature.description}</p>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{feature.title}</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">{feature.description}</p>
               </div>
             ))}
           </div>

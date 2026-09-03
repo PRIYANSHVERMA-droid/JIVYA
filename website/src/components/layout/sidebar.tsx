@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Stethoscope,
   Shield,
@@ -41,12 +41,14 @@ interface SidebarProps {
 
 export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentTab = searchParams.get("tab") || "";
 
   const doctorNavItems: NavItem[] = [
     { label: "Clinical Overview", href: "/dashboard/doctor", icon: <LayoutDashboard className="w-4 h-4" /> },
-    { label: "Today Queue", href: "/dashboard/doctor?tab=queue", icon: <Activity className="w-4 h-4" />, badge: "4 Active" },
+    { label: "Today Queue", href: "/dashboard/doctor?tab=queue", icon: <Activity className="w-4 h-4" /> },
     { label: "Appointments", href: "/dashboard/doctor?tab=appointments", icon: <Calendar className="w-4 h-4" /> },
-    { label: "Consultation & Rx", href: "/dashboard/doctor?tab=consultation", icon: <Pill className="w-4 h-4" /> },
+    { label: "Consultation Desk", href: "/dashboard/doctor?tab=overview", icon: <Stethoscope className="w-4 h-4" /> },
     { label: "Diagnostic Reports", href: "/dashboard/doctor?tab=reports", icon: <FileText className="w-4 h-4" /> },
   ];
 
@@ -69,7 +71,7 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
 
   const patientNavItems: NavItem[] = [
     { label: "My Health Home", href: "/dashboard/patient", icon: <HeartPulse className="w-4 h-4" /> },
-    { label: "My Appointments", href: "/dashboard/patient?tab=appointments", icon: <Calendar className="w-4 h-4" />, badge: "1 Today" },
+    { label: "My Appointments", href: "/dashboard/patient?tab=appointments", icon: <Calendar className="w-4 h-4" /> },
     { label: "Medical Records", href: "/dashboard/patient?tab=records", icon: <ClipboardList className="w-4 h-4" /> },
     { label: "Prescriptions", href: "/dashboard/patient?tab=prescriptions", icon: <Pill className="w-4 h-4" /> },
     { label: "Lab Reports", href: "/dashboard/patient?tab=reports", icon: <FileText className="w-4 h-4" /> },
@@ -93,12 +95,12 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
 
   return (
     <aside
-      className={`fixed top-0 left-0 bottom-0 z-30 flex flex-col bg-white border-r border-slate-200 transition-all duration-200 ${
+      className={`fixed top-0 left-0 bottom-0 z-30 flex flex-col bg-bg-secondary border-r border-border-primary transition-all duration-200 ${
         isOpen ? "w-64" : "w-20"
       }`}
     >
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100">
+      <div className="h-16 px-4 flex items-center justify-between border-b border-border-primary">
         <Link href="/" className="flex items-center gap-3 overflow-hidden">
           <Image
             src="/logo.png"
@@ -109,10 +111,10 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
           />
           {isOpen && (
             <div className="flex flex-col">
-              <span className="font-extrabold text-lg text-slate-900 tracking-tight leading-none">
+              <span className="font-extrabold text-lg text-text-primary tracking-tight leading-none">
                 JIVYYA
               </span>
-              <span className="text-[10px] font-semibold text-slate-400 tracking-widest uppercase mt-0.5">
+              <span className="text-[10px] font-semibold text-text-muted tracking-widest uppercase mt-0.5">
                 HEALTHCARE
               </span>
             </div>
@@ -120,7 +122,7 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
         </Link>
         <button
           onClick={onToggle}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+          className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-tertiary transition cursor-pointer"
           aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
           {isOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -129,8 +131,8 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
 
       {/* Role Badge Indicator */}
       {isOpen && (
-        <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-600">Active Workspace</span>
+        <div className="px-4 py-3 bg-bg-tertiary/60 border-b border-border-primary flex items-center justify-between">
+          <span className="text-xs font-semibold text-text-secondary">Active Workspace</span>
           <Badge variant={roleMeta.badgeVariant}>{roleMeta.badge}</Badge>
         </div>
       )}
@@ -138,21 +140,28 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
       {/* Navigation Items */}
       <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
         {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href.includes("?") && pathname === item.href.split("?")[0]);
+          const [itemPath, itemQuery] = item.href.split("?");
+          const isSamePath = pathname === itemPath;
+          const targetTab = itemQuery ? new URLSearchParams(itemQuery).get("tab") : null;
+          const isActive =
+            isSamePath &&
+            (targetTab
+              ? currentTab === targetTab
+              : !currentTab || currentTab === "home" || currentTab === "overview");
           return (
             <Link
               key={item.label}
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group ${
                 isActive
-                  ? "bg-brand-50 text-brand-700 font-semibold"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  ? "bg-brand-500/10 text-brand-600 dark:text-brand-400 font-semibold"
+                  : "text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
               }`}
               title={!isOpen ? item.label : undefined}
             >
               <div
                 className={`shrink-0 ${
-                  isActive ? "text-brand-600" : "text-slate-400 group-hover:text-slate-600"
+                  isActive ? "text-brand-600 dark:text-brand-400" : "text-text-muted group-hover:text-text-secondary"
                 }`}
               >
                 {item.icon}
@@ -161,7 +170,7 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
                 <div className="flex-1 flex items-center justify-between truncate">
                   <span className="truncate">{item.label}</span>
                   {item.badge && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-300">
                       {item.badge}
                     </span>
                   )}
@@ -174,9 +183,9 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
 
       {/* Bottom Safety & Support */}
       {isOpen && (
-        <div className="p-4 border-t border-slate-100 bg-slate-50/60">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Shield className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+        <div className="p-4 border-t border-border-primary bg-bg-tertiary/40">
+          <div className="flex items-center gap-2 text-xs text-text-muted">
+            <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="truncate">HIPAA &amp; RBAC Protected</span>
           </div>
         </div>

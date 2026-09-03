@@ -56,6 +56,7 @@ export interface Appointment {
   tokenNumber: number;
   roomNumber: string;
   intakeBrief?: ClinicalIntakeData;
+  cancelReason?: string;
   vitals?: {
     bloodPressure?: string;
     pulseRate?: number;

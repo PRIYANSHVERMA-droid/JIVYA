@@ -54,7 +54,7 @@ export function PhysicianBriefModal({
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl border border-violet-200/80 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-violet-200/80 dark:border-slate-800 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="p-6 bg-gradient-to-r from-violet-900 via-indigo-900 to-purple-950 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -86,9 +86,9 @@ export function PhysicianBriefModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 max-h-[75vh] overflow-y-auto space-y-5 text-xs text-slate-700">
+        <div className="p-6 max-h-[75vh] overflow-y-auto space-y-5 text-xs text-slate-700 dark:text-slate-300">
           {/* Audio Narrative Playback Bar */}
-          <div className="p-3.5 bg-violet-50 rounded-2xl border border-violet-200 flex items-center justify-between gap-3">
+          <div className="p-3.5 bg-violet-50 dark:bg-violet-950/40 rounded-2xl border border-violet-200 dark:border-violet-800 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
@@ -98,10 +98,10 @@ export function PhysicianBriefModal({
                 <Volume2 className={`w-4 h-4 ${isPlayingAudio ? "animate-pulse" : ""}`} />
               </button>
               <div>
-                <p className="font-bold text-violet-950 text-xs">
+                <p className="font-bold text-violet-950 dark:text-violet-200 text-xs">
                   {isPlayingAudio ? "Playing Vernacular Patient Speech..." : "Patient Voice Narrative (Recorded via Intake)"}
                 </p>
-                <p className="text-[11px] text-violet-700 truncate max-w-sm">
+                <p className="text-[11px] text-violet-700 dark:text-violet-300 truncate max-w-sm">
                   &ldquo;{langPrompt || "Severe retrosternal discomfort and sweating since morning..."}&rdquo;
                 </p>
               </div>
@@ -113,36 +113,36 @@ export function PhysicianBriefModal({
 
           {/* Vitals Snapshot */}
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 block">
               1. Live Clinical Vector &amp; Triage
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl text-center">
-                <span className="text-[10px] text-slate-400 font-semibold block">Chief Complaint</span>
-                <span className="font-bold text-slate-900 text-xs mt-0.5 block">Chest Tightness</span>
+              <div className="p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-center">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">Chief Complaint</span>
+                <span className="font-bold text-slate-900 dark:text-white text-xs mt-0.5 block">Chest Tightness</span>
               </div>
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-center">
-                <span className="text-[10px] text-rose-600 font-semibold block">Onset / Duration</span>
-                <span className="font-bold text-rose-950 text-xs mt-0.5 block">14 Hours (Acute)</span>
+              <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-2xl text-center">
+                <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block">Onset / Duration</span>
+                <span className="font-bold text-rose-950 dark:text-rose-200 text-xs mt-0.5 block">14 Hours (Acute)</span>
               </div>
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl text-center">
-                <span className="text-[10px] text-slate-400 font-semibold block">Radiation</span>
-                <span className="font-bold text-slate-900 text-xs mt-0.5 block">Left Arm / Mandible</span>
+              <div className="p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-center">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">Radiation</span>
+                <span className="font-bold text-slate-900 dark:text-white text-xs mt-0.5 block">Left Arm / Mandible</span>
               </div>
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-center">
-                <span className="text-[10px] text-emerald-600 font-semibold block">Recommended OPD</span>
-                <span className="font-bold text-emerald-950 text-xs mt-0.5 block">Cardiology ER</span>
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded-2xl text-center">
+                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block">Recommended OPD</span>
+                <span className="font-bold text-emerald-950 dark:text-emerald-200 text-xs mt-0.5 block">Cardiology ER</span>
               </div>
             </div>
           </div>
 
           {/* Clinical Differential & Red Flags */}
-          <div className="p-4 bg-amber-50/70 rounded-2xl border border-amber-200 space-y-2">
-            <div className="flex items-center gap-2 text-amber-900 font-bold">
-              <AlertTriangle className="w-4 h-4 text-amber-600" />
+          <div className="p-4 bg-amber-50/70 dark:bg-amber-950/30 rounded-2xl border border-amber-200 dark:border-amber-900 space-y-2">
+            <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300 font-bold">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span>Critical Alerts &amp; Differential Considerations</span>
             </div>
-            <ul className="space-y-1 text-slate-700 list-disc list-inside text-xs">
+            <ul className="space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside text-xs">
               <li>High clinical index of suspicion for <strong>Acute Coronary Syndrome (ACS / Unstable Angina)</strong>.</li>
               <li>Exertional dyspnea with diaphoresis (sweating) reported during speech intake.</li>
               <li>Patient history shows <strong>Hypertension (Stage 2)</strong> on Telmisartan 40mg.</li>
@@ -151,27 +151,27 @@ export function PhysicianBriefModal({
 
           {/* ABDM Longitudinal EHR Records */}
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 block">
               2. ABDM Longitudinal Memory (Linked Records)
             </span>
             <div className="space-y-2">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div className="p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <FileText className="w-4 h-4 text-violet-600 shrink-0" />
+                  <FileText className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
                   <div>
-                    <p className="font-bold text-slate-900">Baseline 12-Lead ECG</p>
-                    <p className="text-[11px] text-slate-500">Max Hospital Delhi &bull; 14 Nov 2024</p>
+                    <p className="font-bold text-slate-900 dark:text-white">Baseline 12-Lead ECG</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Max Hospital Delhi &bull; 14 Nov 2024</p>
                   </div>
                 </div>
                 <Badge variant="success">ABDM Verified</Badge>
               </div>
 
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div className="p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <Pill className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <Pill className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div>
-                    <p className="font-bold text-slate-900">Lipid Profile &amp; HbA1c (6.4%)</p>
-                    <p className="text-[11px] text-slate-500">Dr. Lal PathLabs &bull; 02 Jan 2025</p>
+                    <p className="font-bold text-slate-900 dark:text-white">Lipid Profile &amp; HbA1c (6.4%)</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Dr. Lal PathLabs &bull; 02 Jan 2025</p>
                   </div>
                 </div>
                 <Badge variant="success">Auto-Synthesized</Badge>
@@ -181,9 +181,9 @@ export function PhysicianBriefModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="p-4 bg-slate-50 dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>DPDP Act 2023 Compliant &bull; Patient Consented</span>
           </div>
           <Button variant="primary" size="sm" onClick={onClose}>

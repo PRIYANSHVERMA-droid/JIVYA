@@ -46,7 +46,27 @@ export function saveStoredAppointment(apt: Appointment): Appointment[] {
   if (typeof window === "undefined") return [];
   try {
     const existing = getStoredAppointments();
-    const updated = [apt, ...existing];
+    const updated = [apt, ...existing.filter((a) => a.id !== apt.id)];
+    localStorage.setItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}
+
+export function cancelStoredAppointment(aptId: string, cancelReason?: string): Appointment[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const existing = getStoredAppointments();
+    const updated = existing.map((apt) =>
+      apt.id === aptId
+        ? {
+            ...apt,
+            status: "cancelled" as const,
+            cancelReason: cancelReason || "Cancelled by patient",
+          }
+        : apt
+    );
     localStorage.setItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(updated));
     return updated;
   } catch {

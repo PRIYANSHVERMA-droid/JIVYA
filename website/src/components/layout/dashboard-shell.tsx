@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import { Sidebar } from "./sidebar";
@@ -15,30 +15,34 @@ export function DashboardShell({ role, userEmail, children }: DashboardShellProp
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-bg-primary text-text-primary flex">
       {/* Desktop Persistent Sidebar */}
       <div className="hidden lg:block">
-        <Sidebar
-          role={role}
-          isOpen={sidebarOpen}
-          onToggle={() => setSidebarOpen(!sidebarOpen)}
-        />
+        <React.Suspense fallback={<aside className="w-64 fixed top-0 left-0 bottom-0 bg-bg-secondary border-r border-border-primary" />}>
+          <Sidebar
+            role={role}
+            isOpen={sidebarOpen}
+            onToggle={() => setSidebarOpen(!sidebarOpen)}
+          />
+        </React.Suspense>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
           <div className="relative z-10 w-64">
-            <Sidebar
-              role={role}
-              isOpen={true}
-              onToggle={() => setMobileMenuOpen(false)}
-            />
+            <React.Suspense fallback={<aside className="w-64 bg-bg-secondary" />}>
+              <Sidebar
+                role={role}
+                isOpen={true}
+                onToggle={() => setMobileMenuOpen(false)}
+              />
+            </React.Suspense>
           </div>
         </div>
       )}

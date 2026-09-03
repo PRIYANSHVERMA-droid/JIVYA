@@ -17,6 +17,7 @@ import {
   useLanguage,
   INDIAN_LANGUAGES,
 } from "@/context/language-context";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 
 interface LandingNavProps {
   isSignedIn: boolean;
@@ -42,8 +43,8 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
         <div
           className={`w-full rounded-full border px-4 sm:px-6 py-2.5 flex items-center justify-between transition-all duration-300 ${
             scrolled
-              ? "bg-white/95 backdrop-blur-xl border-slate-200/90 shadow-lg shadow-brand-500/5"
-              : "bg-white/90 backdrop-blur-md border-slate-200/70 shadow-sm"
+              ? "bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/90 dark:border-slate-800 shadow-lg shadow-brand-500/5"
+              : "bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-slate-200/70 dark:border-slate-800 shadow-sm"
           }`}
         >
           {/* JIVYYA Official Brand Logo */}
@@ -57,7 +58,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
               priority
             />
             <div className="flex flex-col">
-              <span className="font-extrabold text-lg tracking-tight text-slate-900 leading-none">
+              <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white leading-none">
                 JIVYYA<span className="text-brand-600">.</span>
               </span>
               <span className="text-[9px] font-bold text-brand-600 tracking-wider uppercase leading-none mt-0.5">
@@ -67,20 +68,20 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-semibold text-slate-700">
-            <Link href="/#features" className="hover:text-brand-600 transition">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <Link href="/#features" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
               {t("nav_platform")}
             </Link>
-            <Link href="/doctors" className="hover:text-brand-600 transition">
+            <Link href="/doctors" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
               {t("nav_for_doctors")}
             </Link>
-            <Link href="/patients" className="hover:text-brand-600 transition">
+            <Link href="/patients" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
               {t("nav_for_patients")}
             </Link>
-            <Link href="/hospitals" className="hover:text-brand-600 transition">
+            <Link href="/hospitals" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
               {t("nav_hospitals")}
             </Link>
-            <Link href="/#security" className="hover:text-brand-600 transition">
+            <Link href="/#security" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
               {t("nav_security")}
             </Link>
           </nav>
@@ -91,13 +92,16 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
             <button
               type="button"
               onClick={() => setLangModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 hover:bg-slate-100/80 border border-slate-200/70 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/80 transition cursor-pointer select-none"
               title="Select Indian Language"
             >
-              <Globe className="w-3.5 h-3.5 text-brand-600" />
-              <span>{currentLangOption.nativeName}</span>
-              <ChevronDown className="w-3 h-3 text-slate-400" />
+              <Globe className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+              <span className="leading-none">{currentLangOption.nativeName}</span>
+              <ChevronDown className="w-3 h-3 text-slate-400 dark:text-slate-500" />
             </button>
+
+            {/* Theme Toggle Pill */}
+            <ThemeToggle variant="pill" />
 
             {/* Auth CTAs */}
             {!isSignedIn ? (
@@ -125,20 +129,21 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex sm:hidden items-center gap-2">
+          {/* Mobile Menu & Theme Button */}
+          <div className="flex sm:hidden items-center gap-1.5">
+            <ThemeToggle variant="compact" />
             <button
               type="button"
               onClick={() => setLangModalOpen(true)}
-              className="p-1.5 rounded-full border border-slate-200 text-slate-700"
+              className="p-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               aria-label="Language selection"
             >
-              <Globe className="w-4 h-4 text-brand-600" />
+              <Globe className="w-4 h-4 text-brand-600 dark:text-brand-400" />
             </button>
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100"
+              className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               aria-label="Toggle navigation menu"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -148,46 +153,57 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
 
         {/* Mobile Dropdown Drawer */}
         {mobileOpen && (
-          <div className="sm:hidden mt-2 p-4 bg-white/95 backdrop-blur-xl rounded-3xl border border-slate-200 shadow-xl space-y-3 animate-in fade-in zoom-in-95">
-            <nav className="flex flex-col gap-2 text-sm font-semibold text-slate-800">
+          <div className="sm:hidden mt-2 p-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-3 animate-in fade-in zoom-in-95">
+            <nav className="flex flex-col gap-2 text-sm font-semibold text-text-primary">
               <Link
                 href="/#features"
                 onClick={() => setMobileOpen(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl"
+                className="p-2 hover:bg-bg-tertiary rounded-xl"
               >
                 {t("nav_platform")}
               </Link>
               <Link
                 href="/doctors"
                 onClick={() => setMobileOpen(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl"
+                className="p-2 hover:bg-bg-tertiary rounded-xl"
               >
                 {t("nav_for_doctors")}
               </Link>
               <Link
                 href="/patients"
                 onClick={() => setMobileOpen(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl"
+                className="p-2 hover:bg-bg-tertiary rounded-xl"
               >
                 {t("nav_for_patients")}
               </Link>
               <Link
                 href="/hospitals"
                 onClick={() => setMobileOpen(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl"
+                className="p-2 hover:bg-bg-tertiary rounded-xl"
               >
                 {t("nav_hospitals")}
               </Link>
               <Link
                 href="/#security"
                 onClick={() => setMobileOpen(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl"
+                className="p-2 hover:bg-bg-tertiary rounded-xl"
               >
                 {t("nav_security")}
               </Link>
             </nav>
 
-            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+            <div className="pt-3 border-t border-border-primary flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLangModalOpen(true)}
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-text-secondary hover:bg-bg-tertiary border border-border-primary transition cursor-pointer w-full"
+                >
+                  <Globe className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  <span>{currentLangOption.nativeName}</span>
+                </button>
+                <ThemeToggle variant="compact" />
+              </div>
               {!isSignedIn ? (
                 <div className="flex gap-2">
                   <Link href="/sign-in" className="flex-1">
@@ -217,20 +233,20 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
       {langModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setLangModalOpen(false)}
           />
-          <div className="relative w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 z-10 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 z-10 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                   <Globe className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm text-slate-900">
+                  <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
                     Select Indian Language &bull; भाषा चुनें
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Instant vernacular translation for patient intake &amp; consultation
                   </p>
                 </div>
@@ -238,7 +254,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
               <button
                 type="button"
                 onClick={() => setLangModalOpen(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer"
+                className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -258,24 +274,24 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
                     }}
                     className={`p-3 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between ${
                       isSelected
-                        ? "bg-brand-50 border-brand-300 ring-2 ring-brand-500/20 text-brand-950"
-                        : "bg-slate-50/70 hover:bg-slate-100/90 border-slate-200 text-slate-800"
+                        ? "bg-brand-50 dark:bg-brand-950/40 border-brand-300 dark:border-brand-700 ring-2 ring-brand-500/20 text-brand-950 dark:text-brand-100"
+                        : "bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100/90 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="font-extrabold text-sm">{lang.nativeName}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-brand-600" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}
                     </div>
                     <div className="mt-1">
-                      <span className="text-[11px] text-slate-600 font-medium">{lang.name}</span>
-                      <span className="text-[9px] text-slate-400 block font-mono">{lang.region}</span>
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">{lang.name}</span>
+                      <span className="text-[9px] text-slate-400 dark:text-slate-500 block font-mono">{lang.region}</span>
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
               <span>All 12 major Indian official languages supported</span>
               <button
                 type="button"

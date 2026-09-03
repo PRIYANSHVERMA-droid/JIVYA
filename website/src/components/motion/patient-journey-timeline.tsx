@@ -53,21 +53,21 @@ export function PatientJourneyTimeline() {
           <button
             key={idx}
             onClick={() => setActiveStep(idx)}
-            className={`p-4 rounded-2xl border text-left transition-all duration-200 ${
+            className={`p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
               activeStep === idx
-                ? "bg-white border-brand-500 shadow-card ring-2 ring-brand-100"
-                : "bg-slate-50 border-slate-200 hover:bg-white hover:border-slate-300"
+                ? "bg-white dark:bg-slate-800 border-brand-500 dark:border-brand-400 shadow-card ring-2 ring-brand-100 dark:ring-brand-900/40"
+                : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
             }`}
           >
             <div className="flex items-center justify-between mb-2">
-              <span className={`text-xs font-mono font-extrabold ${activeStep === idx ? "text-brand-600" : "text-slate-400"}`}>
+              <span className={`text-xs font-mono font-extrabold ${activeStep === idx ? "text-brand-600 dark:text-brand-400" : "text-slate-400 dark:text-slate-500"}`}>
                 {step.num}
               </span>
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${activeStep === idx ? "bg-brand-50" : "bg-white"}`}>
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${activeStep === idx ? "bg-brand-50 dark:bg-brand-950/50" : "bg-white dark:bg-slate-800"}`}>
                 {step.icon}
               </div>
             </div>
-            <p className={`text-xs font-bold truncate ${activeStep === idx ? "text-slate-900" : "text-slate-600"}`}>
+            <p className={`text-xs font-bold truncate ${activeStep === idx ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-400"}`}>
               {step.title}
             </p>
           </button>
@@ -75,14 +75,14 @@ export function PatientJourneyTimeline() {
       </div>
 
       {/* Active Step Detailed Card */}
-      <div className="p-8 bg-white rounded-3xl border border-slate-200 shadow-card">
+      <div className="p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${steps[activeStep].badgeColor} w-fit`}>
             {steps[activeStep].badge}
           </span>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500">
             <span>Step {activeStep + 1} of 4</span>
-            <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="w-24 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-brand-600 rounded-full transition-all duration-300"
                 style={{ width: `${((activeStep + 1) / 4) * 100}%` }}
@@ -91,28 +91,28 @@ export function PatientJourneyTimeline() {
           </div>
         </div>
 
-        <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+        <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           {steps[activeStep].title}
         </h3>
-        <p className="text-sm font-semibold text-brand-600 mt-1">
+        <p className="text-sm font-semibold text-brand-600 dark:text-brand-400 mt-1">
           {steps[activeStep].subtitle}
         </p>
-        <p className="text-sm text-slate-600 mt-3 leading-relaxed max-w-3xl">
+        <p className="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed max-w-3xl">
           {steps[activeStep].description}
         </p>
 
-        <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+        <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <button
             disabled={activeStep === 0}
             onClick={() => setActiveStep((prev) => Math.max(0, prev - 1))}
-            className="text-xs font-bold text-slate-500 hover:text-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
           >
             &larr; Previous Stage
           </button>
           <button
             disabled={activeStep === steps.length - 1}
             onClick={() => setActiveStep((prev) => Math.min(steps.length - 1, prev + 1))}
-            className="text-xs font-bold text-brand-600 hover:text-brand-700 disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center gap-1"
+            className="text-xs font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer"
           >
             <span>Next Stage</span>
             <ArrowRight className="w-3.5 h-3.5" />

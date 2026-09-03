@@ -49,7 +49,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
   };
 
   return (
-    <section className="relative pt-6 pb-16 sm:pt-10 sm:pb-24 lg:pt-14 lg:pb-28 overflow-hidden bg-gradient-to-b from-slate-50/90 via-white to-slate-50/70">
+    <section className="relative pt-6 pb-16 sm:pt-10 sm:pb-24 lg:pt-14 lg:pb-28 overflow-hidden bg-gradient-to-b from-slate-50/90 via-white to-slate-50/70 dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950">
       {/* Warm Ambient Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-brand-400/10 via-clinical-400/10 to-sky-400/10 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute top-10 right-10 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -100,9 +100,9 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                     <Link href="/doctors">
                       <button
                         type="button"
-                        className="px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-800 font-bold text-sm shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer"
+                        className="px-5 py-3 rounded-full bg-white dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer"
                       >
-                        <Stethoscope className="w-4 h-4 text-brand-600" />
+                        <Stethoscope className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                         <span>For Doctors &amp; Clinics</span>
                       </button>
                     </Link>
@@ -123,21 +123,21 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
 
             {/* Humanized Trust Highlights */}
             <Reveal direction="up" delay={450} duration={600}>
-              <div className="flex flex-wrap items-center gap-5 pt-3 text-xs font-semibold text-slate-600">
+              <div className="flex flex-wrap items-center gap-5 pt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-clinical-600" />
+                  <ShieldCheck className="w-4 h-4 text-clinical-600 dark:text-clinical-400" />
                   <span>DPDP 2023 &amp; ABDM Verified</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-brand-600" />
+                  <Clock className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                   <span>Zero Waiting Room Chaos</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Stethoscope className="w-4 h-4 text-indigo-600" />
+                  <Stethoscope className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Doctor Reviews History First</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Smartphone className="w-4 h-4 text-teal-600" />
+                  <Smartphone className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Live Queue Token on Mobile</span>
                 </div>
               </div>
@@ -148,12 +148,12 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
           <div className="lg:col-span-5 relative">
             <Reveal direction="up" delay={200} duration={800}>
               <ThreeDCard maxTilt={8} glare={true} className="cursor-pointer">
-                <div className="relative bg-white/95 backdrop-blur-xl rounded-[28px] p-6 sm:p-7 border border-slate-200/90 shadow-2xl shadow-brand-500/10 space-y-6">
+                <div className="relative bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[28px] p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-brand-500/10 dark:shadow-black/40 space-y-6">
                   {/* Top Bar inside Card */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-2.5 h-2.5 rounded-full bg-clinical-500 animate-pulse" />
-                      <span className="text-[11px] font-mono font-extrabold tracking-wider text-slate-600 uppercase">
+                      <span className="text-[11px] font-mono font-extrabold tracking-wider text-slate-600 dark:text-slate-400 uppercase">
                         PRE-CONSULTATION INTAKE
                       </span>
                     </div>
@@ -178,49 +178,49 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                   {/* Clean, Human Clinical Summary Rows */}
                   <div className="space-y-3 pt-1 text-xs">
                     {/* Row 1: Primary Concern */}
-                    <div className="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/70 flex items-center justify-between transition-all hover:bg-slate-100/70">
+                    <div className="p-3.5 bg-slate-50/90 dark:bg-slate-800/80 rounded-2xl border border-slate-200/70 dark:border-slate-700 flex items-center justify-between transition-all hover:bg-slate-100/70 dark:hover:bg-slate-800">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-xl bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center">
                           <Activity className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="font-bold text-slate-800 block">Primary Health Concern</span>
-                          <span className="text-[11px] text-slate-500">Chest discomfort on exertion (3 days)</span>
+                          <span className="font-bold text-slate-800 dark:text-white block">Primary Health Concern</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">Chest discomfort on exertion (3 days)</span>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                         Priority Triage
                       </span>
                     </div>
 
                     {/* Row 2: Health History & Allergies */}
-                    <div className="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/70 flex items-center justify-between transition-all hover:bg-slate-100/70">
+                    <div className="p-3.5 bg-slate-50/90 dark:bg-slate-800/80 rounded-2xl border border-slate-200/70 dark:border-slate-700 flex items-center justify-between transition-all hover:bg-slate-100/70 dark:hover:bg-slate-800">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-clinical-100 text-clinical-700 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-xl bg-clinical-100 dark:bg-clinical-950/60 text-clinical-700 dark:text-clinical-300 flex items-center justify-center">
                           <HeartPulse className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="font-bold text-slate-800 block">Medical History &amp; Allergies</span>
-                          <span className="text-[11px] text-slate-500">Hypertension &bull; No Known Drug Allergies</span>
+                          <span className="font-bold text-slate-800 dark:text-white block">Medical History &amp; Allergies</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">Hypertension &bull; No Known Drug Allergies</span>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-clinical-100 text-clinical-800 border border-clinical-200">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-clinical-100 dark:bg-clinical-950/50 text-clinical-800 dark:text-clinical-300 border border-clinical-200 dark:border-clinical-800">
                         ABDM Linked
                       </span>
                     </div>
 
                     {/* Row 3: Scheduled Doctor & Slot */}
-                    <div className="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/70 flex items-center justify-between transition-all hover:bg-slate-100/70">
+                    <div className="p-3.5 bg-slate-50/90 dark:bg-slate-800/80 rounded-2xl border border-slate-200/70 dark:border-slate-700 flex items-center justify-between transition-all hover:bg-slate-100/70 dark:hover:bg-slate-800">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 flex items-center justify-center">
                           <Stethoscope className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="font-bold text-slate-800 block">Assigned Specialist</span>
-                          <span className="text-[11px] text-slate-500">Cardiology OPD &bull; Room 102</span>
+                          <span className="font-bold text-slate-800 dark:text-white block">Assigned Specialist</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">Cardiology OPD &bull; Room 102</span>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
                         Token #04
                       </span>
                     </div>
@@ -282,7 +282,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                   {/* Bottom Floating Pill */}
                   <div
                     style={{ transform: "translateZ(25px)" }}
-                    className="absolute -bottom-4 left-6 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200/90 shadow-md flex items-center gap-2 text-[10px] font-bold text-slate-800"
+                    className="absolute -bottom-4 left-6 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-700 shadow-md flex items-center gap-2 text-[10px] font-bold text-slate-800 dark:text-slate-200 backdrop-blur-md"
                   >
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                     <span>Live Pre-Consult Brief Ready</span>

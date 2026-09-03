@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Users,
   Activity,
@@ -20,6 +21,7 @@ import {
   Download,
   AlertTriangle,
   ClipboardList,
+  XCircle,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +40,13 @@ import { Appointment, PatientQueueItem, DiagnosticReport } from "@/types/healthc
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
 
 export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
-  const [activeTab, setActiveTab] = React.useState("overview");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabFromUrl = searchParams.get("tab") || "overview";
+
+  const [activeTab, setActiveTab] = React.useState(
+    tabFromUrl === "consultation" ? "overview" : tabFromUrl
+  );
   const [appointments, setAppointments] = React.useState<Appointment[]>([]);
   const [queue, setQueue] = React.useState<PatientQueueItem[]>([]);
   const [selectedPatient, setSelectedPatient] = React.useState<PatientQueueItem | null>(null);
@@ -55,12 +63,32 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   const [rxList, setRxList] = React.useState<{ name: string; dosage: string; frequency: string; duration: string }[]>([]);
   const [rxSuccess, setRxSuccess] = React.useState(false);
 
+  // Synchronize activeTab with URL search params (sidebar navigation clicks)
+  React.useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab === "consultation" ? "overview" : tab);
+    } else {
+      setActiveTab("overview");
+    }
+  }, [searchParams]);
+
+  const handleTabChange = (newTab: string) => {
+    setActiveTab(newTab);
+    if (newTab === "overview") {
+      router.push("/dashboard/doctor");
+    } else {
+      router.push(`/dashboard/doctor?tab=${newTab}`);
+    }
+  };
+
   React.useEffect(() => {
     const storedApts = getStoredAppointments();
     setAppointments(storedApts);
 
-    // Map stored appointments into queue items
-    const initialQueue: PatientQueueItem[] = storedApts.map((apt, index) => ({
+    // Only active (non-cancelled) appointments enter the waiting queue
+    const activeApts = storedApts.filter((a) => a.status !== "cancelled");
+    const initialQueue: PatientQueueItem[] = activeApts.map((apt, index) => ({
       id: `q-${apt.id}`,
       appointmentId: apt.id,
       patientId: apt.patientId,
@@ -77,7 +105,10 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     setQueue(initialQueue);
     if (initialQueue.length > 0) {
       setSelectedPatient(initialQueue[0]);
-      setSelectedAppointment(storedApts[0]);
+      setSelectedAppointment(activeApts[0]);
+    } else {
+      setSelectedPatient(null);
+      setSelectedAppointment(null);
     }
   }, []);
 
@@ -180,7 +211,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <StatCard
           title="Today's Patients"
-          value={appointments.length.toString()}
+          value={appointments.filter((a) => a.status !== "cancelled").length.toString()}
           subtitle={appointments.length === 0 ? "No patient bookings today" : `${activeQueueCount} currently active`}
           icon={<Users className="w-5 h-5 text-blue-600" />}
           iconBgColor="bg-blue-50"
@@ -201,7 +232,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         />
         <StatCard
           title="Pre-Consult Briefs"
-          value={appointments.filter((a) => a.intakeBrief).length.toString()}
+          value={appointments.filter((a) => a.intakeBrief && a.status !== "cancelled").length.toString()}
           subtitle="Intake summaries submitted"
           icon={<ClipboardList className="w-5 h-5 text-indigo-600" />}
           iconBgColor="bg-indigo-50"
@@ -211,7 +242,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       {/* Tabs */}
       <Tabs
         activeTab={activeTab}
-        onChange={setActiveTab}
+        onChange={handleTabChange}
         tabs={[
           { id: "overview", label: "Consultation Desk", icon: <Stethoscope className="w-4 h-4" /> },
           { id: "queue", label: "OPD Live Queue", count: activeQueueCount, icon: <Activity className="w-4 h-4" /> },
@@ -543,7 +574,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                             setSelectedPatient(item);
                             const matched = appointments.find((a) => a.id === item.appointmentId);
                             if (matched) setSelectedAppointment(matched);
-                            setActiveTab("overview");
+                            handleTabChange("overview");
                           }}
                         >
                           Open Chart
@@ -563,7 +594,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         <Card>
           <CardHeader>
             <CardTitle>Appointments Schedule</CardTitle>
-            <CardDescription>All scheduled patient visits and clinical assessment submissions</CardDescription>
+            <CardDescription>All scheduled patient visits, clinical assessment submissions, and cancellations</CardDescription>
           </CardHeader>
           <CardContent>
             {appointments.length === 0 ? (
@@ -606,21 +637,37 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={apt.status === "in_progress" ? "info" : "default"}>{apt.status}</Badge>
+                        <Badge
+                          variant={
+                            apt.status === "cancelled"
+                              ? "error"
+                              : apt.status === "in_progress"
+                              ? "info"
+                              : "default"
+                          }
+                        >
+                          {apt.status.toUpperCase()}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            const matchedQueue = queue.find((q) => q.appointmentId === apt.id);
-                            if (matchedQueue) setSelectedPatient(matchedQueue);
-                            setSelectedAppointment(apt);
-                            setActiveTab("overview");
-                          }}
-                        >
-                          Review Patient
-                        </Button>
+                        {apt.status === "cancelled" ? (
+                          <span className="text-xs text-rose-600 italic">
+                            Cancelled: {apt.cancelReason || "By patient"}
+                          </span>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const matchedQueue = queue.find((q) => q.appointmentId === apt.id);
+                              if (matchedQueue) setSelectedPatient(matchedQueue);
+                              setSelectedAppointment(apt);
+                              handleTabChange("overview");
+                            }}
+                          >
+                            Review Patient
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}

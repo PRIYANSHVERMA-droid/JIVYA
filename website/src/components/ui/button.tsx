@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 import { Loader2 } from "lucide-react";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "doctor" | "admin";
@@ -15,8 +15,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const variantStyles: Record<ButtonVariant, string> = {
   primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm focus-visible:ring-brand-500",
   secondary: "bg-clinical-700 text-white hover:bg-clinical-800 active:bg-clinical-900 shadow-sm focus-visible:ring-clinical-600",
-  outline: "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 active:bg-slate-100 shadow-subtle focus-visible:ring-brand-500",
-  ghost: "bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-brand-500",
+  outline: "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 shadow-subtle focus-visible:ring-brand-500",
+  ghost: "bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:bg-slate-200 dark:active:bg-slate-700 focus-visible:ring-brand-500",
   danger: "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm focus-visible:ring-rose-500",
   doctor: "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm focus-visible:ring-blue-500",
   admin: "bg-violet-600 text-white hover:bg-violet-700 active:bg-violet-800 shadow-sm focus-visible:ring-violet-500",

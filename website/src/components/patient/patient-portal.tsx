@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   HeartPulse,
   Calendar,
@@ -20,6 +21,8 @@ import {
   Stethoscope,
   Eye,
   Info,
+  XCircle,
+  AlertTriangle,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -32,16 +35,27 @@ import { EmptyState } from "@/components/ui/empty-state";
 import {
   getStoredAppointments,
   getStoredPrescriptions,
+  cancelStoredAppointment,
 } from "@/data/mock";
 import { Appointment, Prescription, DiagnosticReport, MedicalRecord } from "@/types/healthcare";
 import { ClinicalIntakeForm } from "@/components/patient/clinical-intake-form";
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
 
 export function PatientPortal({ patientName }: { patientName: string }) {
-  const [activeTab, setActiveTab] = React.useState("home");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabFromUrl = searchParams.get("tab") || "home";
+
+  const [activeTab, setActiveTab] = React.useState(tabFromUrl);
   const [intakeModalOpen, setIntakeModalOpen] = React.useState(false);
   const [checkInModalOpen, setCheckInModalOpen] = React.useState(false);
   const [selectedIntakeApt, setSelectedIntakeApt] = React.useState<Appointment | null>(null);
+
+  // Cancellation State
+  const [cancelModalApt, setCancelModalApt] = React.useState<Appointment | null>(null);
+  const [cancelReason, setCancelReason] = React.useState("Personal scheduling conflict");
+  const [customCancelNote, setCustomCancelNote] = React.useState("");
+  const [cancelNotice, setCancelNotice] = React.useState<string | null>(null);
 
   // Real, persistent appointments & medical records
   const [appointments, setAppointments] = React.useState<Appointment[]>([]);
@@ -49,21 +63,78 @@ export function PatientPortal({ patientName }: { patientName: string }) {
   const [diagnosticReports, setDiagnosticReports] = React.useState<DiagnosticReport[]>([]);
   const [medicalRecords, setMedicalRecords] = React.useState<MedicalRecord[]>([]);
 
+  // Synchronize activeTab with URL search params (sidebar navigation clicks)
+  React.useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+    } else {
+      setActiveTab("home");
+    }
+  }, [searchParams]);
+
   React.useEffect(() => {
     setAppointments(getStoredAppointments());
     setPrescriptions(getStoredPrescriptions());
   }, []);
 
+  const handleTabChange = (newTab: string) => {
+    setActiveTab(newTab);
+    if (newTab === "home") {
+      router.push("/dashboard/patient");
+    } else {
+      router.push(`/dashboard/patient?tab=${newTab}`);
+    }
+  };
+
   const handleBookingSuccess = (newApt: Appointment) => {
     setAppointments((prev) => [newApt, ...prev]);
     setIntakeModalOpen(false);
-    setActiveTab("appointments");
+    handleTabChange("appointments");
   };
 
-  const activeAppointment = appointments[0] || null;
+  const handleConfirmCancel = () => {
+    if (!cancelModalApt) return;
+    const finalReason =
+      cancelReason === "Other" && customCancelNote.trim()
+        ? customCancelNote.trim()
+        : cancelReason;
+
+    const updated = cancelStoredAppointment(cancelModalApt.id, finalReason);
+    setAppointments(updated);
+    setCancelNotice(
+      `Consultation with ${cancelModalApt.doctorName} (Token #${cancelModalApt.tokenNumber}) has been cancelled.`
+    );
+    setCancelModalApt(null);
+    setCustomCancelNote("");
+    setTimeout(() => {
+      setCancelNotice(null);
+    }, 5000);
+  };
+
+  // Only consider active if scheduled or in_progress (not cancelled)
+  const activeAppointment =
+    appointments.find((a) => a.status === "scheduled" || a.status === "in_progress") || null;
 
   return (
     <div className="space-y-8">
+      {/* Cancellation Notice Banner */}
+      {cancelNotice && (
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between text-xs text-rose-950 animate-in fade-in">
+          <div className="flex items-center gap-2.5">
+            <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span className="font-semibold">{cancelNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCancelNotice(null)}
+            className="text-rose-500 hover:text-rose-800 font-bold px-2 py-0.5 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Welcome Banner */}
       <div className="p-6 sm:p-8 bg-gradient-to-r from-emerald-600 via-teal-700 to-cyan-800 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
@@ -118,7 +189,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {activeAppointment.intakeBrief && (
               <Button
                 variant="outline"
@@ -138,6 +209,15 @@ export function PatientPortal({ patientName }: { patientName: string }) {
               leftIcon={<QrCode className="w-3.5 h-3.5" />}
             >
               Token QR
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 bg-white"
+              onClick={() => setCancelModalApt(activeAppointment)}
+              leftIcon={<XCircle className="w-3.5 h-3.5 text-rose-600" />}
+            >
+              Cancel Visit
             </Button>
           </div>
         </div>
@@ -176,8 +256,8 @@ export function PatientPortal({ patientName }: { patientName: string }) {
         />
         <StatCard
           title="Scheduled Visits"
-          value={appointments.length.toString()}
-          subtitle={appointments.length === 0 ? "No visits scheduled" : "Booked consultation"}
+          value={appointments.filter((a) => a.status === "scheduled" || a.status === "in_progress").length.toString()}
+          subtitle={appointments.filter((a) => a.status === "scheduled" || a.status === "in_progress").length === 0 ? "No visits scheduled" : "Booked consultation"}
           icon={<Calendar className="w-5 h-5 text-sky-600" />}
           iconBgColor="bg-sky-50"
         />
@@ -200,7 +280,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
       {/* Tabs */}
       <Tabs
         activeTab={activeTab}
-        onChange={setActiveTab}
+        onChange={handleTabChange}
         tabs={[
           { id: "home", label: "Care Summary", icon: <HeartPulse className="w-4 h-4" /> },
           { id: "appointments", label: "Appointments", count: appointments.length, icon: <Calendar className="w-4 h-4" /> },
@@ -273,6 +353,12 @@ export function PatientPortal({ patientName }: { patientName: string }) {
                         <p className="text-slate-600 mt-1">
                           Consultant: {apt.doctorName} &bull; {apt.department} ({apt.roomNumber})
                         </p>
+                        {apt.status === "cancelled" && (
+                          <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 text-[11px] flex items-center gap-1.5">
+                            <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                            <span>Cancelled: {apt.cancelReason || "By patient"}</span>
+                          </div>
+                        )}
                         {apt.intakeBrief && (
                           <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
                             <span className="text-brand-700 font-semibold text-[11px]">
@@ -281,7 +367,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
                             <button
                               type="button"
                               onClick={() => setSelectedIntakeApt(apt)}
-                              className="text-brand-600 font-bold hover:underline flex items-center gap-1"
+                              className="text-brand-600 font-bold hover:underline flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" /> View Brief
                             </button>
@@ -333,7 +419,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
           <CardHeader className="flex items-center justify-between">
             <div>
               <CardTitle>My Appointments Roster</CardTitle>
-              <CardDescription>Scheduled consultations and attached clinical briefs</CardDescription>
+              <CardDescription>Scheduled consultations, clinical briefs, and cancellations</CardDescription>
             </div>
             <Button
               variant="primary"
@@ -363,6 +449,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
                     <TableHead>Chief Concern</TableHead>
                     <TableHead>Clinical Intake Brief</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -397,9 +484,34 @@ export function PatientPortal({ patientName }: { patientName: string }) {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={apt.status === "in_progress" ? "info" : "default"}>
-                          {apt.status}
+                        <Badge
+                          variant={
+                            apt.status === "cancelled"
+                              ? "error"
+                              : apt.status === "in_progress"
+                              ? "info"
+                              : "default"
+                          }
+                        >
+                          {apt.status.toUpperCase()}
                         </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {apt.status === "scheduled" ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300"
+                            onClick={() => setCancelModalApt(apt)}
+                            leftIcon={<XCircle className="w-3.5 h-3.5 text-rose-600" />}
+                          >
+                            Cancel
+                          </Button>
+                        ) : apt.status === "cancelled" ? (
+                          <span className="text-[11px] text-slate-400 italic">Cancelled</span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 italic">Completed</span>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -508,6 +620,82 @@ export function PatientPortal({ patientName }: { patientName: string }) {
           patientName={selectedIntakeApt.patientName}
         />
       )}
+
+      {/* MODAL: Cancel Appointment Confirmation */}
+      <Modal
+        isOpen={!!cancelModalApt}
+        onClose={() => setCancelModalApt(null)}
+        title="Cancel Consultation Appointment"
+        maxWidth="md"
+      >
+        {cancelModalApt && (
+          <div className="space-y-4 pt-1">
+            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-rose-950">
+                  {cancelModalApt.doctorName}
+                </span>
+                <span className="font-mono font-bold text-rose-700">
+                  Token #{cancelModalApt.tokenNumber}
+                </span>
+              </div>
+              <p className="text-rose-800">
+                {cancelModalApt.department} &bull; {cancelModalApt.date} at {cancelModalApt.time}
+              </p>
+              <p className="text-[11px] text-rose-700 pt-1">
+                Cancelling will release your slot back to the clinic and remove your live token from the doctor queue.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Reason for Cancellation
+              </label>
+              <select
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="Personal scheduling conflict">Personal scheduling conflict</option>
+                <option value="Health condition improved / feeling better">Health condition improved / feeling better</option>
+                <option value="Booked wrong doctor or department">Booked wrong doctor or department</option>
+                <option value="Consulted another doctor elsewhere">Consulted another doctor elsewhere</option>
+                <option value="Transportation / distance difficulty">Transportation / distance difficulty</option>
+                <option value="Other">Other reason</option>
+              </select>
+
+              {cancelReason === "Other" && (
+                <textarea
+                  rows={2}
+                  placeholder="Please provide a brief reason..."
+                  value={customCancelNote}
+                  onChange={(e) => setCustomCancelNote(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+                  required
+                />
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCancelModalApt(null)}
+              >
+                Keep Appointment
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={handleConfirmCancel}
+                leftIcon={<XCircle className="w-4 h-4" />}
+              >
+                Confirm Cancellation
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {/* MODAL: QR Token */}
       {activeAppointment && (

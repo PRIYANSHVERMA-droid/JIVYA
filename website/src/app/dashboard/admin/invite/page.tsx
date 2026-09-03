@@ -8,6 +8,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminInvitePage() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"doctor" | "admin">("doctor");
