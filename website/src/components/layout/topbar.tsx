@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { UserButton } from "@clerk/nextjs";
+import { ThemedUserButton } from "@/components/common/themed-user-button";
 import { Search, Menu, Calendar as CalendarIcon, Clock } from "lucide-react";
 import { NotificationsPopover } from "./notifications-popover";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -72,7 +72,7 @@ export function Topbar({ userEmail, role, onMobileMenuToggle }: TopbarProps) {
               {role}
             </span>
           </div>
-          <UserButton
+          <ThemedUserButton
             appearance={{
               elements: {
                 userButtonAvatarBox: "w-9 h-9 ring-2 ring-border-primary rounded-full",

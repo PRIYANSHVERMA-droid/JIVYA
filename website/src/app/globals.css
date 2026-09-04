@@ -198,10 +198,19 @@ body {
 }
 
 /* Clerk Component Dark Mode Overrides */
-.dark .cl-card {
+.dark .cl-card,
+.dark .cl-cardBox,
+.dark .cl-footer,
+.dark .cl-footerAction,
+.dark .cl-footerPages,
+.dark [class*="footerAction"],
+.dark [class*="cardBox"] {
   background-color: var(--color-bg-secondary) !important;
   border-color: var(--color-border-primary) !important;
   color: var(--color-text-primary) !important;
+}
+
+.dark .cl-card {
   box-shadow: var(--shadow-modal) !important;
 }
 
@@ -211,8 +220,15 @@ body {
 
 .dark .cl-headerSubtitle,
 .dark .cl-dividerText,
-.dark .cl-formFieldLabel {
+.dark .cl-formFieldLabel,
+.dark .cl-footerActionText,
+.dark .cl-identityPreviewText,
+.dark [class*="footerActionText"] {
   color: var(--color-text-secondary) !important;
+}
+
+.dark .cl-footerActionLink {
+  color: var(--color-brand-400) !important;
 }
 
 .dark .cl-formFieldInput {
@@ -221,26 +237,70 @@ body {
   color: var(--color-text-primary) !important;
 }
 
-.dark .cl-footerActionText,
-.dark .cl-identityPreviewText {
-  color: var(--color-text-secondary) !important;
-}
-
-.dark .cl-userButtonPopoverCard {
-  background-color: var(--color-bg-elevated) !important;
-  border: 1px solid var(--color-border-primary) !important;
+.dark .cl-socialButtonsBlockButton {
+  border-color: var(--color-border-primary) !important;
+  background-color: var(--color-bg-secondary) !important;
   color: var(--color-text-primary) !important;
 }
 
-.dark .cl-userButtonPopoverActionButton {
-  color: var(--color-text-primary) !important;
-}
-
-.dark .cl-userButtonPopoverActionButton:hover {
+.dark .cl-socialButtonsBlockButton:hover {
   background-color: var(--color-bg-tertiary) !important;
 }
 
-.dark .cl-userPreviewSecondaryIdentifier {
+.dark .cl-dividerLine {
+  background-color: var(--color-border-primary) !important;
+}
+
+/* UserButton Popover & Menu Dark Mode Overrides */
+.dark .cl-userButtonPopoverCard,
+.dark .cl-popoverCard,
+.dark div[class*="userButtonPopoverCard"],
+.dark div[class*="popoverCard"] {
+  background-color: var(--color-bg-secondary) !important;
+  border: 1px solid var(--color-border-primary) !important;
+  color: var(--color-text-primary) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+
+.dark .cl-userButtonPopoverRootBox,
+.dark div[class*="userButtonPopoverRootBox"] {
+  color: var(--color-text-primary) !important;
+}
+
+.dark .cl-userButtonPopoverActionButton,
+.dark div[class*="userButtonPopoverActionButton"] {
+  color: var(--color-text-primary) !important;
+}
+
+.dark .cl-userButtonPopoverActionButton:hover,
+.dark div[class*="userButtonPopoverActionButton"]:hover {
+  background-color: var(--color-bg-tertiary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.dark .cl-userButtonPopoverActionButtonIcon,
+.dark div[class*="userButtonPopoverActionButtonIcon"] {
+  color: var(--color-text-muted) !important;
+}
+
+.dark .cl-userButtonPopoverFooter,
+.dark div[class*="userButtonPopoverFooter"] {
+  background-color: var(--color-bg-secondary) !important;
+  border-top: 1px solid var(--color-border-primary) !important;
+}
+
+.dark .cl-userPreviewMainIdentifier,
+.dark div[class*="userPreviewMainIdentifier"] {
+  color: var(--color-text-primary) !important;
+}
+
+.dark .cl-userPreviewSecondaryIdentifier,
+.dark div[class*="userPreviewSecondaryIdentifier"] {
+  color: var(--color-text-muted) !important;
+}
+
+.dark [class*="footerPagesLink"],
+.dark [class*="internal-b3fm6y"] {
   color: var(--color-text-muted) !important;
 }
 

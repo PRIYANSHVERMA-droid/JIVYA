@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { UserButton } from "@clerk/nextjs";
+import { ThemedUserButton } from "@/components/common/themed-user-button";
 import {
   Globe,
   ArrowRight,
@@ -124,7 +124,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
                     {t("nav_dashboard")}
                   </Button>
                 </Link>
-                <UserButton />
+                <ThemedUserButton />
               </div>
             )}
           </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { UserButton, SignOutButton } from "@clerk/nextjs";
+import { SignOutButton } from "@clerk/nextjs";
+import { ThemedUserButton } from "@/components/common/themed-user-button";
 import { ShieldAlert, ArrowLeft, LogOut, Home, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -35,7 +36,7 @@ export default async function UnauthorizedPage({ searchParams }: UnauthorizedPag
         </Link>
         <div className="flex items-center gap-3">
           <ThemeToggle variant="compact" />
-          <UserButton />
+          <ThemedUserButton />
         </div>
       </header>
 
