@@ -1,0 +1,307 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  Pill,
+  Calendar,
+  Clock,
+  Download,
+  Printer,
+  ArrowLeft,
+  Search,
+  CheckCircle2,
+  Stethoscope,
+  FileText,
+  AlertCircle,
+  Share2,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { getStoredPrescriptions } from "@/data/mock";
+import { Prescription } from "@/types/healthcare";
+
+interface PrescriptionsViewProps {
+  patientName: string;
+}
+
+export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
+  const [prescriptions, setPrescriptions] = React.useState<Prescription[]>([]);
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState<"all" | "active" | "completed">("all");
+  const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setPrescriptions(getStoredPrescriptions());
+  }, []);
+
+  const triggerToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 4000);
+  };
+
+  const filteredPrescriptions = prescriptions.filter((rx) => {
+    if (statusFilter !== "all" && rx.status !== statusFilter) {
+      return false;
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const doctorMatch = rx.doctorName.toLowerCase().includes(q);
+      const idMatch = rx.id.toLowerCase().includes(q);
+      const medMatch = rx.medications.some(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          m.dosage.toLowerCase().includes(q) ||
+          m.frequency.toLowerCase().includes(q)
+      );
+      if (!doctorMatch && !idMatch && !medMatch) return false;
+    }
+    return true;
+  });
+
+  const activeCount = prescriptions.filter((r) => r.status === "active").length;
+  const completedCount = prescriptions.filter((r) => r.status === "completed").length;
+
+  return (
+    <div className="space-y-6">
+      {/* Top Breadcrumb navigation */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/dashboard/patient"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-brand-600 transition"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to My Health Home</span>
+        </Link>
+        <span className="text-xs text-text-muted">
+          MRN #PAT-NEW &bull; {patientName}
+        </span>
+      </div>
+
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between text-xs text-emerald-950 animate-in fade-in">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="font-semibold">{toastMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="text-emerald-700 hover:text-emerald-900 font-bold px-2 py-0.5 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Page Header Banner */}
+      <div className="p-6 bg-gradient-to-r from-teal-700 via-emerald-700 to-cyan-800 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold uppercase tracking-wider mb-2">
+            <Pill className="w-3.5 h-3.5" /> Electronic Prescriptions (e-Rx)
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Digital Prescriptions
+          </h1>
+          <p className="text-emerald-100 text-xs sm:text-sm mt-1 max-w-xl">
+            Authenticated clinical prescriptions issued by your attending doctors, complete with dosage directions, durations, and refill information.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Button
+            variant="secondary"
+            size="md"
+            onClick={() => triggerToast("All active prescriptions compiled for export.")}
+            leftIcon={<Download className="w-4 h-4" />}
+            className="bg-white text-slate-900 hover:bg-slate-100 font-bold shadow-md"
+          >
+            Export All (PDF)
+          </Button>
+        </div>
+      </div>
+
+      {/* Filters & Search */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <button
+            type="button"
+            onClick={() => setStatusFilter("all")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+              statusFilter === "all"
+                ? "bg-brand-600 text-white shadow-sm"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+            }`}
+          >
+            All Prescriptions ({prescriptions.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter("active")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+              statusFilter === "active"
+                ? "bg-emerald-600 text-white shadow-sm"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+            }`}
+          >
+            Active Regimens ({activeCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter("completed")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+              statusFilter === "completed"
+                ? "bg-slate-700 text-white shadow-sm"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+            }`}
+          >
+            Completed ({completedCount})
+          </button>
+        </div>
+
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search medicine, doctor, Rx ID..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-bg-secondary border border-border-primary text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+      </div>
+
+      {/* Prescriptions List */}
+      {filteredPrescriptions.length === 0 ? (
+        <Card>
+          <CardContent className="p-8">
+            <EmptyState
+              icon={Pill}
+              title={
+                searchQuery
+                  ? "No matching prescriptions found"
+                  : statusFilter !== "all"
+                  ? `No ${statusFilter} prescriptions`
+                  : "No Prescriptions on File"
+              }
+              description={
+                searchQuery
+                  ? "Try searching with a different medicine name or doctor."
+                  : "When your physician completes your consultation, digital prescriptions with dosages, durations, and instructions will appear here."
+              }
+            />
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {filteredPrescriptions.map((rx) => {
+            const isActive = rx.status === "active";
+            return (
+              <Card key={rx.id} className="overflow-hidden border-border-primary bg-bg-secondary">
+                <CardHeader className="border-b border-border-primary bg-bg-tertiary/40 p-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shrink-0 ${
+                          isActive ? "bg-emerald-600" : "bg-slate-400"
+                        }`}
+                      >
+                        <Pill className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-extrabold text-base text-text-primary">
+                            Prescription #{rx.id}
+                          </h3>
+                          <Badge variant={isActive ? "success" : "default"}>
+                            {rx.status.toUpperCase()}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-text-secondary mt-0.5">
+                          Prescribing Clinician: <span className="font-semibold text-text-primary">{rx.doctorName}</span> &bull; Issued Date: {rx.date}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => triggerToast(`Downloaded prescription ${rx.id} PDF.`)}
+                        leftIcon={<Download className="w-3.5 h-3.5" />}
+                      >
+                        Download PDF
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => triggerToast(`Refill request submitted for ${rx.id}.`)}
+                        leftIcon={<Clock className="w-3.5 h-3.5" />}
+                      >
+                        Refill Request
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="p-5 space-y-4">
+                  {/* Medications List */}
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
+                      Medication Regimen ({rx.medications.length} items)
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {rx.medications.map((med, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 rounded-xl border border-border-primary bg-bg-primary space-y-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="text-sm font-bold text-text-primary">{med.name}</p>
+                              <p className="text-xs font-semibold text-brand-600 mt-0.5">
+                                Dosage: {med.dosage}
+                              </p>
+                            </div>
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-bg-tertiary text-text-secondary">
+                              {med.duration}
+                            </span>
+                          </div>
+
+                          <div className="text-xs text-text-secondary space-y-1 pt-1 border-t border-border-primary">
+                            <p className="flex items-center gap-1.5">
+                              <Clock className="w-3 h-3 text-text-muted" />
+                              <span>{med.frequency}</span>
+                            </p>
+                            {med.instructions && (
+                              <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-1 rounded-md">
+                                Directions: {med.instructions}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Doctor's Advice / Notes */}
+                  {rx.notes && (
+                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs">
+                      <span className="font-bold text-text-primary block mb-1">Physician Instructions:</span>
+                      <p className="text-text-secondary">{rx.notes}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
