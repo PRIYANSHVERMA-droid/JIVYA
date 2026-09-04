@@ -1,8 +1,9 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
 import "package:clerk_auth/clerk_auth.dart";
 import "package:clerk_flutter/clerk_flutter.dart";
 import "../../services/auth_service.dart";
 import "../../theme/app_theme.dart";
+import "security_privacy_screen.dart";
 
 class ProfileScreen extends StatelessWidget {
   final User? user;
@@ -84,7 +85,46 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SecurityPrivacyScreen(),
+                    ),
+                  );
+                },
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.shield_outlined,
+                    color: AppTheme.patientEmerald,
+                    size: 20,
+                  ),
+                ),
+                title: const Text(
+                  "Security, Privacy & Consent",
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  "Consent, ABHA ID, doctor sharing & sessions",
+                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                ),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               height: 48,

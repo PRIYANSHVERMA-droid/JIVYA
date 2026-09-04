@@ -40,6 +40,7 @@ import {
 import { Appointment, Prescription, DiagnosticReport, MedicalRecord } from "@/types/healthcare";
 import { ClinicalIntakeForm } from "@/components/patient/clinical-intake-form";
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
+import { SecurityPrivacyHub } from "@/components/patient/security-privacy-hub";
 
 export function PatientPortal({ patientName }: { patientName: string }) {
   const router = useRouter();
@@ -287,6 +288,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
           { id: "prescriptions", label: "Prescriptions (Rx)", count: prescriptions.length, icon: <Pill className="w-4 h-4" /> },
           { id: "reports", label: "Lab & Imaging Reports", count: diagnosticReports.length, icon: <FileText className="w-4 h-4" /> },
           { id: "records", label: "Medical History", icon: <ClipboardList className="w-4 h-4" /> },
+          { id: "security-privacy", label: "Security & Privacy", icon: <ShieldCheck className="w-4 h-4" /> },
         ]}
       />
 
@@ -595,6 +597,11 @@ export function PatientPortal({ patientName }: { patientName: string }) {
             )}
           </CardContent>
         </Card>
+      )}
+
+      {/* TAB 6: SECURITY & PRIVACY */}
+      {activeTab === "security-privacy" && (
+        <SecurityPrivacyHub patientName={patientName} />
       )}
 
       {/* MODAL: 15-Question Clinical Health Intake Assessment Form */}
