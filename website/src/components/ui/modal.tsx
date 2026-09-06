@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
+import { useBodyScrollLock } from "@/hooks/use-capabilities";
 
 interface ModalProps {
   isOpen: boolean;
@@ -28,10 +29,41 @@ export function Modal({
   children,
   maxWidth = "lg",
 }: ModalProps) {
+  const { lock, unlock } = useBodyScrollLock();
+  const modalRef = React.useRef<HTMLDivElement>(null);
+  const previousActiveElement = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      lock();
+      previousActiveElement.current = document.activeElement as HTMLElement;
+      modalRef.current?.focus();
+    } else {
+      unlock();
+      previousActiveElement.current?.focus();
+    }
+    return () => unlock();
+  }, [isOpen, lock, unlock]);
+
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
         onClose();
+      }
+      // Focus trap
+      if (e.key === "Tab" && isOpen && modalRef.current) {
+        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (e.shiftKey && document.activeElement === firstElement) {
+          e.preventDefault();
+          lastElement?.focus();
+        } else if (!e.shiftKey && document.activeElement === lastElement) {
+          e.preventDefault();
+          firstElement?.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -44,13 +76,15 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity modal-backdrop"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Modal Dialog */}
       <div
+        ref={modalRef}
+        tabIndex={-1}
         className={`relative w-full ${maxWidthMap[maxWidth]} bg-bg-elevated rounded-2xl shadow-modal border border-border-primary text-text-primary overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150`}
         role="dialog"
         aria-modal="true"
@@ -67,14 +101,14 @@ export function Modal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-tertiary transition cursor-pointer"
+            className="p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-tertiary transition cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 max-h-[75vh] overflow-y-auto">{children}</div>
+        <div className="p-6 max-h-[85dvh] overflow-y-auto pb-safe">{children}</div>
       </div>
     </div>
   );

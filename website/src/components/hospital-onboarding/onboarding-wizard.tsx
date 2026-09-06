@@ -369,7 +369,7 @@ export function HospitalOnboardingWizard() {
                     isCurrent
                       ? "bg-brand-50/80 border border-brand-200 text-brand-900 font-bold shadow-subtle"
                       : isCompleted
-                      ? "hover:bg-slate-50 text-slate-700 font-medium cursor-pointer"
+                      ? "hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] text-slate-700 font-medium cursor-pointer"
                       : "text-slate-400 opacity-60 cursor-not-allowed"
                   }`}
                 >
@@ -592,7 +592,7 @@ export function HospitalOnboardingWizard() {
                     ].map((srv) => (
                       <label
                         key={srv.key}
-                        className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition text-xs font-medium text-slate-800"
+                        className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] cursor-pointer transition-all text-xs font-medium text-slate-800"
                       >
                         <input
                           type="checkbox"
@@ -644,10 +644,10 @@ export function HospitalOnboardingWizard() {
                       type="button"
                       key={dept}
                       onClick={() => toggleDepartment(dept)}
-                      className={`flex items-center justify-between p-3 rounded-xl border text-xs font-semibold text-left transition-all ${
+                      className={`flex items-center justify-between p-3 rounded-xl border text-xs font-semibold text-left transition-all active:scale-[0.99] ${
                         isSelected
                           ? "bg-brand-50/80 border-brand-300 text-brand-900 shadow-subtle"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 active:bg-slate-100"
                       }`}
                     >
                       <span>{dept}</span>
@@ -697,7 +697,8 @@ export function HospitalOnboardingWizard() {
                         <button
                           type="button"
                           onClick={() => removeCustomDepartment(cd)}
-                          className="hover:text-rose-600"
+                          className="w-5 h-5 -mr-1 rounded-full flex items-center justify-center hover:bg-rose-100 hover:text-rose-700 active:bg-rose-200 active:scale-95 text-slate-400 text-sm transition-all cursor-pointer"
+                          aria-label={`Remove ${cd}`}
                         >
                           &times;
                         </button>
@@ -794,7 +795,7 @@ export function HospitalOnboardingWizard() {
                     ].map((feat) => (
                       <label
                         key={feat.key}
-                        className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition text-xs font-medium text-slate-800"
+                        className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] cursor-pointer transition-all text-xs font-medium text-slate-800"
                       >
                         <input
                           type="checkbox"
@@ -921,7 +922,7 @@ export function HospitalOnboardingWizard() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep(1)}
-                      className="text-brand-600 hover:underline font-semibold"
+                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>
@@ -939,7 +940,7 @@ export function HospitalOnboardingWizard() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep(2)}
-                      className="text-brand-600 hover:underline font-semibold"
+                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>
@@ -960,7 +961,7 @@ export function HospitalOnboardingWizard() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep(3)}
-                      className="text-brand-600 hover:underline font-semibold"
+                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>
@@ -983,7 +984,7 @@ export function HospitalOnboardingWizard() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep(5)}
-                      className="text-brand-600 hover:underline font-semibold"
+                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>

@@ -24,8 +24,8 @@ export function ThemedUserButton({ appearance }: ThemedUserButtonProps) {
             ? "!bg-slate-900 !border !border-slate-800 !text-slate-100 !shadow-2xl"
             : "!bg-white !border !border-slate-200 !text-slate-900 !shadow-xl",
           userButtonPopoverActionButton: isDark
-            ? "!text-slate-200 hover:!bg-slate-800 hover:!text-white"
-            : "!text-slate-700 hover:!bg-slate-100 hover:!text-slate-900",
+            ? "!text-slate-200 hover:!bg-slate-800 active:!bg-slate-700 active:!scale-[0.98] transition-all hover:!text-white"
+            : "!text-slate-700 hover:!bg-slate-100 active:!bg-slate-200 active:!scale-[0.98] transition-all hover:!text-slate-900",
           userButtonPopoverActionButtonText: isDark ? "!text-slate-200" : "!text-slate-700",
           userButtonPopoverActionButtonIcon: isDark ? "!text-slate-400" : "!text-slate-500",
           userButtonPopoverFooter: isDark

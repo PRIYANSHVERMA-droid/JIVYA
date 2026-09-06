@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { getStoredPrescriptions } from "@/data/mock";
 import { Prescription } from "@/types/healthcare";
 
@@ -32,14 +33,24 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<"all" | "active" | "completed">("all");
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const toastTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
   React.useEffect(() => {
     setPrescriptions(getStoredPrescriptions());
+    setIsLoading(false);
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
     }, 4000);
   };
@@ -66,13 +77,21 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
   const activeCount = prescriptions.filter((r) => r.status === "active").length;
   const completedCount = prescriptions.filter((r) => r.status === "completed").length;
 
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <TableSkeleton rows={5} columns={4} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Top Breadcrumb navigation */}
       <div className="flex items-center justify-between">
         <Link
           href="/dashboard/patient"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-brand-600 transition"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-brand-600 active:text-brand-700 active:scale-[0.98] transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to My Health Home</span>
@@ -92,7 +111,7 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-emerald-700 hover:text-emerald-900 font-bold px-2 py-0.5 cursor-pointer"
+            className="text-emerald-700 hover:text-emerald-900 active:text-emerald-950 active:scale-95 font-bold px-2 py-0.5 cursor-pointer transition-all"
           >
             Dismiss
           </button>
@@ -119,7 +138,7 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
             size="md"
             onClick={() => triggerToast("All active prescriptions compiled for export.")}
             leftIcon={<Download className="w-4 h-4" />}
-            className="bg-white text-slate-900 hover:bg-slate-100 font-bold shadow-md"
+            className="bg-white text-slate-900 hover:bg-slate-100 active:bg-slate-200 active:scale-[0.98] font-bold shadow-md transition-all"
           >
             Export All (PDF)
           </Button>
@@ -132,10 +151,10 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
           <button
             type="button"
             onClick={() => setStatusFilter("all")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
               statusFilter === "all"
-                ? "bg-brand-600 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+                ? "bg-brand-600 text-white shadow-sm active:bg-brand-700"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary"
             }`}
           >
             All Prescriptions ({prescriptions.length})
@@ -143,10 +162,10 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
           <button
             type="button"
             onClick={() => setStatusFilter("active")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
               statusFilter === "active"
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+                ? "bg-emerald-600 text-white shadow-sm active:bg-emerald-700"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary"
             }`}
           >
             Active Regimens ({activeCount})
@@ -154,10 +173,10 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
           <button
             type="button"
             onClick={() => setStatusFilter("completed")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
               statusFilter === "completed"
-                ? "bg-slate-700 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+                ? "bg-slate-700 text-white shadow-sm active:bg-slate-800"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary"
             }`}
           >
             Completed ({completedCount})

@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { usePointerCapability, usePrefersReducedMotion } from "@/hooks/use-capabilities";
+
+import gsap from "gsap";
 
 interface ThreeDCardProps {
   children: React.ReactNode;
@@ -15,14 +18,37 @@ export function ThreeDCard({
   maxTilt = 12,
   glare = true,
 }: ThreeDCardProps) {
+  const { hasHover, hasFinePointer } = usePointerCapability();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const isDesktop = hasHover && hasFinePointer;
+
   const cardRef = React.useRef<HTMLDivElement>(null);
+  const floatTweenRef = React.useRef<gsap.core.Tween | null>(null);
   const [rotateX, setRotateX] = React.useState(0);
   const [rotateY, setRotateY] = React.useState(0);
   const [glarePosition, setGlarePosition] = React.useState({ x: 50, y: 50, opacity: 0 });
   const [isHovered, setIsHovered] = React.useState(false);
+  const [hasAnimated, setHasAnimated] = React.useState(false);
+
+  // GSAP continuous gentle floating float physics when idle
+  React.useEffect(() => {
+    if (prefersReducedMotion || !cardRef.current) return;
+
+    floatTweenRef.current = gsap.to(cardRef.current, {
+      y: -8,
+      duration: 3,
+      ease: "sine.inOut",
+      repeat: -1,
+      yoyo: true,
+    });
+
+    return () => {
+      floatTweenRef.current?.kill();
+    };
+  }, [prefersReducedMotion]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || !isDesktop) return;
     const rect = cardRef.current.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
@@ -45,15 +71,44 @@ export function ThreeDCard({
   };
 
   const handleMouseEnter = () => {
-    setIsHovered(true);
+    if (isDesktop) {
+      setIsHovered(true);
+      floatTweenRef.current?.pause();
+    }
   };
 
   const handleMouseLeave = () => {
+    if (!isDesktop) return;
     setIsHovered(false);
     setRotateX(0);
     setRotateY(0);
     setGlarePosition((p) => ({ ...p, opacity: 0 }));
+    floatTweenRef.current?.play();
   };
+
+  // Entrance animation for mobile (and desktop on first load)
+  React.useEffect(() => {
+    if (prefersReducedMotion) return;
+    if (!isDesktop && !hasAnimated) {
+      setHasAnimated(true);
+    }
+  }, [isDesktop, prefersReducedMotion, hasAnimated]);
+
+  const transformStyle = isDesktop
+    ? isHovered
+      ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`
+      : "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
+    : hasAnimated
+      ? "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
+      : "rotateX(0deg) rotateY(0deg) scale3d(0.98, 0.98, 0.98)";
+
+  const transitionStyle = isDesktop
+    ? isHovered
+      ? "transform 0.1s ease-out"
+      : "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)"
+    : prefersReducedMotion
+      ? "none"
+      : "transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)";
 
   return (
     <div
@@ -66,20 +121,15 @@ export function ThreeDCard({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         style={{
-          transform: isHovered
-            ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`
-            : "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
+          transform: transformStyle,
           transformStyle: "preserve-3d",
-          transition: isHovered
-            ? "transform 0.1s ease-out"
-            : "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)",
+          transition: transitionStyle,
         }}
         className={`relative ${className}`}
       >
         {children}
 
-        {/* Dynamic Specular Glare Effect */}
-        {glare && (
+        {glare && isDesktop && (
           <div
             className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden transition-opacity duration-300"
             style={{

@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { getStoredMedicalRecords } from "@/data/mock";
 import { MedicalRecord } from "@/types/healthcare";
 
@@ -29,14 +30,24 @@ export function MedicalRecordsView({ patientName }: MedicalRecordsViewProps) {
   const [records, setRecords] = React.useState<MedicalRecord[]>([]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const toastTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
   React.useEffect(() => {
     setRecords(getStoredMedicalRecords());
+    setIsLoading(false);
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
     }, 4000);
   };
@@ -55,13 +66,21 @@ export function MedicalRecordsView({ patientName }: MedicalRecordsViewProps) {
     return true;
   });
 
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <TableSkeleton rows={5} columns={4} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Top Breadcrumb navigation */}
       <div className="flex items-center justify-between">
         <Link
           href="/dashboard/patient"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-brand-600 transition"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-brand-600 active:text-brand-700 active:scale-[0.98] transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to My Health Home</span>
@@ -82,7 +101,7 @@ export function MedicalRecordsView({ patientName }: MedicalRecordsViewProps) {
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-emerald-700 hover:text-emerald-900 font-bold px-2 py-0.5 cursor-pointer"
+            className="text-emerald-700 hover:text-emerald-900 active:text-emerald-950 active:scale-95 font-bold px-2 py-0.5 cursor-pointer transition-all"
           >
             Dismiss
           </button>
@@ -108,7 +127,7 @@ export function MedicalRecordsView({ patientName }: MedicalRecordsViewProps) {
           size="md"
           onClick={() => triggerToast("Complete longitudinal health record exported successfully.")}
           leftIcon={<Download className="w-4 h-4" />}
-          className="bg-white text-slate-900 hover:bg-slate-100 font-bold shadow-md shrink-0"
+          className="bg-white text-slate-900 hover:bg-slate-100 active:bg-slate-200 active:scale-[0.98] font-bold shadow-md shrink-0 transition-all"
         >
           Download EHR (PDF)
         </Button>

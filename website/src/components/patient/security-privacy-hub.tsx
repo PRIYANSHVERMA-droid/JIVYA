@@ -114,6 +114,23 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
   ]);
 
   const [consentNotice, setConsentNotice] = React.useState<string | null>(null);
+  const timersRef = React.useRef<Set<NodeJS.Timeout>>(new Set());
+
+  const setManagedTimeout = React.useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      fn();
+    }, ms);
+    timersRef.current.add(id);
+    return id;
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => clearTimeout(id));
+      timersRef.current.clear();
+    };
+  }, []);
 
   const toggleConsent = (id: string) => {
     setConsents((prev) =>
@@ -123,7 +140,7 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
           setConsentNotice(
             `Consent for "${c.title}" was ${newState ? "granted" : "revoked"}. Audit record logged.`
           );
-          setTimeout(() => setConsentNotice(null), 4000);
+          setManagedTimeout(() => setConsentNotice(null), 4000);
           return { ...c, granted: newState, lastUpdated: "Just now" };
         }
         return c;
@@ -188,10 +205,10 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
 
   const handleSyncAbha = () => {
     setAbhaSyncing(true);
-    setTimeout(() => {
+    setManagedTimeout(() => {
       setAbhaSyncing(false);
       setAbhaSynced(true);
-      setTimeout(() => setAbhaSynced(false), 5000);
+      setManagedTimeout(() => setAbhaSynced(false), 5000);
     }, 1500);
   };
 
@@ -230,13 +247,13 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
   const revokeSession = (id: string) => {
     setSessions((prev) => prev.filter((s) => s.id !== id));
     setSessionNotice("Device session terminated. JWT authorization invalidated.");
-    setTimeout(() => setSessionNotice(null), 4000);
+    setManagedTimeout(() => setSessionNotice(null), 4000);
   };
 
   const revokeAllOtherSessions = () => {
     setSessions((prev) => prev.filter((s) => s.isCurrent));
     setSessionNotice("All other devices have been remotely signed out.");
-    setTimeout(() => setSessionNotice(null), 4000);
+    setManagedTimeout(() => setSessionNotice(null), 4000);
   };
 
   // --- Sub-Tab 5: Security Settings State ---
@@ -300,7 +317,7 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
             size="sm"
             onClick={handleExportData}
             leftIcon={<Download className="w-4 h-4" />}
-            className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+            className="bg-white/10 hover:bg-white/20 active:bg-white/30 active:scale-[0.98] text-white border-white/20 transition-all"
           >
             Export Health Data (JSON)
           </Button>
@@ -336,10 +353,10 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
             key={item.id}
             type="button"
             onClick={() => setSubTab(item.id as any)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
               subTab === item.id
-                ? "bg-brand-600 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary hover:text-text-primary border border-border-primary"
+                ? "bg-brand-600 text-white shadow-sm active:bg-brand-700"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary hover:text-text-primary border border-border-primary"
             }`}
           >
             {item.icon}
@@ -454,10 +471,10 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
                   return (
                     <div
                       key={p.id}
-                      className={`p-4 sm:p-5 rounded-2xl border transition ${
+                      className={`p-4 sm:p-5 rounded-2xl border transition-all ${
                         isRevoked
                           ? "bg-slate-50 dark:bg-slate-900/50 border-border-primary opacity-60"
-                          : "bg-bg-secondary border-border-primary hover:border-brand-500/40 shadow-sm"
+                          : "bg-bg-secondary border-border-primary hover:border-brand-500/40 active:border-brand-500/60 shadow-sm"
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -576,7 +593,7 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
                   size="sm"
                   onClick={() => setAbhaQrModal(true)}
                   leftIcon={<QrCode className="w-4 h-4" />}
-                  className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+                  className="bg-white/10 hover:bg-white/20 active:bg-white/30 active:scale-[0.98] text-white border-white/20 transition-all"
                 >
                   View ABHA QR Pass
                 </Button>
@@ -681,7 +698,7 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
                         variant="ghost"
                         size="sm"
                         onClick={() => revokeSession(s.id)}
-                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                        className="text-rose-600 hover:text-rose-700 active:text-rose-800 hover:bg-rose-50 active:bg-rose-100 dark:hover:bg-rose-950/40 dark:active:bg-rose-900/50 active:scale-95 transition-all"
                       >
                         Revoke
                       </Button>

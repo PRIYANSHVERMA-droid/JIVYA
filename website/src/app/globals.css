@@ -381,6 +381,57 @@ html {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Keyframes */
+@keyframes blob-drift {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(30px, -20px) scale(1.02);
+  }
+  50% {
+    transform: translate(-20px, 30px) scale(0.98);
+  }
+  75% {
+    transform: translate(-30px, -10px) scale(1.01);
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    left: 100%;
+  }
+}
+
+.animate-blob-drift {
+  animation: blob-drift 20s ease-in-out infinite;
+}
+
+/* On mobile (no hover), reduce blur and keep subtle drift */
+@media (hover: none) and (pointer: coarse) {
+  .animate-blob-drift {
+    filter: blur(128px);
+    opacity: 0.6;
+  }
+
+  .modal-backdrop,
+  .drawer-backdrop,
+  .physician-modal-backdrop {
+    filter: blur(64px);
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    opacity: 0.6;
+  }
+}
+
+/* On desktop (hover + fine pointer), keep full blur */
+@media (hover: hover) and (pointer: fine) {
+  .animate-blob-drift {
+    filter: blur(192px);
+    opacity: 1;
+  }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -395,3 +446,6 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+
+

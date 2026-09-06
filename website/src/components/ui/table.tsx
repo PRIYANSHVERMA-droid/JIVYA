@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 
 export function Table({ className = "", children, ...props }: React.HTMLAttributes<HTMLTableElement>) {
   return (
@@ -28,7 +28,7 @@ export function TableBody({ className = "", children, ...props }: React.HTMLAttr
 
 export function TableRow({ className = "", children, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
-    <tr className={`hover:bg-slate-50/80 transition-colors ${className}`} {...props}>
+    <tr className={`hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors ${className}`} {...props}>
       {children}
     </tr>
   );

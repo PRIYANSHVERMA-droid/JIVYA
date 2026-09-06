@@ -32,6 +32,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Odometer } from "@/components/ui/odometer";
+import { CardSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 import {
   getStoredAppointments,
   getStoredPrescriptions,
@@ -58,12 +60,22 @@ export function PatientPortal({ patientName }: { patientName: string }) {
   const [cancelReason, setCancelReason] = React.useState("Personal scheduling conflict");
   const [customCancelNote, setCustomCancelNote] = React.useState("");
   const [cancelNotice, setCancelNotice] = React.useState<string | null>(null);
+  const cancelTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  // Loading State
+  const [isLoading, setIsLoading] = React.useState(true);
 
   // Real, persistent appointments & medical records
   const [appointments, setAppointments] = React.useState<Appointment[]>([]);
   const [prescriptions, setPrescriptions] = React.useState<Prescription[]>([]);
   const [diagnosticReports, setDiagnosticReports] = React.useState<DiagnosticReport[]>([]);
   const [medicalRecords, setMedicalRecords] = React.useState<MedicalRecord[]>([]);
+
+  React.useEffect(() => {
+    return () => {
+      if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current);
+    };
+  }, []);
 
   // Automatically redirect old query tabs to dedicated pages
   React.useEffect(() => {
@@ -83,6 +95,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
     setPrescriptions(getStoredPrescriptions());
     setDiagnosticReports(getStoredDiagnosticReports());
     setMedicalRecords(getStoredMedicalRecords());
+    setIsLoading(false);
   }, []);
 
   const handleBookingSuccess = (newApt: Appointment) => {
@@ -105,7 +118,8 @@ export function PatientPortal({ patientName }: { patientName: string }) {
     );
     setCancelModalApt(null);
     setCustomCancelNote("");
-    setTimeout(() => {
+    if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current);
+    cancelTimerRef.current = setTimeout(() => {
       setCancelNotice(null);
     }, 5000);
   };
@@ -128,6 +142,21 @@ export function PatientPortal({ patientName }: { patientName: string }) {
   const scheduledVisitsCount = appointments.filter(
     (a) => a.status === "scheduled" || a.status === "in_progress"
   ).length;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-8">
+        <CardSkeleton />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+        </div>
+        <TableSkeleton rows={5} columns={4} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -167,17 +196,17 @@ export function PatientPortal({ patientName }: { patientName: string }) {
             <Button
               variant="outline"
               size="md"
-              className="bg-white/15 hover:bg-white/25 text-white border-white/20"
+              className="bg-white/15 hover:bg-white/25 active:scale-[0.98] text-white border-white/20"
               onClick={() => setCheckInModalOpen(true)}
               leftIcon={<QrCode className="w-4 h-4" />}
             >
-              Digital Token #{activeAppointment.tokenNumber}
+              Digital Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
             </Button>
           )}
           <button
             type="button"
             onClick={() => setIntakeModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-950 font-extrabold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer border border-emerald-100"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 active:scale-[0.98] active:bg-emerald-100 text-emerald-950 font-extrabold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer border border-emerald-100"
           >
             <Plus className="w-4 h-4 text-emerald-700 stroke-[2.5]" />
             <span className="text-emerald-950 font-extrabold">Start Health Intake &amp; Book Visit</span>
@@ -190,7 +219,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
         <div className="p-4 sm:p-5 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
-              #{activeAppointment.tokenNumber}
+              <Odometer value={activeAppointment.tokenNumber} className="font-mono" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -260,7 +289,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
 
       {/* KPI Stats Cards - with direct click to dedicated pages */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <Link href="/dashboard/patient/prescriptions" className="group block transition-transform hover:-translate-y-0.5">
+        <Link href="/dashboard/patient/prescriptions" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
           <StatCard
             title="Active Prescriptions"
             value={prescriptions.length.toString()}
@@ -269,7 +298,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
             iconBgColor="bg-emerald-50 dark:bg-emerald-950/40"
           />
         </Link>
-        <Link href="/dashboard/patient/appointments" className="group block transition-transform hover:-translate-y-0.5">
+        <Link href="/dashboard/patient/appointments" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
           <StatCard
             title="Scheduled Visits"
             value={scheduledVisitsCount.toString()}
@@ -278,7 +307,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
             iconBgColor="bg-sky-50 dark:bg-sky-950/40"
           />
         </Link>
-        <Link href="/dashboard/patient/reports" className="group block transition-transform hover:-translate-y-0.5">
+        <Link href="/dashboard/patient/reports" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
           <StatCard
             title="Diagnostic Tests"
             value={diagnosticReports.length.toString()}
@@ -287,7 +316,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
             iconBgColor="bg-teal-50 dark:bg-teal-950/40"
           />
         </Link>
-        <Link href="/dashboard/patient/records" className="group block transition-transform hover:-translate-y-0.5">
+        <Link href="/dashboard/patient/records" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
           <StatCard
             title="JIVYYA Health ID"
             value="Active"
@@ -689,7 +718,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
             <CardContent className="space-y-2">
               <Link
                 href="/dashboard/patient/appointments"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary transition group"
+                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center">
@@ -705,7 +734,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
 
               <Link
                 href="/dashboard/patient/prescriptions"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary transition group"
+                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
@@ -721,7 +750,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
 
               <Link
                 href="/dashboard/patient/reports"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary transition group"
+                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center">
@@ -737,7 +766,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
 
               <Link
                 href="/dashboard/patient/records"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary transition group"
+                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center">
@@ -901,3 +930,10 @@ export function PatientPortal({ patientName }: { patientName: string }) {
     </div>
   );
 }
+
+
+
+
+
+
+

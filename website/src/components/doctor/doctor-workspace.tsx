@@ -62,6 +62,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   const [duration, setDuration] = React.useState("");
   const [rxList, setRxList] = React.useState<{ name: string; dosage: string; frequency: string; duration: string }[]>([]);
   const [rxSuccess, setRxSuccess] = React.useState(false);
+  const rxSuccessTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
   // Synchronize activeTab with URL search params (sidebar navigation clicks)
   React.useEffect(() => {
@@ -112,6 +113,43 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     }
   }, []);
 
+  // Live queue ticker - simulates wait time updates
+  React.useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    let intervalId: NodeJS.Timeout;
+    const startTicker = () => {
+      intervalId = setInterval(() => {
+        if (document.hidden) return;
+        setQueue((prev) =>
+          prev.map((item) => {
+            if (item.status === "waiting" && Math.random() > 0.6) {
+              return { ...item, estimatedWaitMinutes: Math.max(0, item.estimatedWaitMinutes - Math.floor(Math.random() * 3) - 1) };
+            }
+            return item;
+          })
+        );
+      }, 6000);
+    };
+
+    startTicker();
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        clearInterval(intervalId);
+      } else {
+        startTicker();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
   const handleAddMedication = () => {
     if (!medicationName || !dosage) return;
     setRxList([
@@ -151,13 +189,20 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       )
     );
     setRxSuccess(true);
-    setTimeout(() => {
+    if (rxSuccessTimerRef.current) clearTimeout(rxSuccessTimerRef.current);
+    rxSuccessTimerRef.current = setTimeout(() => {
       setRxSuccess(false);
       setDiagnosis("");
       setClinicalNotes("");
       setRxList([]);
     }, 3000);
   };
+
+  React.useEffect(() => {
+    return () => {
+      if (rxSuccessTimerRef.current) clearTimeout(rxSuccessTimerRef.current);
+    };
+  }, []);
 
   const handleCallNext = () => {
     const nextInLine = queue.find((q) => q.status === "waiting" || q.status === "triaged");
@@ -197,7 +242,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
             <Button
               variant="outline"
               size="md"
-              className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+              className="bg-white/10 hover:bg-white/20 active:bg-white/30 active:scale-[0.98] text-white border-white/20 transition-all"
               onClick={handleCallNext}
               leftIcon={<Activity className="w-4 h-4" />}
             >
@@ -707,3 +752,5 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     </div>
   );
 }
+
+

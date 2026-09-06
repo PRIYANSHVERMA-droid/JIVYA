@@ -31,7 +31,7 @@ export function DashboardShell({ role, userEmail, children }: DashboardShellProp
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm drawer-backdrop"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />

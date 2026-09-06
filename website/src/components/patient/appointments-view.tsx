@@ -26,6 +26,7 @@ import { getStoredAppointments, cancelStoredAppointment } from "@/data/mock";
 import { Appointment } from "@/types/healthcare";
 import { ClinicalIntakeForm } from "@/components/patient/clinical-intake-form";
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
+import { CardSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 
 interface AppointmentsViewProps {
   patientName: string;
@@ -35,6 +36,8 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
   const [appointments, setAppointments] = React.useState<Appointment[]>([]);
   const [filter, setFilter] = React.useState<"all" | "scheduled" | "completed" | "cancelled">("all");
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [isLoading, setIsLoading] = React.useState(true);
+  const cancelTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
   // Modal States
   const [intakeModalOpen, setIntakeModalOpen] = React.useState(false);
@@ -47,6 +50,13 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
 
   React.useEffect(() => {
     setAppointments(getStoredAppointments());
+    setIsLoading(false);
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current);
+    };
   }, []);
 
   const handleBookingSuccess = (newApt: Appointment) => {
@@ -68,7 +78,8 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
     );
     setCancelModalApt(null);
     setCustomCancelNote("");
-    setTimeout(() => {
+    if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current);
+    cancelTimerRef.current = setTimeout(() => {
       setCancelNotice(null);
     }, 5000);
   };
@@ -102,13 +113,28 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
   const completedCount = appointments.filter((a) => a.status === "completed").length;
   const cancelledCount = appointments.filter((a) => a.status === "cancelled").length;
 
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <CardSkeleton />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+        </div>
+        <TableSkeleton rows={5} columns={4} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Top Breadcrumb navigation */}
       <div className="flex items-center justify-between">
         <Link
           href="/dashboard/patient"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-brand-600 transition"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-brand-600 active:text-brand-700 active:scale-[0.98] transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to My Health Home</span>
@@ -128,7 +154,7 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
           <button
             type="button"
             onClick={() => setCancelNotice(null)}
-            className="text-rose-500 hover:text-rose-800 font-bold px-2 py-0.5 cursor-pointer"
+            className="text-rose-500 hover:text-rose-800 active:text-rose-950 active:scale-95 font-bold px-2 py-0.5 cursor-pointer transition-all"
           >
             Dismiss
           </button>
@@ -154,7 +180,7 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
           size="md"
           onClick={() => setIntakeModalOpen(true)}
           leftIcon={<Plus className="w-4 h-4" />}
-          className="bg-white text-slate-900 hover:bg-slate-100 font-bold shadow-md shrink-0"
+          className="bg-white text-slate-900 hover:bg-slate-100 active:bg-slate-200 active:scale-[0.98] font-bold shadow-md shrink-0 transition-all"
         >
           Start Intake &amp; Book Visit
         </Button>
@@ -167,10 +193,10 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
               filter === "all"
-                ? "bg-brand-600 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+                ? "bg-brand-600 text-white shadow-sm active:bg-brand-700"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary"
             }`}
           >
             All Visits ({appointments.length})
@@ -178,10 +204,10 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
           <button
             type="button"
             onClick={() => setFilter("scheduled")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
               filter === "scheduled"
-                ? "bg-sky-600 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+                ? "bg-sky-600 text-white shadow-sm active:bg-sky-700"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary"
             }`}
           >
             Scheduled ({scheduledCount})
@@ -189,10 +215,10 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
           <button
             type="button"
             onClick={() => setFilter("completed")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
               filter === "completed"
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+                ? "bg-emerald-600 text-white shadow-sm active:bg-emerald-700"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary"
             }`}
           >
             Completed ({completedCount})
@@ -200,10 +226,10 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
           <button
             type="button"
             onClick={() => setFilter("cancelled")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
               filter === "cancelled"
-                ? "bg-rose-600 text-white shadow-sm"
-                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary"
+                ? "bg-rose-600 text-white shadow-sm active:bg-rose-700"
+                : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary"
             }`}
           >
             Cancelled ({cancelledCount})
@@ -350,7 +376,7 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300"
+                        className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 active:bg-rose-100 active:scale-95 transition-all"
                         onClick={() => setCancelModalApt(apt)}
                         leftIcon={<XCircle className="w-3.5 h-3.5 text-rose-600" />}
                       >

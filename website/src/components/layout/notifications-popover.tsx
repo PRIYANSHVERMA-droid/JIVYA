@@ -48,16 +48,28 @@ export function NotificationsPopover() {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        setIsOpen(false);
+      }
+    };
+    if (isOpen) {
+      window.addEventListener("keydown", handleKeyDown);
+    }
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   return (
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="relative p-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 active:bg-slate-200 active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-brand-500 min-w-[44px] min-h-[44px] flex items-center justify-center"
         aria-label="View notifications"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full ring-2 ring-white animate-pulse" />
+          <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-rose-500 rounded-full ring-2 ring-white animate-pulse" />
         )}
       </button>
 
@@ -81,7 +93,7 @@ export function NotificationsPopover() {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="text-xs text-brand-600 hover:text-brand-700 font-semibold"
+                  className="text-xs text-brand-600 hover:text-brand-700 active:text-brand-800 active:scale-95 transition-all font-semibold"
                 >
                   Mark all read
                 </button>
@@ -92,7 +104,7 @@ export function NotificationsPopover() {
               {notifications.map((item) => (
                 <div
                   key={item.id}
-                  className={`p-3.5 flex items-start gap-3 transition hover:bg-slate-50 ${
+                  className={`p-3.5 flex items-start gap-3 transition-all hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] cursor-pointer ${
                     !item.read ? "bg-brand-50/40" : ""
                   }`}
                 >

@@ -4,17 +4,28 @@ import * as React from "react";
 
 export type LanguageCode =
   | "en"
-  | "hi"
+  | "as"
   | "bn"
-  | "te"
-  | "mr"
-  | "ta"
+  | "brx"
+  | "doi"
   | "gu"
+  | "hi"
   | "kn"
+  | "ks"
+  | "gom"
+  | "mai"
   | "ml"
-  | "pa"
+  | "mni"
+  | "mr"
+  | "ne"
   | "or"
-  | "as";
+  | "pa"
+  | "sa"
+  | "sat"
+  | "sd"
+  | "ta"
+  | "te"
+  | "ur";
 
 export interface LanguageOption {
   code: LanguageCode;
@@ -25,17 +36,28 @@ export interface LanguageOption {
 
 export const INDIAN_LANGUAGES: LanguageOption[] = [
   { code: "en", name: "English", nativeName: "English", region: "Global / India" },
-  { code: "hi", name: "Hindi", nativeName: "हिन्दी", region: "North / Central" },
-  { code: "bn", name: "Bengali", nativeName: "বাংলা", region: "West Bengal / East" },
-  { code: "te", name: "Telugu", nativeName: "తెలుగు", region: "Andhra / Telangana" },
-  { code: "mr", name: "Marathi", nativeName: "मराठी", region: "Maharashtra" },
-  { code: "ta", name: "Tamil", nativeName: "தமிழ்", region: "Tamil Nadu / South" },
-  { code: "gu", name: "Gujarati", nativeName: "ગુજરાતી", region: "Gujarat" },
-  { code: "kn", name: "Kannada", nativeName: "ಕನ್ನಡ", region: "Karnataka" },
-  { code: "ml", name: "Malayalam", nativeName: "മലയാളം", region: "Kerala" },
-  { code: "pa", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ", region: "Punjab / North" },
-  { code: "or", name: "Odia", nativeName: "ଓଡ଼ିଆ", region: "Odisha" },
   { code: "as", name: "Assamese", nativeName: "অসমীয়া", region: "Assam / North East" },
+  { code: "bn", name: "Bengali (Bangla)", nativeName: "বাংলা", region: "West Bengal / Tripura" },
+  { code: "brx", name: "Bodo", nativeName: "बर'", region: "Assam / Bodoland" },
+  { code: "doi", name: "Dogri", nativeName: "डोगरी", region: "Jammu & Kashmir" },
+  { code: "gu", name: "Gujarati", nativeName: "ગુજરાતી", region: "Gujarat" },
+  { code: "hi", name: "Hindi", nativeName: "हिन्दी", region: "North / Central India" },
+  { code: "kn", name: "Kannada", nativeName: "ಕನ್ನಡ", region: "Karnataka" },
+  { code: "ks", name: "Kashmiri", nativeName: "कॉशुर / کٲشُر", region: "Jammu & Kashmir" },
+  { code: "gom", name: "Konkani", nativeName: "कोंकणी", region: "Goa / Konkan" },
+  { code: "mai", name: "Maithili", nativeName: "मैथिली", region: "Bihar / Mithila" },
+  { code: "ml", name: "Malayalam", nativeName: "മലയാളം", region: "Kerala" },
+  { code: "mni", name: "Manipuri (Meitei)", nativeName: "মৈতৈলোন্", region: "Manipur" },
+  { code: "mr", name: "Marathi", nativeName: "मराठी", region: "Maharashtra" },
+  { code: "ne", name: "Nepali", nativeName: "नेपाली", region: "Sikkim / North Bengal" },
+  { code: "or", name: "Odia (Oriya)", nativeName: "ଓଡ଼ିଆ", region: "Odisha" },
+  { code: "pa", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ", region: "Punjab" },
+  { code: "sa", name: "Sanskrit", nativeName: "संस्कृतम्", region: "Classical / Pan-India" },
+  { code: "sat", name: "Santali", nativeName: "ᱥᱟᱱᱛᱟᱲᱤ", region: "Jharkhand / Odisha" },
+  { code: "sd", name: "Sindhi", nativeName: "सिन्धी / سنڌي", region: "Sindh / Pan-India" },
+  { code: "ta", name: "Tamil", nativeName: "தமிழ்", region: "Tamil Nadu" },
+  { code: "te", name: "Telugu", nativeName: "తెలుగు", region: "Andhra / Telangana" },
+  { code: "ur", name: "Urdu", nativeName: "اردو", region: "Pan-India" },
 ];
 
 export interface TranslationDict {
@@ -74,7 +96,7 @@ export interface TranslationDict {
   demo_extracted: string;
 }
 
-export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
+export const TRANSLATIONS: Partial<Record<LanguageCode, TranslationDict>> & { en: TranslationDict } = {
   en: {
     nav_platform: "Platform",
     nav_for_patients: "For Patients",

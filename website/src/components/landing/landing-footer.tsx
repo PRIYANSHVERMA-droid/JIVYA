@@ -17,7 +17,7 @@ export function LandingFooter() {
                 width={32}
                 height={32}
                 className="rounded-lg object-contain"
-              />
+              sizes="32px" />
               <span className="font-extrabold text-lg tracking-tight text-text-primary">
                 JIVYYA
               </span>

@@ -278,10 +278,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                     key={concern}
                     type="button"
                     onClick={() => setPrimaryConcern(concern)}
-                    className={`p-3 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
+                    className={`p-3 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
                       primaryConcern === concern
                         ? "bg-brand-50 border-brand-400 text-brand-900 ring-2 ring-brand-500/20 shadow-sm"
-                        : "bg-slate-50 hover:bg-slate-100/80 border-slate-200 text-slate-800"
+                        : "bg-slate-50 hover:bg-slate-100/80 active:bg-slate-100 border-slate-200 text-slate-800"
                     }`}
                   >
                     <span>{concern}</span>
@@ -328,10 +328,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                     key={dur}
                     type="button"
                     onClick={() => setDuration(dur)}
-                    className={`p-2.5 rounded-xl border text-center text-xs font-semibold transition cursor-pointer ${
+                    className={`p-2.5 rounded-xl border text-center text-xs font-semibold transition cursor-pointer active:scale-[0.98] ${
                       duration === dur
                         ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                        : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-700"
                     }`}
                   >
                     {dur}
@@ -385,10 +385,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                     key={prog}
                     type="button"
                     onClick={() => setProgression(prog)}
-                    className={`p-3 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
+                    className={`p-3 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
                       progression === prog
                         ? "bg-brand-50 border-brand-400 text-brand-900 ring-2 ring-brand-500/20"
-                        : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800"
+                        : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-800"
                     }`}
                   >
                     <span>{prog}</span>
@@ -419,10 +419,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                           "No specific trigger noticed"
                         )
                       }
-                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
+                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
                         isChecked
                           ? "bg-teal-50 border-teal-400 text-teal-900 ring-2 ring-teal-500/20"
-                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                          : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-700"
                       }`}
                     >
                       <span>{trig}</span>
@@ -456,10 +456,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                           "None of the above"
                         )
                       }
-                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
+                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
                         isChecked
                           ? "bg-indigo-50 border-indigo-400 text-indigo-900 ring-2 ring-indigo-500/20"
-                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                          : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-700"
                       }`}
                     >
                       <span>{cond}</span>
@@ -502,10 +502,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                           "No Known Drug Allergies (NKDA)"
                         )
                       }
-                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
+                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
                         isChecked
                           ? "bg-rose-50 border-rose-400 text-rose-900 ring-2 ring-rose-500/20"
-                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                          : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-700"
                       }`}
                     >
                       <span>{allergy}</span>
@@ -541,10 +541,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                 <button
                   type="button"
                   onClick={() => setSmoking(!smoking)}
-                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer ${
+                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
                     smoking
                       ? "bg-amber-100 border-amber-300 text-amber-900"
-                      : "bg-slate-50 border-slate-200 text-slate-600"
+                      : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-600"
                   }`}
                 >
                   Tobacco / Smoking: <strong className="block">{smoking ? "Yes" : "No"}</strong>
@@ -553,10 +553,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                 <button
                   type="button"
                   onClick={() => setAlcohol(!alcohol)}
-                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer ${
+                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
                     alcohol
                       ? "bg-amber-100 border-amber-300 text-amber-900"
-                      : "bg-slate-50 border-slate-200 text-slate-600"
+                      : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-600"
                   }`}
                 >
                   Alcohol: <strong className="block">{alcohol ? "Regular" : "None / Rare"}</strong>
@@ -565,10 +565,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                 <button
                   type="button"
                   onClick={() => setSedentary(!sedentary)}
-                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer ${
+                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
                     sedentary
                       ? "bg-amber-100 border-amber-300 text-amber-900"
-                      : "bg-slate-50 border-slate-200 text-slate-600"
+                      : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-600"
                   }`}
                 >
                   Activity: <strong className="block">{sedentary ? "Sedentary" : "Active"}</strong>
@@ -597,12 +597,12 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                           "None of these emergency symptoms"
                         )
                       }
-                      className={`w-full p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
+                      className={`w-full p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
                         isChecked
                           ? isDanger
                             ? "bg-rose-50 border-rose-400 text-rose-950 ring-2 ring-rose-500/20"
                             : "bg-emerald-50 border-emerald-400 text-emerald-950"
-                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                          : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-700"
                       }`}
                     >
                       <span>{flag}</span>
@@ -642,10 +642,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                   <button
                     type="button"
                     onClick={() => setConsultationMode("in_person")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer ${
+                    className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer active:scale-[0.98] ${
                       consultationMode === "in_person"
                         ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                        : "bg-slate-50 border-slate-200 text-slate-700"
+                        : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-700"
                     }`}
                   >
                     Hospital OPD
@@ -653,10 +653,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                   <button
                     type="button"
                     onClick={() => setConsultationMode("teleconsultation")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer ${
+                    className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer active:scale-[0.98] ${
                       consultationMode === "teleconsultation"
                         ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                        : "bg-slate-50 border-slate-200 text-slate-700"
+                        : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-700"
                     }`}
                   >
                     Video Consult

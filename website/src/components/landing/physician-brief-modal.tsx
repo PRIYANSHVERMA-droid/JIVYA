@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useBodyScrollLock } from "@/hooks/use-capabilities";
 
 interface PhysicianBriefModalProps {
   isOpen: boolean;
@@ -29,6 +30,28 @@ export function PhysicianBriefModal({
   langPrompt,
 }: PhysicianBriefModalProps) {
   const [isPlayingAudio, setIsPlayingAudio] = React.useState(false);
+  const { lock, unlock } = useBodyScrollLock();
+
+  React.useEffect(() => {
+    if (isOpen) {
+      lock();
+    } else {
+      unlock();
+    }
+    return () => unlock();
+  }, [isOpen, lock, unlock]);
+
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        onClose();
+      }
+    };
+    if (isOpen) {
+      window.addEventListener("keydown", handleKeyDown);
+    }
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -49,16 +72,17 @@ export function PhysicianBriefModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity physician-modal-backdrop"
         onClick={onClose}
+        aria-hidden="true"
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-violet-200/80 dark:border-slate-800 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-violet-200/80 dark:border-slate-800 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[85dvh]">
         {/* Header */}
-        <div className="p-6 bg-gradient-to-r from-violet-900 via-indigo-900 to-purple-950 text-white flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-violet-900 via-indigo-900 to-purple-950 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-violet-600/40 border border-violet-400/40 flex items-center justify-center text-violet-200 shadow-inner">
+            <div className="w-10 h-10 rounded-2xl bg-violet-600/40 border border-violet-400/40 flex items-center justify-center text-violet-200 shadow-inner shrink-0">
               <Stethoscope className="w-5 h-5" />
             </div>
             <div>
@@ -79,21 +103,23 @@ export function PhysicianBriefModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+            aria-label="Close case brief"
+            className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30 text-white min-w-[44px] min-h-[44px] flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 max-h-[75vh] overflow-y-auto space-y-5 text-xs text-slate-700 dark:text-slate-300">
+        <div className="p-5 sm:p-6 overflow-y-auto pb-safe space-y-5 text-xs text-slate-700 dark:text-slate-300">
           {/* Audio Narrative Playback Bar */}
           <div className="p-3.5 bg-violet-50 dark:bg-violet-950/40 rounded-2xl border border-violet-200 dark:border-violet-800 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={playSimulatedAudio}
-                className="w-8 h-8 rounded-xl bg-violet-600 hover:bg-violet-700 text-white flex items-center justify-center transition cursor-pointer shrink-0 shadow-sm"
+                aria-label="Play audio narrative"
+                className="w-11 h-11 rounded-xl bg-violet-600 hover:bg-violet-700 active:bg-violet-800 active:scale-95 text-white flex items-center justify-center transition cursor-pointer shrink-0 shadow-sm min-w-[44px] min-h-[44px]"
               >
                 <Volume2 className={`w-4 h-4 ${isPlayingAudio ? "animate-pulse" : ""}`} />
               </button>

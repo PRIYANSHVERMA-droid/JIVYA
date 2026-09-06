@@ -33,7 +33,7 @@ export default function SignUpPage() {
           height={56}
           className="mx-auto mb-3 rounded-2xl object-contain shadow-card"
           priority
-        />
+        sizes="56px" />
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
           Create Patient Account
         </h1>

@@ -109,7 +109,7 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
             width={34}
             height={34}
             className="rounded-lg object-contain shrink-0"
-          />
+          sizes="34px" />
           {isOpen && (
             <div className="flex flex-col">
               <span className="font-extrabold text-lg text-text-primary tracking-tight leading-none">
@@ -123,7 +123,7 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
         </Link>
         <button
           onClick={onToggle}
-          className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-tertiary transition cursor-pointer"
+          className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-text-muted hover:text-text-primary hover:bg-bg-tertiary active:bg-bg-primary active:scale-95 transition-all cursor-pointer"
           aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
           {isOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -153,10 +153,10 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
             <Link
               key={item.label}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group ${
+              className={`flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-all group active:scale-[0.98] ${
                 isActive
-                  ? "bg-brand-500/10 text-brand-600 dark:text-brand-400 font-semibold"
-                  : "text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
+                  ? "bg-brand-500/10 text-brand-600 dark:text-brand-400 font-semibold active:bg-brand-500/20"
+                  : "text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary hover:text-text-primary"
               }`}
               title={!isOpen ? item.label : undefined}
             >

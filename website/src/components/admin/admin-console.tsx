@@ -77,6 +77,13 @@ export function AdminConsole({ adminName }: { adminName: string }) {
   const [isSubmittingDoctor, setIsSubmittingDoctor] = React.useState(false);
   const [createdDoctorResult, setCreatedDoctorResult] = React.useState<HospitalDoctor | null>(null);
   const [copiedId, setCopiedId] = React.useState(false);
+  const copiedIdTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copiedIdTimerRef.current) clearTimeout(copiedIdTimerRef.current);
+    };
+  }, []);
 
   const [doctorForm, setDoctorForm] = React.useState<CreateDoctorInput>({
     firstName: "",
@@ -136,7 +143,8 @@ export function AdminConsole({ adminName }: { adminName: string }) {
   const handleCopyDoctorId = (id: string) => {
     navigator.clipboard.writeText(id);
     setCopiedId(true);
-    setTimeout(() => setCopiedId(false), 2000);
+    if (copiedIdTimerRef.current) clearTimeout(copiedIdTimerRef.current);
+    copiedIdTimerRef.current = setTimeout(() => setCopiedId(false), 2000);
   };
 
   const resetDoctorForm = () => {
@@ -205,7 +213,7 @@ export function AdminConsole({ adminName }: { adminName: string }) {
           <button
             type="button"
             onClick={() => setAddDoctorModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-violet-950 font-bold text-xs hover:bg-slate-100 transition shadow-subtle cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white text-violet-950 font-bold text-xs hover:bg-slate-100 active:bg-slate-200 active:scale-[0.98] transition-all shadow-subtle cursor-pointer"
           >
             <UserPlus className="w-4 h-4 text-violet-900" />
             <span>Add Doctor</span>
@@ -784,10 +792,11 @@ export function AdminConsole({ adminName }: { adminName: string }) {
                   <button
                     type="button"
                     onClick={() => handleCopyDoctorId(createdDoctorResult.doctorId)}
-                    className="p-1 rounded hover:bg-slate-200 text-slate-600"
+                    className="p-2.5 rounded-xl hover:bg-slate-200 active:bg-slate-300 active:scale-95 text-slate-600 min-w-[44px] min-h-[44px] flex items-center justify-center transition-all cursor-pointer"
                     title="Copy ID"
+                    aria-label="Copy Doctor ID"
                   >
-                    {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedId ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                   </button>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePointerCapability, usePrefersReducedMotion } from "@/hooks/use-capabilities";
 
 interface RevealProps {
   children: React.ReactNode;
@@ -18,13 +19,19 @@ export function Reveal({
   delay = 0,
   duration = 600,
   className = "",
+  staggerChildren = false,
+  staggerDelay = 100,
 }: RevealProps) {
   const [isVisible, setIsVisible] = React.useState(false);
   const elementRef = React.useRef<HTMLDivElement>(null);
+  const { isMobile } = usePointerCapability();
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  const mobileDuration = isMobile ? Math.round(duration * 0.7) : duration;
+  const mobileTranslateY = isMobile ? 3 : 6; // 12px vs 24px
 
   React.useEffect(() => {
     // If reduced motion is preferred, show immediately
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) {
       setIsVisible(true);
       return;
@@ -53,15 +60,16 @@ export function Reveal({
       clearTimeout(fallbackTimer);
       observer.disconnect();
     };
-  }, [delay]);
+  }, [delay, prefersReducedMotion]);
 
   const getTransformClass = () => {
     if (isVisible) return "translate-x-0 translate-y-0 opacity-100";
+    const isSmallY = mobileTranslateY === 3;
     switch (direction) {
       case "up":
-        return "translate-y-6 opacity-0";
+        return isSmallY ? "translate-y-3 opacity-0" : "translate-y-6 opacity-0";
       case "down":
-        return "-translate-y-6 opacity-0";
+        return isSmallY ? "-translate-y-3 opacity-0" : "-translate-y-6 opacity-0";
       case "left":
         return "translate-x-6 opacity-0";
       case "right":
@@ -74,10 +82,10 @@ export function Reveal({
   return (
     <div
       ref={elementRef}
-      className={`transition-all ease-out ${getTransformClass()} ${className}`}
+      className={"transition-all ease-out " + getTransformClass() + " " + className}
       style={{
-        transitionDuration: `${duration}ms`,
-        transitionDelay: `${delay}ms`,
+        transitionDuration: mobileDuration + "ms",
+        transitionDelay: delay + "ms",
         willChange: "transform, opacity",
       }}
     >
@@ -85,5 +93,3 @@ export function Reveal({
     </div>
   );
 }
-
-

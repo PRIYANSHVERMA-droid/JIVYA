@@ -29,7 +29,7 @@ export default async function UnauthorizedPage({ searchParams }: UnauthorizedPag
             width={32}
             height={32}
             className="rounded-md object-contain"
-          />
+          sizes="32px" />
           <span className="font-extrabold text-lg text-text-primary tracking-tight">
             JIVYYA &bull; Access Control
           </span>

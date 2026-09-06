@@ -23,6 +23,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { ThreeDCard } from "@/components/motion/three-d-card";
 import { useLanguage } from "@/context/language-context";
 import { PhysicianBriefModal } from "@/components/landing/physician-brief-modal";
+import { AnimatedHeadline } from "@/components/landing/animated-headline";
 
 export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
   const { t, currentLangOption } = useLanguage();
@@ -51,8 +52,8 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <section className="relative pt-6 pb-16 sm:pt-10 sm:pb-24 lg:pt-14 lg:pb-28 overflow-hidden bg-gradient-to-b from-slate-50/90 via-white to-slate-50/70 dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950">
       {/* Warm Ambient Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-brand-400/10 via-clinical-400/10 to-sky-400/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-10 right-10 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-brand-400/10 via-clinical-400/10 to-sky-400/10 rounded-full blur-3xl pointer-events-none -z-10 animate-blob-drift" />
+      <div className="absolute top-10 right-10 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none -z-10 animate-blob-drift" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -60,49 +61,48 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
           <div className="lg:col-span-7 text-left space-y-6">
             {/* Compassionate Healthcare Badge */}
             <Reveal direction="down" duration={500}>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold tracking-wide shadow-sm">
-                <HeartPulse className="w-3.5 h-3.5 text-brand-600" />
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-50/90 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold tracking-wide shadow-sm hover:scale-105 transition-transform cursor-default">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-600"></span>
+                </span>
+                <HeartPulse className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
                 <span>Patient-First Healthcare &bull; ABDM Compliant</span>
               </div>
             </Reveal>
 
             {/* Warm, Human Headline */}
-            <Reveal direction="up" delay={100} duration={600}>
-              <h1 className="text-4xl sm:text-6xl xl:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.08]">
-                Healthcare that listens. <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-clinical-600 to-sky-600">
-                  Before you even arrive.
-                </span>
-              </h1>
-            </Reveal>
+            <AnimatedHeadline />
 
             {/* Humanized Subtitle */}
             <Reveal direction="up" delay={250} duration={600}>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl font-normal">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl font-normal">
                 Share your symptoms, medical history, and medications from home in a simple 2-minute pre-consult checkup. When you meet your doctor, they already understand your story — no crowded waiting rooms, no repeating yourself, just focused medical care.
               </p>
             </Reveal>
 
             {/* CTAs */}
             <Reveal direction="up" delay={350} duration={600}>
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-4 pt-2">
                 {!isSignedIn ? (
                   <>
                     <Link href="/get-started">
                       <button
                         type="button"
-                        className="px-6 py-3 rounded-full bg-gradient-to-r from-brand-600 to-clinical-600 hover:from-brand-700 hover:to-clinical-700 text-white font-bold text-sm shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
+                        className="group relative px-7 py-3.5 rounded-full bg-gradient-to-r from-brand-600 via-clinical-600 to-teal-600 hover:from-brand-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-xl shadow-brand-500/25 hover:shadow-brand-500/40 hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center gap-2.5 cursor-pointer overflow-hidden"
                       >
+                        {/* Continuous subtle shimmer ray */}
+                        <span className="absolute top-0 -left-[100%] w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12 group-hover:animate-[shimmer_1.5s_infinite]" />
                         <span>Start Health Checkup &amp; Book Visit</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                       </button>
                     </Link>
                     <Link href="/doctors">
                       <button
                         type="button"
-                        className="px-5 py-3 rounded-full bg-white dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer"
+                        className="px-6 py-3.5 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
                       >
-                        <Stethoscope className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                        <Stethoscope className="w-4 h-4 text-brand-600 dark:text-brand-400 group-hover:rotate-12 transition-transform" />
                         <span>For Doctors &amp; Clinics</span>
                       </button>
                     </Link>
@@ -111,7 +111,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                   <Link href="/dashboard">
                     <button
                       type="button"
-                      className="px-6 py-3 rounded-full bg-gradient-to-r from-brand-600 to-clinical-600 text-white font-bold text-sm shadow-lg shadow-brand-500/25 flex items-center gap-2 cursor-pointer"
+                      className="px-7 py-3.5 rounded-full bg-gradient-to-r from-brand-600 to-clinical-600 text-white font-extrabold text-sm shadow-lg shadow-brand-500/25 hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
                     >
                       <span>Go to Healthcare Portal</span>
                       <ArrowRight className="w-4 h-4" />
@@ -124,19 +124,19 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
             {/* Humanized Trust Highlights */}
             <Reveal direction="up" delay={450} duration={600}>
               <div className="flex flex-wrap items-center gap-5 pt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 p-1.5 px-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 hover:border-clinical-400 transition-colors">
                   <ShieldCheck className="w-4 h-4 text-clinical-600 dark:text-clinical-400" />
                   <span>DPDP 2023 &amp; ABDM Verified</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 p-1.5 px-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 hover:border-brand-400 transition-colors">
                   <Clock className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                   <span>Zero Waiting Room Chaos</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 p-1.5 px-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 hover:border-indigo-400 transition-colors">
                   <Stethoscope className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Doctor Reviews History First</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 p-1.5 px-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 hover:border-teal-400 transition-colors">
                   <Smartphone className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Live Queue Token on Mobile</span>
                 </div>
@@ -250,7 +250,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                         </span>
                       </div>
 
-                      <span className="text-[9px] font-mono text-brand-600 font-bold uppercase">
+                      <span translate="no" className="notranslate text-[9px] font-mono text-brand-600 font-bold uppercase">
                         {currentLangOption.nativeName}
                       </span>
                     </div>
@@ -303,3 +303,11 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
     </section>
   );
 }
+
+
+
+
+
+
+
+

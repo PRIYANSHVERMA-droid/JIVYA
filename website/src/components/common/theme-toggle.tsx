@@ -40,7 +40,7 @@ export function ThemeToggle({
       <button
         type="button"
         onClick={toggleTheme}
-        className={`inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer ${className}`}
+        className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-full border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:bg-slate-200 dark:active:bg-slate-700 active:scale-95 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer ${className}`}
         aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
         title={`Switch to ${isDark ? "light" : "dark"} mode`}
       >
@@ -61,12 +61,24 @@ export function ThemeToggle({
       { value: "system", label: "System", icon: <Monitor className="w-3.5 h-3.5 text-slate-500" /> },
     ];
 
+    React.useEffect(() => {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+        }
+      };
+      if (open) {
+        window.addEventListener("keydown", handleKeyDown);
+      }
+      return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [open]);
+
     return (
       <div className={`relative inline-flex ${className}`}>
         <button
           type="button"
           onClick={() => setOpen(!open)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/80 transition cursor-pointer select-none"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:bg-slate-200 dark:active:bg-slate-700 active:scale-[0.98] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/80 transition-all cursor-pointer select-none"
           aria-expanded={open}
           aria-haspopup="listbox"
           aria-label="Theme settings"
@@ -82,7 +94,7 @@ export function ThemeToggle({
 
         {open && (
           <>
-            <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+            <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
             <div className="absolute right-0 top-full z-50 mt-1.5 w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl py-1 animate-in fade-in-95 zoom-in-95">
               {themes.map((t) => (
                 <button
@@ -92,10 +104,10 @@ export function ThemeToggle({
                     setTheme(t.value);
                     setOpen(false);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-left transition-colors cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-left transition-colors cursor-pointer active:scale-[0.99] ${
                     theme === t.value
                       ? "bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300 font-semibold"
-                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:bg-slate-200 dark:active:bg-slate-700"
                   }`}
                   role="option"
                   aria-selected={theme === t.value}
@@ -117,7 +129,7 @@ export function ThemeToggle({
     <button
       type="button"
       onClick={toggleTheme}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/80 transition-all duration-200 cursor-pointer select-none shadow-sm ${className}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:bg-slate-200 dark:active:bg-slate-700 active:scale-[0.98] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/80 transition-all duration-200 cursor-pointer select-none shadow-sm ${className}`}
       title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
       aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
     >

@@ -12,35 +12,49 @@ import {
 } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 
+import { CountUp } from "@/components/ui/count-up";
+
 export function PitchImpactSection() {
   const metrics = [
     {
-      value: "65%",
+      numericValue: 65,
+      suffix: "%",
+      displayValue: "65%",
       label: "Reduction in OPD Wait Times",
       description: "From 45+ min average physical lines to <10 min scheduled arrival with live mobile queue tokens.",
       icon: <Clock className="w-5 h-5 text-brand-600 dark:text-brand-400" />,
       color: "bg-brand-50 text-brand-700 border-brand-200",
+      animate: true,
     },
     {
-      value: "100%",
+      numericValue: 100,
+      suffix: "%",
+      displayValue: "100%",
       label: "Prescription Legibility",
       description: "Structured dosage, frequency, and duration eliminating handwriting errors and dispensing misinterpretations.",
       icon: <Zap className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
       color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      animate: true,
     },
     {
-      value: "< 10s",
+      numericValue: 10,
+      prefix: "< ",
+      suffix: "s",
+      displayValue: "< 10s",
       label: "Contactless Check-In",
       description: "Instant QR token issuance on arrival, automatically syncing OPD room displays and doctor queue rosters.",
       icon: <Activity className="w-5 h-5 text-blue-600 dark:text-blue-400" />,
       color: "bg-blue-50 text-blue-700 border-blue-200",
+      animate: true,
     },
     {
-      value: "Zero",
+      numericValue: null,
+      displayValue: "Zero",
       label: "Data Silos Across Hospital",
       description: "Patients, clinicians, and facility supervisors operate on one synchronized, role-guarded database.",
       icon: <ShieldCheck className="w-5 h-5 text-violet-600 dark:text-violet-400" />,
       color: "bg-violet-50 text-violet-700 border-violet-200",
+      animate: false,
     },
   ];
 
@@ -97,7 +111,11 @@ export function PitchImpactSection() {
               >
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight">
-                    {m.value}
+                    {m.animate && typeof m.numericValue === "number" ? (
+                      <CountUp end={m.numericValue} prefix={m.prefix} suffix={m.suffix} duration={1200} />
+                    ) : (
+                      m.displayValue
+                    )}
                   </span>
                   <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/80 border border-slate-200/60 dark:border-transparent flex items-center justify-center">
                     {m.icon}

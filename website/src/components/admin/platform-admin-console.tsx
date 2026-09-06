@@ -93,6 +93,13 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
   const [selectedAppForReview, setSelectedAppForReview] = React.useState<HospitalApplication | null>(null);
   const [isApprovingApp, setIsApprovingApp] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState(false);
+  const copiedIdTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copiedIdTimerRef.current) clearTimeout(copiedIdTimerRef.current);
+    };
+  }, []);
   const [approvalResult, setApprovalResult] = React.useState<{
     hospitalId: string;
     adminEmail: string;
@@ -163,7 +170,8 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
   const handleCopyHospitalId = (id: string) => {
     navigator.clipboard.writeText(id);
     setCopiedId(true);
-    setTimeout(() => setCopiedId(false), 2000);
+    if (copiedIdTimerRef.current) clearTimeout(copiedIdTimerRef.current);
+    copiedIdTimerRef.current = setTimeout(() => setCopiedId(false), 2000);
   };
 
   const pendingApps = applicationsList.filter((a) => a.status === "pending_review");
@@ -199,7 +207,7 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
             type="button"
             onClick={loadApplications}
             disabled={isRefreshingApps}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition shadow-subtle cursor-pointer border border-white/20 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 active:scale-[0.98] text-white font-bold text-xs transition-all shadow-subtle cursor-pointer border border-white/20 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 text-violet-300 ${isRefreshingApps ? "animate-spin" : ""}`} />
             <span>Sync Applications</span>
@@ -313,7 +321,7 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
                 type="button"
                 onClick={loadApplications}
                 disabled={isRefreshingApps}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 active:scale-[0.98] text-xs font-medium text-slate-700 transition-all cursor-pointer disabled:opacity-50"
                 title="Reload Latest Applications"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-violet-600 ${isRefreshingApps ? "animate-spin" : ""}`} />
@@ -639,9 +647,11 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
                     <button
                       type="button"
                       onClick={() => handleCopyHospitalId(approvalResult.hospitalId)}
-                      className="p-1 rounded hover:bg-slate-200 text-slate-600"
+                      className="p-2.5 rounded-xl hover:bg-slate-200 active:bg-slate-300 active:scale-95 text-slate-600 min-w-[44px] min-h-[44px] flex items-center justify-center transition-all cursor-pointer"
+                      title="Copy Hospital ID"
+                      aria-label="Copy Hospital ID"
                     >
-                      {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedId ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
@@ -777,7 +787,7 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
                         variant="outline"
                         size="sm"
                         type="button"
-                        className="text-rose-600 hover:bg-rose-50 border-rose-200"
+                        className="text-rose-600 hover:bg-rose-50 active:bg-rose-100 active:scale-95 border-rose-200 transition-all min-h-[44px]"
                         onClick={() => handleRejectApplication(selectedAppForReview.id)}
                       >
                         Reject Application

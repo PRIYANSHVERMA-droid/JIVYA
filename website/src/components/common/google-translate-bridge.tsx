@@ -22,7 +22,7 @@ export function GoogleTranslateBridge() {
         new window.google.translate.TranslateElement(
           {
             pageLanguage: "en",
-            includedLanguages: "en,hi,bn,te,mr,ta,gu,kn,ml,pa,or,as",
+            includedLanguages: "en,as,bn,brx,doi,gu,hi,kn,ks,gom,mai,ml,mni,mr,ne,or,pa,sa,sat,sd,ta,te,ur",
             autoDisplay: false,
           },
           "google_translate_element"
@@ -59,11 +59,27 @@ export function GoogleTranslateBridge() {
       childList: true,
     });
 
-    const interval = setInterval(fixBodyTop, 300);
+    let interval: NodeJS.Timeout;
+    const startInterval = () => {
+      interval = setInterval(fixBodyTop, 300);
+    };
+
+    startInterval();
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        clearInterval(interval);
+      } else {
+        startInterval();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       observer.disconnect();
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 
@@ -77,11 +93,19 @@ export function GoogleTranslateBridge() {
       document.cookie = `googtrans=${val}; domain=${domain}; path=/;`;
       document.cookie = `googtrans=${val}; domain=.${domain}; path=/;`;
 
-      const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
-      if (combo) {
-        combo.value = targetLang;
-        combo.dispatchEvent(new Event("change", { bubbles: true }));
-      }
+      let attempts = 0;
+      const tryCombo = () => {
+        const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
+        if (combo) {
+          combo.value = targetLang;
+          combo.dispatchEvent(new Event("change", { bubbles: true }));
+        } else if (attempts < 10) {
+          attempts++;
+          setTimeout(tryCombo, 250);
+        }
+      };
+
+      tryCombo();
     };
 
     if (language) {
