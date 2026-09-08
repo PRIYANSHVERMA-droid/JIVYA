@@ -11,9 +11,29 @@ declare global {
   }
 }
 
+function clearGoogleTranslateCookies() {
+  if (typeof window === "undefined") return;
+  const hostname = window.location.hostname;
+  const domains = [hostname, "." + hostname];
+  const parts = hostname.split(".");
+  if (parts.length > 2) {
+    const rootDomain = parts.slice(-2).join(".");
+    domains.push(rootDomain, "." + rootDomain);
+  }
+
+  const cookieNames = ["googtrans", "googtrans_ext"];
+  cookieNames.forEach((name) => {
+    domains.forEach((d) => {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${d}; path=/;`;
+    });
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+  });
+}
+
 export function GoogleTranslateBridge() {
   const { language } = useLanguage();
   const [isLoaded, setIsLoaded] = React.useState(false);
+  const prevLangRef = React.useRef<string>(language);
 
   // Initialize Google Translate
   React.useEffect(() => {
@@ -22,7 +42,7 @@ export function GoogleTranslateBridge() {
         new window.google.translate.TranslateElement(
           {
             pageLanguage: "en",
-            includedLanguages: "en,as,bn,brx,doi,gu,hi,kn,ks,gom,mai,ml,mni,mr,ne,or,pa,sa,sat,sd,ta,te,ur",
+            includedLanguages: "hi,bn,te,mr,ta,gu,kn,ml,pa,or,as,brx,doi,ks,gom,mai,mni,ne,sa,sat,sd,ur",
             autoDisplay: false,
           },
           "google_translate_element"
@@ -85,9 +105,30 @@ export function GoogleTranslateBridge() {
 
   // Sync active language selection across the entire DOM
   React.useEffect(() => {
+    const prevLang = prevLangRef.current;
+    prevLangRef.current = language;
+
+    if (language === "en") {
+      clearGoogleTranslateCookies();
+      document.documentElement.classList.remove("translated-ltr", "translated-rtl");
+      document.body.classList.remove("translated-ltr", "translated-rtl");
+
+      // If user switched from a translated language back to English, reload to reset DOM cleanly
+      if (prevLang && prevLang !== "en") {
+        const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
+        if (combo) {
+          combo.value = "";
+          combo.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        window.location.reload();
+        return;
+      }
+      return;
+    }
+
     const triggerTranslation = (targetLang: string) => {
       const domain = window.location.hostname;
-      const val = targetLang === "en" ? "/en/en" : `/en/${targetLang}`;
+      const val = `/en/${targetLang}`;
 
       document.cookie = `googtrans=${val}; path=/;`;
       document.cookie = `googtrans=${val}; domain=${domain}; path=/;`;
@@ -108,9 +149,7 @@ export function GoogleTranslateBridge() {
       tryCombo();
     };
 
-    if (language) {
-      triggerTranslation(language);
-    }
+    triggerTranslation(language);
   }, [language, isLoaded]);
 
   return (

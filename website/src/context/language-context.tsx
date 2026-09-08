@@ -546,7 +546,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     try {
       const storedLang = localStorage.getItem("jivyya_lang") as LanguageCode | null;
-      if (storedLang && TRANSLATIONS[storedLang]) {
+      if (storedLang && INDIAN_LANGUAGES.some((l) => l.code === storedLang)) {
         setLanguageState(storedLang);
       }
     } catch (e) {}
