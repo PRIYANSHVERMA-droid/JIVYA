@@ -45,7 +45,7 @@ export default function GetStartedPage() {
             </div>
 
             <div className="mt-8 pt-6 border-t border-border-primary">
-              <Link href="/sign-up" className="block">
+              <Link href="/sign-up?redirect_url=/dashboard/patient" className="block">
                 <Button variant="secondary" size="md" className="w-full" rightIcon={<ArrowRight className="w-4 h-4" />}>
                   Register as Patient
                 </Button>

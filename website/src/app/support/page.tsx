@@ -31,11 +31,34 @@ export default function SupportDeskPage() {
   });
 
   const [ticketNumber, setTicketNumber] = React.useState<string | null>(null);
+  const [emailSent, setEmailSent] = React.useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-  const handleTicketSubmit = (e: React.FormEvent) => {
+  const handleTicketSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const generated = "JIV-" + Math.floor(100000 + Math.random() * 900000);
-    setTicketNumber(generated);
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      const res = await fetch("/api/support/ticket", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ticketForm),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to submit support ticket");
+      }
+
+      setTicketNumber(data.ticketNumber);
+      setEmailSent(Boolean(data.emailSent));
+    } catch (err: any) {
+      setErrorMessage(err?.message || "Failed to submit ticket. Please check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -143,11 +166,11 @@ export default function SupportDeskPage() {
           <div className="lg:col-span-7 bg-bg-secondary rounded-3xl border border-border-primary p-6 sm:p-10 shadow-sm">
             {ticketNumber ? (
               <div className="p-8 text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center mx-auto">
+                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-brand-600 block mb-1">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block mb-1">
                     Support Incident Created
                   </span>
                   <h3 className="text-2xl font-extrabold text-text-primary">
@@ -155,9 +178,25 @@ export default function SupportDeskPage() {
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto leading-relaxed">
-                  Your ticket has been logged and dispatched to the JIVYYA clinical operations desk at <strong>jivya.health@gmail.com</strong>. We will contact you at <strong>{ticketForm.email}</strong> shortly.
+                  Your ticket has been logged and dispatched directly to the JIVYYA clinical operations desk at <strong>jivya.health@gmail.com</strong>.
+                  {emailSent && (
+                    <span className="block mt-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
+                      &bull; Direct email notification dispatched successfully!
+                    </span>
+                  )}
+                  We will contact you at <strong>{ticketForm.email}</strong> shortly.
                 </p>
-                <div className="pt-2">
+                <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <a
+                    href={`mailto:jivya.health@gmail.com?subject=${encodeURIComponent(
+                      `[${ticketNumber}] [${ticketForm.urgency.toUpperCase()}] ${ticketForm.subject}`
+                    )}&body=${encodeURIComponent(
+                      `Ticket Reference: ${ticketNumber}\nFrom: ${ticketForm.name} (${ticketForm.email})\nRole: ${ticketForm.role}\nCategory: ${ticketForm.category}\nUrgency: ${ticketForm.urgency}\n\nDescription:\n${ticketForm.description}`
+                    )}`}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-500/10 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 font-bold text-xs transition"
+                  >
+                    <Mail className="w-4 h-4" /> Open in Email App
+                  </a>
                   <Button
                     variant="outline"
                     size="sm"
@@ -184,6 +223,13 @@ export default function SupportDeskPage() {
                 <p className="text-xs text-text-secondary">
                   Please provide detailed information so our clinical and technical teams can resolve your issue quickly.
                 </p>
+
+                {errorMessage && (
+                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -285,9 +331,16 @@ export default function SupportDeskPage() {
                   variant="primary"
                   size="md"
                   className="w-full"
-                  leftIcon={<Send className="w-4 h-4" />}
+                  disabled={isSubmitting}
+                  leftIcon={
+                    isSubmitting ? (
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )
+                  }
                 >
-                  Submit Support Ticket
+                  {isSubmitting ? "Dispatching Ticket & Email..." : "Submit Support Ticket"}
                 </Button>
               </form>
             )}

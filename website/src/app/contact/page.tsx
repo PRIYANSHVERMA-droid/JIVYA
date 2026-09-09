@@ -17,10 +17,32 @@ export default function ContactPage() {
     message: "",
   });
   const [submitted, setSubmitted] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to submit inquiry");
+      }
+
+      setSubmitted(true);
+    } catch (err: any) {
+      setErrorMessage(err?.message || "Failed to dispatch inquiry. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -136,6 +158,12 @@ export default function ContactPage() {
                   Fill out the form below and our team will get back to you within 24 business hours.
                 </p>
 
+                {errorMessage && (
+                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="block text-xs font-semibold text-text-secondary">Your Name *</label>
@@ -220,9 +248,16 @@ export default function ContactPage() {
                   variant="primary"
                   size="md"
                   className="w-full"
-                  leftIcon={<Send className="w-4 h-4" />}
+                  disabled={isSubmitting}
+                  leftIcon={
+                    isSubmitting ? (
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )
+                  }
                 >
-                  Submit Inquiry
+                  {isSubmitting ? "Dispatching Message..." : "Submit Inquiry"}
                 </Button>
               </form>
             )}

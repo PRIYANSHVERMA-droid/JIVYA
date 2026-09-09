@@ -154,7 +154,7 @@ export function LandingFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/sign-in" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
+                <Link href="/sign-in?redirect_url=/dashboard" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
                   Account Sign In
                 </Link>
               </li>

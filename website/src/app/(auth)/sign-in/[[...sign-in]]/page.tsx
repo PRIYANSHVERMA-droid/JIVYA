@@ -1,6 +1,7 @@
 "use client";
-
-import { SignIn } from "@clerk/nextjs";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { SignIn, useAuth } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +12,14 @@ import { useTheme } from "@/context/theme-context";
 export default function SignInPage() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+  const { isLoaded, isSignedIn } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isLoaded && isSignedIn) {
+      router.replace("/dashboard");
+    }
+  }, [isLoaded, isSignedIn, router]);
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-bg-primary to-bg-tertiary text-text-primary">
@@ -44,6 +53,8 @@ export default function SignInPage() {
 
       <div className="w-full max-w-md">
         <SignIn
+          fallbackRedirectUrl="/dashboard"
+          signUpFallbackRedirectUrl="/dashboard"
           appearance={{
             theme: isDark ? (dark as any) : undefined,
             elements: {

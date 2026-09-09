@@ -107,7 +107,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
             {/* Auth CTAs */}
             {!isSignedIn ? (
               <div className="flex items-center gap-2">
-                <Link href="/sign-in">
+                <Link href="/sign-in?redirect_url=/dashboard">
                   <Button variant="ghost" size="sm" className="rounded-full text-xs px-3.5">
                     {t("nav_sign_in")}
                   </Button>
@@ -208,7 +208,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
               </div>
               {!isSignedIn ? (
                 <div className="flex gap-2">
-                  <Link href="/sign-in" className="flex-1">
+                  <Link href="/sign-in?redirect_url=/dashboard" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full">
                       {t("nav_sign_in")}
                     </Button>
