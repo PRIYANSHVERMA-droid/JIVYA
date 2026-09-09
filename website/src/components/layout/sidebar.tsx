@@ -69,10 +69,11 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
     { label: "Platform Config", href: "/dashboard/platform-admin?tab=system", icon: <Settings className="w-4 h-4" /> },
   ];
 
-  const patientNavItems: NavItem[] = [
+const patientNavItems: NavItem[] = [
     { label: "My Health Home", href: "/dashboard/patient", icon: <HeartPulse className="w-4 h-4" /> },
     { label: "My Appointments", href: "/dashboard/patient/appointments", icon: <Calendar className="w-4 h-4" /> },
     { label: "Medical Records", href: "/dashboard/patient/records", icon: <ClipboardList className="w-4 h-4" /> },
+    { label: "My Documents", href: "/dashboard/patient/documents", icon: <FileText className="w-4 h-4" /> },
     { label: "Prescriptions", href: "/dashboard/patient/prescriptions", icon: <Pill className="w-4 h-4" /> },
     { label: "Lab Reports", href: "/dashboard/patient/reports", icon: <FileText className="w-4 h-4" /> },
     { label: "Security & Privacy", href: "/dashboard/patient?tab=security-privacy", icon: <Shield className="w-4 h-4" /> },

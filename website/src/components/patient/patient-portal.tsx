@@ -25,6 +25,8 @@ import {
   AlertTriangle,
   ArrowRight,
   ExternalLink,
+  MessageSquare,
+  Sparkles,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -39,12 +41,16 @@ import {
   getStoredPrescriptions,
   getStoredDiagnosticReports,
   getStoredMedicalRecords,
+  getStoredPatientDocuments,
   cancelStoredAppointment,
 } from "@/data/mock";
-import { Appointment, Prescription, DiagnosticReport, MedicalRecord } from "@/types/healthcare";
+import { Appointment, Prescription, DiagnosticReport, MedicalRecord, PatientDocument } from "@/types/healthcare";
 import { ClinicalIntakeForm } from "@/components/patient/clinical-intake-form";
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
 import { SecurityPrivacyHub } from "@/components/patient/security-privacy-hub";
+import { MedicalDocumentUploader } from "@/components/patient/documents/MedicalDocumentUploader";
+import { RecentDocuments } from "@/components/patient/documents/RecentDocuments";
+import { JivyyaAssistant } from "@/components/patient/documents/JivyyaAssistant";
 
 export function PatientPortal({ patientName }: { patientName: string }) {
   const router = useRouter();
@@ -65,11 +71,12 @@ export function PatientPortal({ patientName }: { patientName: string }) {
   // Loading State
   const [isLoading, setIsLoading] = React.useState(true);
 
-  // Real, persistent appointments & medical records
+// Real, persistent appointments & medical records
   const [appointments, setAppointments] = React.useState<Appointment[]>([]);
   const [prescriptions, setPrescriptions] = React.useState<Prescription[]>([]);
   const [diagnosticReports, setDiagnosticReports] = React.useState<DiagnosticReport[]>([]);
   const [medicalRecords, setMedicalRecords] = React.useState<MedicalRecord[]>([]);
+  const [patientDocuments, setPatientDocuments] = React.useState<PatientDocument[]>([]);
 
   React.useEffect(() => {
     return () => {
@@ -90,11 +97,12 @@ export function PatientPortal({ patientName }: { patientName: string }) {
     }
   }, [tabFromUrl, router]);
 
-  React.useEffect(() => {
+React.useEffect(() => {
     setAppointments(getStoredAppointments());
     setPrescriptions(getStoredPrescriptions());
     setDiagnosticReports(getStoredDiagnosticReports());
     setMedicalRecords(getStoredMedicalRecords());
+    setPatientDocuments(getStoredPatientDocuments());
     setIsLoading(false);
   }, []);
 
@@ -316,7 +324,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
             iconBgColor="bg-teal-50 dark:bg-teal-950/40"
           />
         </Link>
-        <Link href="/dashboard/patient/records" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+<Link href="/dashboard/patient/records" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
           <StatCard
             title="JIVYYA Health ID"
             value="Active"
@@ -327,9 +335,40 @@ export function PatientPortal({ patientName }: { patientName: string }) {
         </Link>
       </div>
 
+      {/* PROMINENT MEDICAL DOCUMENT UPLOAD SECTION */}
+      <Card className="border-brand-200 dark:border-brand-800 bg-gradient-to-br from-brand-50/50 via-white to-emerald-50/50 dark:from-brand-950/20 dark:via-bg-secondary dark:to-emerald-950/20 shadow-lg">
+        <CardHeader className="pb-4 border-b border-brand-200/50 dark:border-brand-800/50 bg-transparent">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 dark:bg-brand-900/50 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold uppercase tracking-wider mb-3">
+                <FileText className="w-3.5 h-3.5" />
+                Add your medical records
+              </div>
+              <p className="text-sm text-text-secondary max-w-2xl">
+                Upload prescriptions, lab reports, scans, or discharge summaries. JIVYYA will organize them for your healthcare journey.
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-4">
+          <MedicalDocumentUploader
+            initialFiles={[]}
+            onUploadComplete={(files) => {
+              setPatientDocuments(getStoredPatientDocuments());
+            }}
+          />
+          <RecentDocuments
+            documents={patientDocuments}
+            onViewAll={() => window.location.href = "/dashboard/patient/documents"}
+            onDocumentClick={(doc) => window.location.href = `/dashboard/patient/documents/${doc.id}`}
+            maxItems={4}
+          />
+        </CardContent>
+      </Card>
+
       {/* Main Grid: Most Recent Activity Feed (Left) & Quick Actions (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="lg:col-span-3 space-y-6">
           {/* Header for Recent Activity */}
           <div className="flex items-center justify-between pb-2 border-b border-border-primary">
             <div>
@@ -679,8 +718,12 @@ export function PatientPortal({ patientName }: { patientName: string }) {
           </Card>
         </div>
 
-        {/* Right Sidebar: Pre-Consultation Intake & Quick Navigation Portals */}
-        <div className="space-y-6">
+{/* Right Sidebar: Pre-Consultation Intake, Quick Navigation & JIVYYA Assistant */}
+        <div className="space-y-6 lg:col-span-1">
+          {/* JIVYYA Assistant - Desktop */}
+          <div className="hidden lg:block">
+            <JivyyaAssistant availableDocuments={patientDocuments} />
+          </div>
           {/* Pre-Consultation Intake Action Card */}
           <Card className="border-border-primary bg-bg-secondary">
             <CardHeader>
@@ -895,7 +938,7 @@ export function PatientPortal({ patientName }: { patientName: string }) {
         )}
       </Modal>
 
-      {/* MODAL: QR Token */}
+{/* MODAL: QR Token */}
       {activeAppointment && (
         <Modal
           isOpen={checkInModalOpen}
@@ -927,6 +970,11 @@ export function PatientPortal({ patientName }: { patientName: string }) {
           </div>
         </Modal>
       )}
+
+      {/* JIVYAA Assistant - Mobile Floating Button */}
+      <div className="lg:hidden">
+        <JivyyaAssistant availableDocuments={patientDocuments} />
+      </div>
     </div>
   );
 }

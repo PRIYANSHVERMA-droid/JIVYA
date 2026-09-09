@@ -7,6 +7,8 @@ import {
   ClinicMetrics,
   StaffMember,
   AuditLog,
+  PatientDocument,
+  ExtractedMedicalData,
 } from "@/types/healthcare";
 
 // Clean, realistic zero-states for fresh installations and unonboarded clinics
@@ -324,5 +326,204 @@ export function saveStoredMedicalRecord(record: MedicalRecord): MedicalRecord[] 
     return updated;
   } catch {
     return [record];
+  }
+}
+
+// ==========================================
+// Patient Documents Mock Data & Storage
+// ==========================================
+
+const DOCUMENTS_STORAGE_KEY = "jivyya_patient_documents";
+
+const sampleExtractedData: ExtractedMedicalData = {
+  documentTitle: "Comprehensive Blood Test Report",
+  documentDate: "2026-09-06",
+  summary: "Complete blood count and basic metabolic panel results. Hemoglobin within normal range. White blood cell count slightly elevated. Platelets normal.",
+  parameters: [
+    { name: "Hemoglobin", value: "13.4", unit: "g/dL", referenceRange: "12.0 - 15.5", isAbnormal: false },
+    { name: "WBC", value: "7,200", unit: "/µL", referenceRange: "4,500 - 11,000", isAbnormal: false },
+    { name: "Platelets", value: "2.4", unit: "lakh/µL", referenceRange: "1.5 - 4.5", isAbnormal: false },
+    { name: "Glucose (Fasting)", value: "98", unit: "mg/dL", referenceRange: "70 - 100", isAbnormal: false },
+    { name: "Creatinine", value: "0.9", unit: "mg/dL", referenceRange: "0.6 - 1.2", isAbnormal: false },
+  ],
+  extractedAt: new Date("2026-09-06T14:30:00Z").toISOString(),
+  source: "uploaded_document",
+};
+
+const samplePrescriptionExtracted: ExtractedMedicalData = {
+  documentTitle: "Prescription - Telmisartan 40mg",
+  documentDate: "2026-09-02",
+  summary: "Active prescription for hypertension management.",
+  parameters: [
+    { name: "Medication", value: "Telmisartan 40mg", unit: "", referenceRange: "", isAbnormal: false },
+    { name: "Dosage", value: "40 mg", unit: "", referenceRange: "", isAbnormal: false },
+    { name: "Frequency", value: "Once daily in the morning", unit: "", referenceRange: "", isAbnormal: false },
+    { name: "Duration", value: "30 days", unit: "", referenceRange: "", isAbnormal: false },
+  ],
+  extractedAt: new Date("2026-09-02T10:00:00Z").toISOString(),
+  source: "uploaded_document",
+};
+
+export const DEFAULT_PATIENT_DOCUMENTS: PatientDocument[] = [
+  {
+    id: "DOC-1001",
+    name: "Blood_Test_Report_2026-09-06.pdf",
+    kind: "pdf",
+    mimeType: "application/pdf",
+    sizeBytes: 2457600,
+    pageCount: 4,
+    documentType: "lab_report",
+    documentTypeSource: "manual",
+    status: "processed",
+    uploadedAt: new Date("2026-09-06T14:25:00Z").toISOString(),
+    documentDate: "2026-09-06",
+    patientId: "pat-current",
+    hospitalId: "hosp-001",
+    storageUrl: "/mock-documents/blood_report.pdf",
+    thumbnailUrl: "/mock-documents/blood_report_thumb.png",
+    extractedData: sampleExtractedData,
+  },
+  {
+    id: "DOC-1002",
+    name: "Prescription_Telmisartan_2026-09-02.jpg",
+    kind: "image",
+    mimeType: "image/jpeg",
+    sizeBytes: 1843200,
+    pageCount: 1,
+    documentType: "prescription",
+    documentTypeSource: "manual",
+    status: "processed",
+    uploadedAt: new Date("2026-09-02T10:15:00Z").toISOString(),
+    documentDate: "2026-09-02",
+    patientId: "pat-current",
+    hospitalId: "hosp-001",
+    storageUrl: "/mock-documents/prescription.jpg",
+    thumbnailUrl: "/mock-documents/prescription_thumb.jpg",
+    extractedData: samplePrescriptionExtracted,
+  },
+  {
+    id: "DOC-1003",
+    name: "Chest_XRay_Report.pdf",
+    kind: "pdf",
+    mimeType: "application/pdf",
+    sizeBytes: 3145728,
+    pageCount: 2,
+    documentType: "diagnostic_report",
+    documentTypeSource: "manual",
+    status: "ready_for_review",
+    uploadedAt: new Date("2026-08-28T16:45:00Z").toISOString(),
+    documentDate: "2026-08-28",
+    patientId: "pat-current",
+    hospitalId: "hosp-001",
+    storageUrl: "/mock-documents/chest_xray.pdf",
+    thumbnailUrl: "/mock-documents/chest_xray_thumb.png",
+    extractedData: {
+      documentTitle: "Chest X-Ray Report",
+      documentDate: "2026-08-28",
+      summary: "Chest X-ray PA view. No acute cardiopulmonary abnormality. Heart size normal. Lung fields clear.",
+      parameters: [
+        { name: "Heart Size", value: "Normal", unit: "", referenceRange: "", isAbnormal: false },
+        { name: "Lung Fields", value: "Clear bilaterally", unit: "", referenceRange: "", isAbnormal: false },
+        { name: "Pleural Effusion", value: "None", unit: "", referenceRange: "", isAbnormal: false },
+      ],
+      extractedAt: new Date("2026-08-28T17:00:00Z").toISOString(),
+      source: "uploaded_document",
+    },
+  },
+  {
+    id: "DOC-1004",
+    name: "Discharge_Summary_2026-08-15.pdf",
+    kind: "pdf",
+    mimeType: "application/pdf",
+    sizeBytes: 1048576,
+    pageCount: 3,
+    documentType: "discharge_summary",
+    documentTypeSource: "auto",
+    status: "processed",
+    uploadedAt: new Date("2026-08-16T09:30:00Z").toISOString(),
+    documentDate: "2026-08-15",
+    patientId: "pat-current",
+    hospitalId: "hosp-001",
+    storageUrl: "/mock-documents/discharge_summary.pdf",
+    thumbnailUrl: "/mock-documents/discharge_thumb.png",
+    extractedData: {
+      documentTitle: "Hospital Discharge Summary",
+      documentDate: "2026-08-15",
+      summary: "Patient admitted for acute bronchitis. Treated with IV antibiotics and bronchodilators. Discharged stable on oral medications.",
+      parameters: [
+        { name: "Admission Date", value: "2026-08-10", unit: "", referenceRange: "", isAbnormal: false },
+        { name: "Discharge Date", value: "2026-08-15", unit: "", referenceRange: "", isAbnormal: false },
+        { name: "Primary Diagnosis", value: "Acute Bronchitis", unit: "", referenceRange: "", isAbnormal: false },
+        { name: "Discharge Medications", value: "Amoxicillin 500mg TID x 7 days, Salbutamol inhaler PRN", unit: "", referenceRange: "", isAbnormal: false },
+      ],
+      extractedAt: new Date("2026-08-16T09:45:00Z").toISOString(),
+      source: "uploaded_document",
+    },
+  },
+  {
+    id: "DOC-1005",
+    name: "Medical_Certificate_2026-09-08.jpg",
+    kind: "image",
+    mimeType: "image/jpeg",
+    sizeBytes: 943718,
+    pageCount: 1,
+    documentType: "medical_certificate",
+    documentTypeSource: "manual",
+    status: "needs_review",
+    uploadedAt: new Date("2026-09-08T11:20:00Z").toISOString(),
+    documentDate: "2026-09-08",
+    patientId: "pat-current",
+    hospitalId: "hosp-001",
+    storageUrl: "/mock-documents/medical_cert.jpg",
+    thumbnailUrl: "/mock-documents/medical_cert_thumb.jpg",
+    errorMessage: "Image quality low - text extraction incomplete",
+  },
+];
+
+export function getStoredPatientDocuments(): PatientDocument[] {
+  if (typeof window === "undefined") return DEFAULT_PATIENT_DOCUMENTS;
+  try {
+    const raw = localStorage.getItem(DOCUMENTS_STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(DOCUMENTS_STORAGE_KEY, JSON.stringify(DEFAULT_PATIENT_DOCUMENTS));
+      return DEFAULT_PATIENT_DOCUMENTS;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return DEFAULT_PATIENT_DOCUMENTS;
+  }
+}
+
+export function saveStoredPatientDocument(doc: PatientDocument): PatientDocument[] {
+  if (typeof window === "undefined") return [doc];
+  try {
+    const existing = getStoredPatientDocuments();
+    const updated = [doc, ...existing.filter((d) => d.id !== doc.id)];
+    localStorage.setItem(DOCUMENTS_STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [doc];
+  }
+}
+
+export function deleteStoredPatientDocument(docId: string): PatientDocument[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const existing = getStoredPatientDocuments();
+    const updated = existing.filter((d) => d.id !== docId);
+    localStorage.setItem(DOCUMENTS_STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}
+
+export function getStoredPatientDocumentById(docId: string): PatientDocument | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const documents = getStoredPatientDocuments();
+    return documents.find((d) => d.id === docId) || null;
+  } catch {
+    return null;
   }
 }

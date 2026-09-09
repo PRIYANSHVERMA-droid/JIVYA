@@ -351,4 +351,92 @@ export interface HospitalApplication {
   reviewNotes?: string;
 }
 
+// ==========================================
+// Medical Document Upload Types
+// ==========================================
+
+export type DocumentType =
+  | "prescription"
+  | "lab_report"
+  | "diagnostic_report"
+  | "discharge_summary"
+  | "medical_certificate"
+  | "other";
+
+export type DocumentFileKind = "image" | "pdf";
+
+export type DocumentProcessingStatus =
+  | "uploading"
+  | "processing"
+  | "ready_for_review"
+  | "processed"
+  | "needs_review"
+  | "failed";
+
+export interface ExtractedMedicalParameter {
+  name: string;
+  value: string;
+  unit?: string;
+  referenceRange?: string;
+  isAbnormal?: boolean;
+}
+
+export interface ExtractedMedicalData {
+  documentTitle: string;
+  documentDate?: string;
+  summary: string;
+  parameters: ExtractedMedicalParameter[];
+  extractedAt: string;
+  source: "uploaded_document" | "jivyya_summary";
+}
+
+export interface PatientDocument {
+  id: string;
+  name: string;
+  kind: DocumentFileKind;
+  mimeType: string;
+  sizeBytes: number;
+  pageCount?: number;
+  documentType?: DocumentType;
+  documentTypeSource: "auto" | "manual";
+  status: DocumentProcessingStatus;
+  uploadedAt: string;
+  documentDate?: string;
+  patientId: string;
+  hospitalId?: string;
+  storageUrl?: string;
+  thumbnailUrl?: string;
+  extractedData?: ExtractedMedicalData;
+  errorMessage?: string;
+}
+
+export interface QueuedDocumentFile {
+  id: string;
+  file: File;
+  kind: DocumentFileKind;
+  previewUrl?: string;
+  pageCount?: number;
+  documentType?: DocumentType;
+  documentTypeSource: "auto" | "manual";
+  error?: string;
+}
+
+export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
+  prescription: "Prescription",
+  lab_report: "Lab Report",
+  diagnostic_report: "Diagnostic Report",
+  discharge_summary: "Discharge Summary",
+  medical_certificate: "Medical Certificate",
+  other: "Other",
+};
+
+export const DOCUMENT_STATUS_LABELS: Record<DocumentProcessingStatus, string> = {
+  uploading: "Uploading",
+  processing: "Processing",
+  ready_for_review: "Ready for Review",
+  processed: "Processed",
+  needs_review: "Needs Review",
+  failed: "Failed",
+};
+
 
