@@ -9,7 +9,7 @@ import { PatientDocument } from "@/types/healthcare";
 import { AssistantMessage } from "@/types/assistant";
 import { assistantService } from "@/services/assistantService";
 import { INDIAN_LANGUAGES, useLanguage } from "@/context/language-context";
-import { usePrefersReducedMotion } from "@/hooks/use-capabilities";
+import { usePointerCapability, usePrefersReducedMotion } from "@/hooks/use-capabilities";
 
 interface Props { availableDocuments?: PatientDocument[]; onContinueIntake?: () => void; className?: string; }
 const quickActions = [
@@ -20,6 +20,7 @@ const quickActions = [
 export function JivyyaAssistant({ availableDocuments = [], onContinueIntake, className = "" }: Props) {
   const { language, setLanguage, currentLangOption } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
+  const { isMobile } = usePointerCapability();
   const [open, setOpen] = React.useState(false);
   const [messages, setMessages] = React.useState<AssistantMessage[]>([]);
   const [conversationId, setConversationId] = React.useState<string>();
@@ -33,6 +34,7 @@ export function JivyyaAssistant({ availableDocuments = [], onContinueIntake, cla
 
   React.useEffect(() => { endRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); }, [messages, busy, reducedMotion]);
   React.useEffect(() => { if (open && panelRef.current && !reducedMotion) animate(panelRef.current, { opacity: [0, 1], translateX: [16, 0], duration: 220, ease: "outQuad" }); }, [open, reducedMotion]);
+  React.useEffect(() => { if (!isMobile) setOpen(true); }, [isMobile]);
 
   const send = async (content = input, action?: string) => {
     if ((!content.trim() && !action) || busy) return;
