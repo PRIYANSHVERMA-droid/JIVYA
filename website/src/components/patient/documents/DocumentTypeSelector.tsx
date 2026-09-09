@@ -39,9 +39,7 @@ export function DocumentTypeSelector({
           className="w-full px-4 py-3 pr-10 bg-bg-secondary border border-border-primary rounded-xl text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-500 appearance-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           aria-label="Select document type"
         >
-          <option value="">
-            <Brain className="w-4 h-4 inline mr-1" /> Let JIVYYA identify it
-          </option>
+          <option value="">Let JIVYYA identify it</option>
           {typeOptions.map((type) => (
             <option key={type.value} value={type.value}>
               {type.label}

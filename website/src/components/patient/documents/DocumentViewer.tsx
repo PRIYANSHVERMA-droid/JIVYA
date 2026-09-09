@@ -116,12 +116,29 @@ export function DocumentViewer({
                   <p className="text-sm text-text-muted mt-1">PDF Document • {formatFileSize(document.sizeBytes)} • {document.pageCount || "?"} pages</p>
                   <div className="mt-6 flex gap-3">
                     {document.storageUrl && (
-                      <Button variant="primary" size="md" leftIcon={<Eye className="w-4 h-4" />}>
+                      <Button
+                        variant="primary"
+                        size="md"
+                        leftIcon={<Eye className="w-4 h-4" />}
+                        onClick={() => window.open(document.storageUrl!, "_blank")}
+                      >
                         Open PDF
                       </Button>
                     )}
-                    {onDownload && (
-                      <Button variant="outline" size="md" onClick={onDownload} leftIcon={<Download className="w-4 h-4" />}>
+                    {(onDownload || document.storageUrl) && (
+                      <Button
+                        variant="outline"
+                        size="md"
+                        onClick={onDownload || (() => {
+                          const a = window.document.createElement("a");
+                          a.href = document.storageUrl!;
+                          a.download = document.name;
+                          window.document.body.appendChild(a);
+                          a.click();
+                          window.document.body.removeChild(a);
+                        })}
+                        leftIcon={<Download className="w-4 h-4" />}
+                      >
                         Download
                       </Button>
                     )}

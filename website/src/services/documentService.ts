@@ -31,15 +31,20 @@ export interface DocumentUploadResult {
 }
 
 export async function validateFile(file: File): Promise<{ valid: boolean; error?: string; kind: "image" | "pdf" }> {
+  const isImageByExt = /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+  const isPdfByExt = /\.pdf$/i.test(file.name);
+  const isImage = ACCEPTED_IMAGE_TYPES.includes(file.type) || file.type.startsWith("image/") || isImageByExt;
+  const isPdf = ACCEPTED_PDF_TYPES.includes(file.type) || isPdfByExt;
+
   if (file.size > MAX_FILE_SIZE) {
-    return { valid: false, error: `This file is larger than 20 MB.`, kind: file.type.startsWith("image/") ? "image" : "pdf" };
+    return { valid: false, error: `This file is larger than 20 MB.`, kind: isImage ? "image" : "pdf" };
   }
 
-  if (ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+  if (isImage) {
     return { valid: true, kind: "image" };
   }
 
-  if (ACCEPTED_PDF_TYPES.includes(file.type)) {
+  if (isPdf) {
     return { valid: true, kind: "pdf" };
   }
 
@@ -122,13 +127,28 @@ export async function uploadMedicalDocument(
     message: "Organizing medical information...",
   });
 
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+  let dataUrl: string | undefined;
+  if (typeof window !== "undefined" && file.size < 2 * 1024 * 1024) {
+    try {
+      dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    } catch {
+      dataUrl = undefined;
+    }
+  }
+
+  const effectiveStorageUrl = dataUrl || (typeof window !== "undefined" ? URL.createObjectURL(file) : "");
+  const effectiveThumbnailUrl = kind === "image" ? effectiveStorageUrl : undefined;
 
   const newDoc: PatientDocument = {
     id: `DOC-${Date.now()}`,
     name: file.name,
     kind,
-    mimeType: file.type,
+    mimeType: file.type || (kind === "image" ? "image/jpeg" : "application/pdf"),
     sizeBytes: file.size,
     pageCount,
     documentType: documentType || "other",
@@ -138,8 +158,8 @@ export async function uploadMedicalDocument(
     documentDate: new Date().toISOString().split("T")[0],
     patientId: "pat-current",
     hospitalId: "hosp-001",
-    storageUrl: URL.createObjectURL(file),
-    thumbnailUrl: kind === "image" ? URL.createObjectURL(file) : undefined,
+    storageUrl: effectiveStorageUrl,
+    thumbnailUrl: effectiveThumbnailUrl,
     extractedData: generateMockExtractedData(file.name, kind, documentType),
   };
 

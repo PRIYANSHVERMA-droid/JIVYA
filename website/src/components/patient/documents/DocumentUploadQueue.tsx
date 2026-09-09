@@ -3,7 +3,7 @@
 import * as React from "react";
 import { X, ChevronRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { QueuedDocumentFile, DOCUMENT_TYPE_LABELS, DocumentType } from "@/types/healthcare";
+import { PatientDocument, QueuedDocumentFile, DOCUMENT_TYPE_LABELS, DocumentType } from "@/types/healthcare";
 import { DocumentPreview } from "./DocumentPreview";
 import { DocumentTypeSelector } from "./DocumentTypeSelector";
 import { DocumentProcessingStatus } from "./DocumentProcessingStatus";
@@ -19,6 +19,7 @@ interface DocumentUploadQueueProps {
   onTypeChange: (id: string, type: string) => void;
   onUpload: (files: QueuedDocumentFile[]) => Promise<void>;
   onCancel: () => void;
+  onUploadComplete?: (documents: PatientDocument[]) => void;
   isUploading?: boolean;
   className?: string;
 }
@@ -31,6 +32,7 @@ export function DocumentUploadQueue({
   onTypeChange,
   onUpload,
   onCancel,
+  onUploadComplete,
   isUploading = false,
   className = "",
 }: DocumentUploadQueueProps) {
@@ -64,6 +66,7 @@ export function DocumentUploadQueue({
 
       setCompletedFiles(successFiles);
       setFailedFiles(failedFilesList);
+      onUploadComplete?.(results.flatMap((result) => result.document ? [result.document] : []));
 
       if (failedFilesList.length === 0) {
         setState("complete");

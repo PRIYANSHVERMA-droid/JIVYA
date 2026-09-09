@@ -519,11 +519,10 @@ export function deleteStoredPatientDocument(docId: string): PatientDocument[] {
 }
 
 export function getStoredPatientDocumentById(docId: string): PatientDocument | null {
-  if (typeof window === "undefined") return null;
   try {
     const documents = getStoredPatientDocuments();
     return documents.find((d) => d.id === docId) || null;
   } catch {
-    return null;
+    return DEFAULT_PATIENT_DOCUMENTS.find((d) => d.id === docId) || null;
   }
 }

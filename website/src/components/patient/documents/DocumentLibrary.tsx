@@ -34,12 +34,14 @@ export function DocumentLibrary({
   onDocumentClick,
   onDocumentDelete,
   onDocumentRename,
+  onUploadClick,
   className = "",
 }: {
   documents: PatientDocument[];
   onDocumentClick?: (doc: PatientDocument) => void;
   onDocumentDelete?: (doc: PatientDocument) => void;
   onDocumentRename?: (doc: PatientDocument) => void;
+  onUploadClick?: () => void;
   className?: string;
 }) {
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -87,6 +89,17 @@ export function DocumentLibrary({
       onDocumentDelete?.(showDeleteConfirm);
       setShowDeleteConfirm(null);
       setSelectedDoc(null);
+    }
+  };
+
+  const handleDownload = (doc: PatientDocument) => {
+    if (doc.storageUrl) {
+      const a = document.createElement("a");
+      a.href = doc.storageUrl;
+      a.download = doc.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
   };
 
@@ -163,8 +176,8 @@ export function DocumentLibrary({
             description={searchQuery
               ? "Try adjusting your search or filters."
               : "Upload your first medical document to build your health record library."}
-            actionLabel="Upload Document"
-            onAction={() => {}}
+            actionLabel={onUploadClick ? "Upload Document" : undefined}
+            onAction={onUploadClick || (() => {})}
           />
         </div>
       ) : viewMode === "list" ? (
@@ -175,7 +188,7 @@ export function DocumentLibrary({
               document={doc}
               onClick={() => onDocumentClick?.(doc)}
               onView={() => onDocumentClick?.(doc)}
-              onDownload={() => {}}
+              onDownload={() => handleDownload(doc)}
               onRename={() => onDocumentRename?.(doc)}
               onDelete={() => handleDelete(doc)}
               compact
@@ -190,6 +203,9 @@ export function DocumentLibrary({
               document={doc}
               onClick={() => onDocumentClick?.(doc)}
               onView={() => onDocumentClick?.(doc)}
+              onDownload={() => handleDownload(doc)}
+              onRename={() => onDocumentRename?.(doc)}
+              onDelete={() => handleDelete(doc)}
             />
           ))}
         </div>

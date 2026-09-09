@@ -4,14 +4,14 @@ import * as React from "react";
 import { Upload, Camera, Image, FileText, X, ChevronLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { QueuedDocumentFile, DocumentType } from "@/types/healthcare";
+import { PatientDocument, QueuedDocumentFile, DocumentType } from "@/types/healthcare";
 import { DocumentDropzone } from "./DocumentDropzone";
 import { DocumentSourceSelector } from "./DocumentSourceSelector";
 import { DocumentUploadQueue } from "./DocumentUploadQueue";
 import { formatFileSize, getSupportedFormats, isHeicSupported } from "@/services/documentService";
 
 interface MedicalDocumentUploaderProps {
-  onUploadComplete?: (files: QueuedDocumentFile[]) => void;
+  onUploadComplete?: (documents: PatientDocument[]) => void;
   onClose?: () => void;
   initialFiles?: QueuedDocumentFile[];
   showHeader?: boolean;
@@ -78,7 +78,6 @@ export function MedicalDocumentUploader({
   };
 
   const handleDone = () => {
-    onUploadComplete?.(queuedFiles);
     onClose?.();
   };
 
@@ -101,6 +100,7 @@ export function MedicalDocumentUploader({
             onTypeChange={handleTypeChange}
             onUpload={handleUpload}
             onCancel={handleCancel}
+            onUploadComplete={onUploadComplete}
             isUploading={isUploading}
           />
         )}
@@ -187,6 +187,7 @@ export function MedicalDocumentUploader({
               onTypeChange={handleTypeChange}
               onUpload={handleUpload}
               onCancel={handleCancel}
+              onUploadComplete={onUploadComplete}
               isUploading={isUploading}
             />
           </div>
@@ -202,6 +203,7 @@ export function MedicalDocumentUploader({
               onTypeChange={handleTypeChange}
               onUpload={handleUpload}
               onCancel={handleCancel}
+              onUploadComplete={onUploadComplete}
               isUploading={true}
             />
           </div>

@@ -80,7 +80,7 @@ export function DocumentDropzone({
         ref={fileInputRef}
         type="file"
         multiple
-        accept={formats.map((f) => `.${f.toLowerCase()}`).join(",")}
+        accept=".jpg,.jpeg,.png,.pdf,.heic,.heif,image/jpeg,image/png,image/heic,application/pdf"
         onChange={handleFileSelect}
         className="hidden"
         disabled={disabled}

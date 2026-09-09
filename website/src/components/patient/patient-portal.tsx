@@ -353,14 +353,14 @@ React.useEffect(() => {
         <CardContent className="pt-4">
           <MedicalDocumentUploader
             initialFiles={[]}
-            onUploadComplete={(files) => {
+            onUploadComplete={() => {
               setPatientDocuments(getStoredPatientDocuments());
             }}
           />
           <RecentDocuments
             documents={patientDocuments}
-            onViewAll={() => window.location.href = "/dashboard/patient/documents"}
-            onDocumentClick={(doc) => window.location.href = `/dashboard/patient/documents/${doc.id}`}
+            onViewAll={() => router.push("/dashboard/patient/documents")}
+            onDocumentClick={(doc) => router.push(`/dashboard/patient/documents/${doc.id}`)}
             maxItems={4}
           />
         </CardContent>
@@ -722,7 +722,7 @@ React.useEffect(() => {
         <div className="space-y-6 lg:col-span-1">
           {/* JIVYYA Assistant - Desktop */}
           <div className="hidden lg:block">
-            <JivyyaAssistant availableDocuments={patientDocuments} />
+            <JivyyaAssistant availableDocuments={patientDocuments} onContinueIntake={() => setIntakeModalOpen(true)} />
           </div>
           {/* Pre-Consultation Intake Action Card */}
           <Card className="border-border-primary bg-bg-secondary">
@@ -973,7 +973,7 @@ React.useEffect(() => {
 
       {/* JIVYAA Assistant - Mobile Floating Button */}
       <div className="lg:hidden">
-        <JivyyaAssistant availableDocuments={patientDocuments} />
+        <JivyyaAssistant availableDocuments={patientDocuments} onContinueIntake={() => setIntakeModalOpen(true)} />
       </div>
     </div>
   );
