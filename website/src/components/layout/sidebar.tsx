@@ -23,6 +23,7 @@ import {
   Pill,
   Building2,
   Lock,
+  Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -74,6 +75,7 @@ const patientNavItems: NavItem[] = [
     { label: "My Appointments", href: "/dashboard/patient/appointments", icon: <Calendar className="w-4 h-4" /> },
     { label: "Medical Records", href: "/dashboard/patient/records", icon: <ClipboardList className="w-4 h-4" /> },
     { label: "My Documents", href: "/dashboard/patient/documents", icon: <FileText className="w-4 h-4" /> },
+    { label: "JIVYYA Assistant", href: "/dashboard/patient/assistant", icon: <Sparkles className="w-4 h-4" /> },
     { label: "Prescriptions", href: "/dashboard/patient/prescriptions", icon: <Pill className="w-4 h-4" /> },
     { label: "Lab Reports", href: "/dashboard/patient/reports", icon: <FileText className="w-4 h-4" /> },
     { label: "Security & Privacy", href: "/dashboard/patient?tab=security-privacy", icon: <Shield className="w-4 h-4" /> },
