@@ -65,16 +65,26 @@ export function EkaM1Widget({
     }
   };
 
-  // Attempt mounting official Eka Care M1Widget if loaded via SDK or window
+  // Load official Eka Care ABHA SDK and mount widget
   useEffect(() => {
     if (mountedRef.current) return;
     mountedRef.current = true;
 
-    const w = window as any;
-    try {
+    // 1. Inject Eka Care stylesheet
+    if (!document.getElementById("eka-abha-css")) {
+      const link = document.createElement("link");
+      link.id = "eka-abha-css";
+      link.rel = "stylesheet";
+      link.href = "https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/css/abha.css";
+      document.head.appendChild(link);
+    }
+
+    // 2. Helper to initialize once script is ready
+    const initEkaWidget = () => {
+      const w = window as any;
       const configPayload = {
-        clientId,
-        env,
+        containerId: "abdm-slot",
+        clientId: "ext",
         role: "mis",
         theme: {
           primary: { brand: "#6B5CE0" },
@@ -83,24 +93,56 @@ export function EkaM1Widget({
           content: { primary: "#111B31", secondary: "#4B596D", muted: "#9EA8B8", enabled: "#FFFFFF" },
           qrCodeColors: { fgColor: "#111B31", bgColor: "#FFFFFF" },
         },
+        data: {
+          clientId,
+          env,
+          flow: "login",
+        },
         onSuccess: (profile: any) => {
           processAbhaProfile(profile);
         },
+        onAppointmentBookedSuccess: (params: any) => {
+          processAbhaProfile(params);
+        },
+        onError: (err: any) => {
+          console.warn("Eka Care SDK Error:", err);
+        },
       };
 
-      if (w.EkaAbha && typeof w.EkaAbha.init === "function") {
-        w.EkaAbha.init(configPayload);
-      } else if (w.M1Widget && typeof w.M1Widget.mount === "function") {
-        w.M1Widget.mount("#abdm-slot", configPayload);
+      try {
+        if (typeof w.initAbhaApp === "function") {
+          w.initAbhaApp(configPayload);
+        } else if (w.EkaAbha && typeof w.EkaAbha.init === "function") {
+          w.EkaAbha.init(configPayload);
+        } else if (w.M1Widget && typeof w.M1Widget.mount === "function") {
+          w.M1Widget.mount("#abdm-slot", configPayload);
+        }
+      } catch (err) {
+        console.warn("Eka Care M1 initialization error:", err);
       }
-    } catch (e) {
-      console.warn("Eka Care M1 initialization error:", e);
+    };
+
+    // 3. Inject Eka Care script if not already present
+    if (!document.getElementById("eka-abha-script")) {
+      const script = document.createElement("script");
+      script.id = "eka-abha-script";
+      script.src = "https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/js/abha.js";
+      script.async = true;
+      script.onload = () => initEkaWidget();
+      document.body.appendChild(script);
+    } else {
+      initEkaWidget();
     }
 
     // Also listen for postMessage events from any embedded Eka Care iframe
     const messageListener = (event: MessageEvent) => {
-      if (event.data && (event.data.type === "EKA_ABDM_SUCCESS" || event.data.type === "ABDM_PROFILE_VERIFIED")) {
-        processAbhaProfile(event.data.profile || event.data.payload);
+      if (
+        event.data &&
+        (event.data.type === "EKA_ABDM_SUCCESS" ||
+          event.data.type === "ABDM_PROFILE_VERIFIED" ||
+          event.data.action === "ABHA_LOGIN_SUCCESS")
+      ) {
+        processAbhaProfile(event.data.profile || event.data.payload || event.data.data);
       }
     };
     window.addEventListener("message", messageListener);
