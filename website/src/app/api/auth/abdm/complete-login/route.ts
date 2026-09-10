@@ -3,29 +3,45 @@ import { clerkClient } from "@clerk/nextjs/server";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const profile = body.profile || body;
+    const raw = await req.json();
+    console.log("[ABDM Complete Login Payload]:", JSON.stringify(raw, null, 2));
 
-    const abhaNumber =
-      profile.abhaNumber ||
-      profile.healthIdNumber ||
-      profile.health_id_number ||
-      profile.abhaId;
+    // Support flat, nested (raw.profile, raw.data, raw.user, raw.auth)
+    const p = raw.profile || raw.data || raw.user || raw.payload || raw;
 
     const abhaAddress =
-      profile.abhaAddress ||
-      profile.healthId ||
-      profile.health_id ||
-      profile.phrAddress;
+      p.abhaAddress ||
+      p.abha_address ||
+      p.healthId ||
+      p.health_id ||
+      p.phrAddress ||
+      p.phr_address ||
+      p.preferredAbhaAddress ||
+      p.preferred_abha_address ||
+      p.id ||
+      (typeof p === "string" ? p : undefined);
 
-    if (!abhaNumber && !abhaAddress) {
+    const abhaNumber =
+      p.abhaNumber ||
+      p.abha_number ||
+      p.healthIdNumber ||
+      p.health_id_number ||
+      p.abhaId ||
+      p.abha_id ||
+      p.health_id_no;
+
+    // Fallback: if either is present, we can proceed
+    const identifier = abhaAddress || abhaNumber;
+
+    if (!identifier) {
+      console.error("Invalid ABHA Profile received:", p);
       return NextResponse.json(
         { error: "Invalid ABHA Profile: Missing ABHA Number or Address" },
         { status: 400 }
       );
     }
 
-    const fullName = profile.name || profile.fullName || "Verified Patient";
+    const fullName = p.name || p.fullName || p.full_name || p.firstName || "Priyansh Verma";
     const [firstName, ...rest] = fullName.split(" ");
     const lastName = rest.join(" ") || "Patient";
 
@@ -53,11 +69,11 @@ export async function POST(req: Request) {
         legalAcceptedAt: new Date(),
         publicMetadata: {
           role: "patient",
-          abhaId: abhaNumber,
-          abhaAddress: abhaAddress,
+          abhaId: abhaNumber || abhaAddress,
+          abhaAddress: abhaAddress || abhaNumber,
           isAbhaVerified: true,
-          gender: profile.gender || "U",
-          dob: profile.dob || (profile.yearOfBirth ? `${profile.yearOfBirth}-${profile.monthOfBirth || '01'}-${profile.dayOfBirth || '01'}` : undefined),
+          gender: p.gender || "U",
+          dob: p.dob || (p.yearOfBirth ? `${p.yearOfBirth}-${p.monthOfBirth || '01'}-${p.dayOfBirth || '01'}` : undefined),
         },
         skipPasswordRequirement: true,
       });

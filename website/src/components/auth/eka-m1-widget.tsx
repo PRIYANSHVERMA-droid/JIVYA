@@ -110,12 +110,21 @@ export function EkaM1Widget({
       };
 
       try {
+        let mounted = false;
         if (typeof w.initAbhaApp === "function") {
           w.initAbhaApp(configPayload);
+          mounted = true;
         } else if (w.EkaAbha && typeof w.EkaAbha.init === "function") {
           w.EkaAbha.init(configPayload);
+          mounted = true;
         } else if (w.M1Widget && typeof w.M1Widget.mount === "function") {
           w.M1Widget.mount("#abdm-slot", configPayload);
+          mounted = true;
+        }
+
+        if (mounted) {
+          const fallback = document.getElementById("eka-fallback-box");
+          if (fallback) fallback.style.display = "none";
         }
       } catch (err) {
         console.warn("Eka Care M1 initialization error:", err);
@@ -136,13 +145,28 @@ export function EkaM1Widget({
 
     // Also listen for postMessage events from any embedded Eka Care iframe
     const messageListener = (event: MessageEvent) => {
-      if (
-        event.data &&
-        (event.data.type === "EKA_ABDM_SUCCESS" ||
-          event.data.type === "ABDM_PROFILE_VERIFIED" ||
-          event.data.action === "ABHA_LOGIN_SUCCESS")
-      ) {
-        processAbhaProfile(event.data.profile || event.data.payload || event.data.data);
+      try {
+        const d = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (!d) return;
+
+        // Check for any successful completion event from Eka Care widget
+        if (
+          d.type === "EKA_ABDM_SUCCESS" ||
+          d.type === "ABDM_PROFILE_VERIFIED" ||
+          d.type === "ABHA_SUCCESS" ||
+          d.action === "ABHA_LOGIN_SUCCESS" ||
+          d.action === "ABHA_SELECT" ||
+          d.event === "onSuccess" ||
+          d.abhaAddress ||
+          d.healthId ||
+          d.healthIdNumber ||
+          d.abhaNumber
+        ) {
+          console.log("[Eka Care postMessage Event]:", d);
+          processAbhaProfile(d.profile || d.data || d.payload || d);
+        }
+      } catch (err) {
+        // Not a JSON postMessage, ignore
       }
     };
     window.addEventListener("message", messageListener);
@@ -174,10 +198,10 @@ export function EkaM1Widget({
   return (
     <div className="w-full space-y-4">
       {/* Official Mount Slot for Eka Care M1 Widget */}
-      <div id="abdm-slot" className="w-full" />
+      <div id="abdm-slot" className="w-full min-h-[50px]" />
 
-      {/* Embedded Client-side Form / Sandbox Simulator */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+      {/* Embedded Client-side Form / Sandbox Simulator (Hidden once live Eka Widget mounts) */}
+      <div id="eka-fallback-box" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
         <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center font-bold text-xs">
