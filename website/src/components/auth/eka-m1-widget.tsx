@@ -54,7 +54,7 @@ export function EkaM1Widget({
       if (signInResult.status === "complete") {
         await clerk.setActive({ session: signInResult.createdSessionId });
         setStatus("success");
-        router.replace(onSuccessRedirect);
+        window.location.href = onSuccessRedirect;
       } else {
         throw new Error("Clerk authentication did not complete");
       }
