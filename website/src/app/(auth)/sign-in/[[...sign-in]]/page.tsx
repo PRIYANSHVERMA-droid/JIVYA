@@ -1,19 +1,21 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SignIn, useAuth } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck, CreditCard, UserCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { useTheme } from "@/context/theme-context";
+import { EkaM1Widget } from "@/components/auth/eka-m1-widget";
 
 export default function SignInPage() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
   const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
+  const [authMethod, setAuthMethod] = useState<"clerk" | "abha">("clerk");
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
@@ -42,7 +44,8 @@ export default function SignInPage() {
           height={56}
           className="mx-auto mb-3 rounded-2xl object-contain shadow-card"
           priority
-        sizes="56px" />
+          sizes="56px"
+        />
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
           Sign In to JIVYYA
         </h1>
@@ -51,8 +54,42 @@ export default function SignInPage() {
         </p>
       </div>
 
+      {/* Auth Method Selector */}
+      <div className="w-full max-w-md mb-4 grid grid-cols-2 p-1 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300/60 dark:border-slate-700/60 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => setAuthMethod("clerk")}
+          className={`py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition ${
+            authMethod === "clerk"
+              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+          }`}
+        >
+          <UserCheck className="w-3.5 h-3.5" />
+          <span>Doctor / Staff</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setAuthMethod("abha")}
+          className={`py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition ${
+            authMethod === "abha"
+              ? "bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 shadow-sm"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+          }`}
+        >
+          <CreditCard className="w-3.5 h-3.5" />
+          <span>Patient (ABHA)</span>
+        </button>
+      </div>
+
       <div className="w-full max-w-md">
-        <SignIn
+        {authMethod === "abha" ? (
+          <EkaM1Widget
+            clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
+            env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
+          />
+        ) : (
+          <SignIn
           fallbackRedirectUrl="/dashboard"
           signUpFallbackRedirectUrl="/dashboard"
           appearance={{
@@ -89,6 +126,7 @@ export default function SignInPage() {
             },
           }}
         />
+        )}
       </div>
 
       <div className="mt-8 flex items-center gap-2 text-xs text-text-muted">

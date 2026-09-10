@@ -1,14 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Upload, Camera, Image, FileText, X, ChevronLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { PatientDocument, QueuedDocumentFile, DocumentType } from "@/types/healthcare";
 import { DocumentDropzone } from "./DocumentDropzone";
 import { DocumentSourceSelector } from "./DocumentSourceSelector";
 import { DocumentUploadQueue } from "./DocumentUploadQueue";
-import { formatFileSize, getSupportedFormats, isHeicSupported } from "@/services/documentService";
+import { getSupportedFormats } from "@/services/documentService";
 
 interface MedicalDocumentUploaderProps {
   onUploadComplete?: (documents: PatientDocument[]) => void;
@@ -77,10 +77,6 @@ export function MedicalDocumentUploader({
     onClose?.();
   };
 
-  const handleDone = () => {
-    onClose?.();
-  };
-
   const formats = getSupportedFormats();
 
   if (compact) {
@@ -130,15 +126,13 @@ export function MedicalDocumentUploader({
 
       <CardContent className={showHeader ? "pt-0" : ""}>
         {state === "select" && (
-          <div className="space-y-6 animate-in fade-in duration-300">
-            <DocumentDropzone
-              onFilesSelected={handleFilesSelected}
-              queuedFiles={queuedFiles}
-              disabled={isUploading}
-            />
+          <div className="space-y-5 animate-in fade-in duration-300">
+            <div className="hidden sm:block"><DocumentDropzone onFilesSelected={handleFilesSelected} queuedFiles={queuedFiles} disabled={isUploading} /></div>
 
-            <div className="border-t border-border-primary pt-6">
-              <h4 className="text-sm font-semibold text-text-secondary mb-3">Or choose how to add documents</h4>
+            <div className="sm:mt-5 sm:border-t sm:border-border-primary sm:pt-5">
+              <p className="mb-2.5 text-xs font-medium text-text-muted sm:hidden">
+                Add a document from your camera, gallery, or files.
+              </p>
               <DocumentSourceSelector
                 onTakePhoto={() => {
                   const input = document.createElement("input");
@@ -169,7 +163,7 @@ export function MedicalDocumentUploader({
               />
             </div>
 
-            <div className="p-3 bg-bg-tertiary/50 rounded-xl border border-border-primary">
+            <div className="rounded-xl border border-border-primary bg-bg-tertiary/50 p-3">
               <p className="text-[11px] text-text-muted text-center">
                 Supported formats: {formats.join(", ")} • Maximum 20 MB per file • Your documents are encrypted and private
               </p>

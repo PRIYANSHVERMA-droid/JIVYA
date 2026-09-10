@@ -52,6 +52,20 @@ export function usePrefersReducedMotion() {
   return prefersReduced;
 }
 
+export function useMediaQuery(query: string) {
+  const [matches, setMatches] = React.useState(false);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [query]);
+
+  return matches;
+}
+
 export function useIsVisible(options?: IntersectionObserverInit) {
   const [isVisible, setIsVisible] = React.useState(false);
   const ref = React.useRef<HTMLElement>(null);

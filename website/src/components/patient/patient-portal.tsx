@@ -4,29 +4,19 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  HeartPulse,
   Calendar,
   ClipboardList,
   Pill,
   FileText,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
   Plus,
-  Download,
   QrCode,
   ChevronRight,
   ShieldCheck,
-  Building2,
-  Stethoscope,
   Eye,
   Info,
   XCircle,
-  AlertTriangle,
   ArrowRight,
   ExternalLink,
-  MessageSquare,
-  Sparkles,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -167,7 +157,7 @@ React.useEffect(() => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Cancellation Notice Banner */}
       {cancelNotice && (
         <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between text-xs text-rose-950 animate-in fade-in">
@@ -185,40 +175,42 @@ React.useEffect(() => {
         </div>
       )}
 
-      {/* Welcome Banner */}
-      <div className="p-6 sm:p-8 bg-gradient-to-r from-emerald-600 via-teal-700 to-cyan-800 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Patient Identity Card */}
+      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-clinical-700 p-5 text-white shadow-card sm:p-6 md:flex-row md:items-center">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 text-xs font-semibold uppercase tracking-wider mb-3">
-            <CheckCircle2 className="w-3.5 h-3.5" /> Patient Identity Verified &bull; MRN #PAT-NEW
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-brand-100">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Patient Identity Verified &bull; MRN #PAT-NEW
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">
             Hello, {patientName}
           </h1>
-          <p className="text-emerald-100 text-xs sm:text-sm mt-1 max-w-xl">
-            Welcome to your personal JIVYYA health portal. Complete your clinical health assessment, view your appointment schedule, and access electronic prescriptions.
+          <p className="mt-1 max-w-xl text-sm text-brand-100">
+            Complete your health assessment, view appointments, and manage your medical records.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           {activeAppointment && (
             <Button
               variant="outline"
               size="md"
-              className="bg-white/15 hover:bg-white/25 active:scale-[0.98] text-white border-white/20"
+              className="border-white/25 bg-white/10 text-white hover:bg-white/20"
               onClick={() => setCheckInModalOpen(true)}
-              leftIcon={<QrCode className="w-4 h-4" />}
+              leftIcon={<QrCode className="h-4 w-4" />}
             >
               Digital Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
             </Button>
           )}
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="md"
             onClick={() => setIntakeModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 active:scale-[0.98] active:bg-emerald-100 text-emerald-950 font-extrabold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer border border-emerald-100"
+            leftIcon={<Plus className="h-4 w-4" />}
+            className="bg-white text-brand-700 shadow-sm hover:bg-brand-50"
           >
-            <Plus className="w-4 h-4 text-emerald-700 stroke-[2.5]" />
-            <span className="text-emerald-950 font-extrabold">Start Health Intake &amp; Book Visit</span>
-          </button>
+            Start Health Intake &amp; Book Visit
+          </Button>
         </div>
       </div>
 
@@ -272,23 +264,23 @@ React.useEffect(() => {
           </div>
         </div>
       ) : (
-        <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-border-primary bg-bg-secondary p-4 shadow-subtle sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
-              <Info className="w-4 h-4" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-info-light text-info">
+              <Info className="h-4 w-4" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-text-primary">No Consultation in Progress</h4>
-              <p className="text-xs text-text-muted mt-0.5">
-                Before booking your appointment, please complete our 15-question pre-consultation health assessment.
+              <h4 className="text-sm font-semibold text-text-primary">No consultation in progress</h4>
+              <p className="mt-0.5 text-xs text-text-muted">
+                Complete your pre-consultation assessment before booking your visit.
               </p>
             </div>
           </div>
           <Button
-            variant="outline"
+            variant="tertiary"
             size="sm"
             onClick={() => setIntakeModalOpen(true)}
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
           >
             Start Pre-Consultation Assessment
           </Button>
@@ -296,7 +288,7 @@ React.useEffect(() => {
       )}
 
       {/* KPI Stats Cards - with direct click to dedicated pages */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         <Link href="/dashboard/patient/prescriptions" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
           <StatCard
             title="Active Prescriptions"
@@ -335,23 +327,20 @@ React.useEffect(() => {
         </Link>
       </div>
 
-      {/* PROMINENT MEDICAL DOCUMENT UPLOAD SECTION */}
-      <Card className="border-brand-200 dark:border-brand-800 bg-gradient-to-br from-brand-50/50 via-white to-emerald-50/50 dark:from-brand-950/20 dark:via-bg-secondary dark:to-emerald-950/20 shadow-lg">
-        <CardHeader className="pb-4 border-b border-brand-200/50 dark:border-brand-800/50 bg-transparent">
+      {/* MEDICAL DOCUMENT UPLOAD SECTION */}
+      <Card className="border-border-primary bg-bg-secondary shadow-card">
+        <CardHeader className="pb-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 dark:bg-brand-900/50 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold uppercase tracking-wider mb-3">
-                <FileText className="w-3.5 h-3.5" />
-                Add your medical records
-              </div>
-              <p className="text-sm text-text-secondary max-w-2xl">
+              <h2 className="text-base font-bold text-text-primary">Add your medical records</h2>
+              <p className="mt-0.5 text-sm text-text-secondary max-w-2xl">
                 Upload prescriptions, lab reports, scans, or discharge summaries. JIVYYA will organize them for your healthcare journey.
               </p>
             </div>
           </div>
         </CardHeader>
         <CardContent className="pt-4">
-          <MedicalDocumentUploader
+          <MedicalDocumentUploader showHeader={false}
             initialFiles={[]}
             onUploadComplete={() => {
               setPatientDocuments(getStoredPatientDocuments());
@@ -366,9 +355,9 @@ React.useEffect(() => {
         </CardContent>
       </Card>
 
-      {/* Main Grid: Most Recent Activity Feed (Left) & Quick Actions (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <div className="lg:col-span-3 space-y-6">
+      {/* Two-column layout: main content + persistent assistant rail */}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+        <div className="min-w-0 flex-1 space-y-6">
           {/* Header for Recent Activity */}
           <div className="flex items-center justify-between pb-2 border-b border-border-primary">
             <div>
@@ -716,15 +705,8 @@ React.useEffect(() => {
               )}
             </CardContent>
           </Card>
-        </div>
 
-{/* Right Sidebar: Pre-Consultation Intake, Quick Navigation & JIVYYA Assistant */}
-        <div className="space-y-6 lg:col-span-1">
-          {/* JIVYYA Assistant - Desktop */}
-          <div className="hidden lg:block">
-            <JivyyaAssistant availableDocuments={patientDocuments} onContinueIntake={() => setIntakeModalOpen(true)} />
-          </div>
-          {/* Pre-Consultation Intake Action Card */}
+          {/* Pre-Consultation Intake */}
           <Card className="border-border-primary bg-bg-secondary">
             <CardHeader>
               <CardTitle className="text-sm font-bold">Pre-Consultation Intake</CardTitle>
@@ -752,90 +734,98 @@ React.useEffect(() => {
             </CardContent>
           </Card>
 
-          {/* Quick Access Feature Portals */}
-          <Card className="border-border-primary bg-bg-secondary">
-            <CardHeader>
-              <CardTitle className="text-sm font-bold">Dedicated Feature Portals</CardTitle>
-              <CardDescription className="text-xs">Explore full standalone views</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Link
-                href="/dashboard/patient/appointments"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center">
-                    <Calendar className="w-3.5 h-3.5" />
+          {/* Feature portals & compliance */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Card className="border-border-primary bg-bg-secondary">
+              <CardHeader>
+                <CardTitle className="text-sm font-bold">Dedicated Feature Portals</CardTitle>
+                <CardDescription className="text-xs">Explore full standalone views</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link
+                  href="/dashboard/patient/appointments"
+                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center">
+                      <Calendar className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-text-primary">Appointments Roster</p>
+                      <p className="text-[11px] text-text-muted">{appointments.length} total visits recorded</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-text-primary">Appointments Roster</p>
-                    <p className="text-[11px] text-text-muted">{appointments.length} total visits recorded</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-              </Link>
+                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
+                </Link>
 
-              <Link
-                href="/dashboard/patient/prescriptions"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                    <Pill className="w-3.5 h-3.5" />
+                <Link
+                  href="/dashboard/patient/prescriptions"
+                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                      <Pill className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-text-primary">Digital Prescriptions (Rx)</p>
+                      <p className="text-[11px] text-text-muted">{prescriptions.length} active / prior orders</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-text-primary">Digital Prescriptions (Rx)</p>
-                    <p className="text-[11px] text-text-muted">{prescriptions.length} active / prior orders</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-              </Link>
+                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
+                </Link>
 
-              <Link
-                href="/dashboard/patient/reports"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center">
-                    <FileText className="w-3.5 h-3.5" />
+                <Link
+                  href="/dashboard/patient/reports"
+                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center">
+                      <FileText className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-text-primary">Lab &amp; Diagnostic Reports</p>
+                      <p className="text-[11px] text-text-muted">{diagnosticReports.length} reports available</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-text-primary">Lab &amp; Diagnostic Reports</p>
-                    <p className="text-[11px] text-text-muted">{diagnosticReports.length} reports available</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-              </Link>
+                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
+                </Link>
 
-              <Link
-                href="/dashboard/patient/records"
-                className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center">
-                    <ClipboardList className="w-3.5 h-3.5" />
+                <Link
+                  href="/dashboard/patient/records"
+                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center">
+                      <ClipboardList className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-text-primary">Longitudinal EHR History</p>
+                      <p className="text-[11px] text-text-muted">{medicalRecords.length} clinical encounter notes</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-text-primary">Longitudinal EHR History</p>
-                    <p className="text-[11px] text-text-muted">{medicalRecords.length} clinical encounter notes</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-              </Link>
-            </CardContent>
-          </Card>
+                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
+                </Link>
+              </CardContent>
+            </Card>
 
-          {/* Compliance & Standards Card */}
-          <div className="p-4 rounded-2xl border border-border-primary bg-bg-secondary text-xs text-text-muted space-y-2">
-            <div className="flex items-center gap-2 font-bold text-text-primary">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>JIVYYA Care Standards</span>
+            <div className="p-4 rounded-2xl border border-border-primary bg-bg-secondary text-xs text-text-muted space-y-2">
+              <div className="flex items-center gap-2 font-bold text-text-primary">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>JIVYYA Care Standards</span>
+              </div>
+              <p className="text-[11px] text-text-secondary leading-relaxed">
+                All digital tokens, triage indicators, and prescriptions are end-to-end encrypted in accordance with ABDM Level-2 and HIPAA RBAC security guidelines.
+              </p>
             </div>
-            <p className="text-[11px] text-text-secondary leading-relaxed">
-              All digital tokens, triage indicators, and prescriptions are end-to-end encrypted in accordance with ABDM Level-2 and HIPAA RBAC security guidelines.
-            </p>
           </div>
         </div>
+
+        {/* Persistent assistant rail */}
+        <aside className="hidden w-[380px] shrink-0 lg:block">
+          <div className="sticky top-24 h-[calc(100dvh-7rem)]">
+            <JivyyaAssistant availableDocuments={patientDocuments} onContinueIntake={() => setIntakeModalOpen(true)} />
+          </div>
+        </aside>
       </div>
 
       {/* MODAL: 15-Question Clinical Health Intake Assessment Form */}
@@ -978,8 +968,6 @@ React.useEffect(() => {
     </div>
   );
 }
-
-
 
 
 

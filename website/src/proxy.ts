@@ -14,6 +14,8 @@ const isPublicRoute = createRouteMatcher([
   "/sign-up(.*)",
   "/unauthorized(.*)",
   "/api/webhooks/clerk(.*)",
+  "/api/auth/abdm(.*)",
+  "/api/abdm/webhook(.*)",
   "/api/platform(.*)",
   "/api/support(.*)",
   "/api/contact(.*)",

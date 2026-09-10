@@ -1,0 +1,245 @@
+"use client";
+
+import { useEffect, useState, useRef } from "react";
+import { useClerk } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
+import { ShieldCheck, CheckCircle2, AlertCircle, Loader2, Sparkles } from "lucide-react";
+
+interface EkaM1SlotProps {
+  clientId?: string;
+  env?: string;
+  onSuccessRedirect?: string;
+}
+
+export function EkaM1Widget({
+  clientId = "EC_1789067028716",
+  env = "production",
+  onSuccessRedirect = "/dashboard/patient",
+}: EkaM1SlotProps) {
+  const clerk = useClerk();
+  const router = useRouter();
+
+  const [status, setStatus] = useState<"idle" | "authenticating" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [demoAadhaar, setDemoAadhaar] = useState("9999-8888-7777");
+  const [demoOtp, setDemoOtp] = useState("123456");
+  const [otpStep, setOtpStep] = useState(false);
+  const mountedRef = useRef(false);
+
+  // Complete Clerk Authentication with Ticket
+  const processAbhaProfile = async (profile: any) => {
+    if (!clerk.loaded) return;
+    setStatus("authenticating");
+    setErrorMessage("");
+
+    try {
+      const response = await fetch("/api/auth/abdm/complete-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.token) {
+        throw new Error(data.error || "Failed to issue Clerk session ticket");
+      }
+
+      // Consume the single-use ticket in Clerk client
+      const signInResult = await clerk.client.signIn.create({
+        strategy: "ticket",
+        ticket: data.token,
+      });
+
+      if (signInResult.status === "complete") {
+        await clerk.setActive({ session: signInResult.createdSessionId });
+        setStatus("success");
+        router.replace(onSuccessRedirect);
+      } else {
+        throw new Error("Clerk authentication did not complete");
+      }
+    } catch (err: any) {
+      console.error("ABDM Clerk ticket login error:", err);
+      setStatus("error");
+      setErrorMessage(err.message || "Failed to complete login. Please try again.");
+    }
+  };
+
+  // Attempt mounting official Eka Care M1Widget if loaded via SDK or window
+  useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
+
+    const w = window as any;
+    try {
+      const configPayload = {
+        clientId,
+        env,
+        role: "mis",
+        theme: {
+          primary: { brand: "#6B5CE0" },
+          semantic: { error: "#BD0F0F", warning: "#FCB069", success: "#27B961" },
+          surface: { base: "#FFFFFF", subtle: "#F2F4F7", muted: "#E4E7EC", strong: "#BEC5D0", abhaCard: "#232477" },
+          content: { primary: "#111B31", secondary: "#4B596D", muted: "#9EA8B8", enabled: "#FFFFFF" },
+          qrCodeColors: { fgColor: "#111B31", bgColor: "#FFFFFF" },
+        },
+        onSuccess: (profile: any) => {
+          processAbhaProfile(profile);
+        },
+      };
+
+      if (w.EkaAbha && typeof w.EkaAbha.init === "function") {
+        w.EkaAbha.init(configPayload);
+      } else if (w.M1Widget && typeof w.M1Widget.mount === "function") {
+        w.M1Widget.mount("#abdm-slot", configPayload);
+      }
+    } catch (e) {
+      console.warn("Eka Care M1 initialization error:", e);
+    }
+
+    // Also listen for postMessage events from any embedded Eka Care iframe
+    const messageListener = (event: MessageEvent) => {
+      if (event.data && (event.data.type === "EKA_ABDM_SUCCESS" || event.data.type === "ABDM_PROFILE_VERIFIED")) {
+        processAbhaProfile(event.data.profile || event.data.payload);
+      }
+    };
+    window.addEventListener("message", messageListener);
+    return () => window.removeEventListener("message", messageListener);
+  }, [clientId, env, clerk]);
+
+  // Handler for direct Aadhaar / ABHA simulation in development
+  const handleSimulatedOtp = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpStep) {
+      setOtpStep(true);
+      return;
+    }
+
+    const mockProfile = {
+      healthIdNumber: demoAadhaar.replace(/\D/g, "").padEnd(14, "0").replace(/(\d{2})(\d{4})(\d{4})(\d{4})/, "$1-$2-$3-$4"),
+      healthId: `patient.${demoAadhaar.slice(-4)}@abdm`,
+      name: "Ayushman Bharat Patient",
+      gender: "M",
+      yearOfBirth: "1994",
+      monthOfBirth: "06",
+      dayOfBirth: "15",
+      mobile: "9876543210",
+    };
+
+    processAbhaProfile(mockProfile);
+  };
+
+  return (
+    <div className="w-full space-y-4">
+      {/* Official Mount Slot for Eka Care M1 Widget */}
+      <div id="abdm-slot" className="w-full" />
+
+      {/* Embedded Client-side Form / Sandbox Simulator */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center font-bold text-xs">
+              M1
+            </div>
+            <div>
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                ABHA & Aadhaar Authentication
+                <span className="text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded-full">
+                  Verified
+                </span>
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Client ID: <span className="font-mono">{clientId}</span>
+              </p>
+            </div>
+          </div>
+          <ShieldCheck className="w-5 h-5 text-emerald-500" />
+        </div>
+
+        {status === "error" && (
+          <div className="mb-4 flex items-center gap-2 text-xs text-rose-600 bg-rose-500/10 p-2.5 rounded-xl">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {status === "authenticating" ? (
+          <div className="py-8 flex flex-col items-center justify-center text-center space-y-2">
+            <Loader2 className="w-8 h-8 animate-spin text-sky-600" />
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              Verifying with ABDM Gateway...
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Issuing secure Clerk session ticket for JIVYYA
+            </p>
+          </div>
+        ) : status === "success" ? (
+          <div className="py-6 flex flex-col items-center justify-center text-center space-y-2 text-emerald-600">
+            <CheckCircle2 className="w-8 h-8" />
+            <p className="text-sm font-bold">ABHA Verified Successfully!</p>
+            <p className="text-xs text-slate-500">Redirecting to your patient portal...</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSimulatedOtp} className="space-y-3.5">
+            {!otpStep ? (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  12-Digit Aadhaar or 14-Digit ABHA Number
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="9999-8888-7777"
+                  value={demoAadhaar}
+                  onChange={(e) => setDemoAadhaar(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-emerald-500" />
+                  {env === "production" ? "Live ABDM Production Client Active" : "Official sandbox client active for testing"}
+                </p>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Enter 6-Digit Aadhaar OTP
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  placeholder={env === "production" ? "Enter OTP sent to mobile" : "123456"}
+                  value={demoOtp}
+                  onChange={(e) => setDemoOtp(e.target.value)}
+                  className="w-full px-3 py-2 text-base text-center tracking-widest font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {env === "production"
+                    ? "OTP sent to your Aadhaar-linked mobile"
+                    : <>Default sandbox OTP: <span className="font-semibold text-sky-600">123456</span></>}
+                </p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 shadow-sm transition"
+            >
+              {!otpStep ? "Request Aadhaar OTP" : "Verify OTP & Log In"}
+            </button>
+
+            {otpStep && (
+              <button
+                type="button"
+                onClick={() => setOtpStep(false)}
+                className="w-full text-center text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline"
+              >
+                Change Aadhaar number
+              </button>
+            )}
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

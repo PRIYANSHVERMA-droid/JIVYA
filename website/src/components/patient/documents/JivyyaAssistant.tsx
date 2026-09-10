@@ -3,25 +3,55 @@
 import * as React from "react";
 import Link from "next/link";
 import { animate } from "animejs";
-import { AlertTriangle, Calendar, FileText, HeartPulse, Languages, Mic, Paperclip, Send, Sparkles, Volume2, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  FileText,
+  HeartPulse,
+  Languages,
+  Mic,
+  Paperclip,
+  Send,
+  Sparkles,
+  X,
+  Stethoscope,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedicalDocumentUploader } from "./MedicalDocumentUploader";
 import { PatientDocument } from "@/types/healthcare";
 import { AssistantMessage } from "@/types/assistant";
 import { assistantService } from "@/services/assistantService";
 import { INDIAN_LANGUAGES, useLanguage } from "@/context/language-context";
-import { usePointerCapability, usePrefersReducedMotion } from "@/hooks/use-capabilities";
+import { usePrefersReducedMotion, useMediaQuery } from "@/hooks/use-capabilities";
 
-interface Props { availableDocuments?: PatientDocument[]; onContinueIntake?: () => void; className?: string; fullPage?: boolean; }
+interface Props {
+  availableDocuments?: PatientDocument[];
+  onContinueIntake?: () => void;
+  className?: string;
+  fullPage?: boolean;
+}
+
 const quickActions = [
-  { label: "Tell me my symptoms", icon: HeartPulse }, { label: "Explain my report", icon: FileText },
-  { label: "Summarize my documents", icon: Sparkles }, { label: "Prepare for my appointment", icon: Calendar },
+  { label: "Tell me my symptoms", icon: HeartPulse },
+  { label: "Explain my report", icon: FileText },
+  { label: "Summarize my documents", icon: Sparkles },
+  { label: "Prepare for my appointment", icon: Calendar },
+  { label: "Help me ask my doctor", icon: Stethoscope },
 ];
 
-export function JivyyaAssistant({ availableDocuments = [], onContinueIntake, className = "", fullPage = false }: Props) {
+const isAskableDoc = (document: PatientDocument) =>
+  document.status === "ready_for_review" || document.status === "processed";
+
+export function JivyyaAssistant({
+  availableDocuments = [],
+  onContinueIntake,
+  className = "",
+  fullPage = false,
+}: Props) {
   const { language, setLanguage, currentLangOption } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
-  const { isMobile } = usePointerCapability();
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+
   const [open, setOpen] = React.useState(false);
   const [messages, setMessages] = React.useState<AssistantMessage[]>([]);
   const [conversationId, setConversationId] = React.useState<string>();
@@ -30,30 +60,448 @@ export function JivyyaAssistant({ availableDocuments = [], onContinueIntake, cla
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string>();
   const [showUploader, setShowUploader] = React.useState(false);
-  const panelRef = React.useRef<HTMLDivElement>(null);
-  const endRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => { endRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); }, [messages, busy, reducedMotion]);
-  React.useEffect(() => { if (open && panelRef.current && !reducedMotion) animate(panelRef.current, { opacity: [0, 1], translateX: [16, 0], duration: 220, ease: "outQuad" }); }, [open, reducedMotion]);
-  React.useEffect(() => { if (fullPage || !isMobile) setOpen(true); }, [fullPage, isMobile]);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const launcherRef = React.useRef<HTMLButtonElement>(null);
+  const endRef = React.useRef<HTMLDivElement>(null);
+  const inputRef = React.useRef<HTMLTextAreaElement>(null);
+
+  const isFullScreen = !isDesktop && !fullPage;
+
+  React.useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+  }, [messages, busy, reducedMotion]);
+
+  React.useEffect(() => {
+    if (open && panelRef.current && !reducedMotion) {
+      const params = {
+        opacity: [0, 1],
+        ...(isFullScreen ? { translateY: [12, 0] } : { translateX: [16, 0] }),
+        duration: 220,
+        ease: "outQuad",
+      } as Parameters<typeof animate>[1];
+      animate(panelRef.current, params);
+    }
+    if (!open) launcherRef.current?.focus();
+  }, [open, reducedMotion, isFullScreen]);
+
+  React.useEffect(() => {
+    if (fullPage || isDesktop) setOpen(true);
+  }, [fullPage, isDesktop]);
+
+  React.useEffect(() => {
+    if (!open || !isFullScreen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [open, isFullScreen]);
 
   const send = async (content = input, action?: string) => {
     if ((!content.trim() && !action) || busy) return;
-    const optimistic: AssistantMessage = { id: `local-${Date.now()}`, role: "patient", content: content.trim() || action || "", createdAt: new Date().toISOString(), documents: selectedDocs };
-    setMessages((current) => [...current, optimistic]); setInput(""); setBusy(true); setError(undefined);
+    const optimistic: AssistantMessage = {
+      id: `local-${Date.now()}`,
+      role: "patient",
+      content: content.trim() || action || "",
+      createdAt: new Date().toISOString(),
+      documents: selectedDocs,
+    };
+    setMessages((current) => [...current, optimistic]);
+    setInput("");
+    setBusy(true);
+    setError(undefined);
     try {
-      const result = await assistantService.sendMessage({ conversationId, content: content.trim() || action || "", documentIds: selectedDocs.map((document) => document.id), language, action });
-      setConversationId(result.conversationId); setMessages((current) => [...current, result.message]); setSelectedDocs([]);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "JIVYYA Assistant is temporarily unavailable."); }
-    finally { setBusy(false); }
+      const result = await assistantService.sendMessage({
+        conversationId,
+        content: content.trim() || action || "",
+        documentIds: selectedDocs.map((document) => document.id),
+        language,
+        action,
+      });
+      setConversationId(result.conversationId);
+      setMessages((current) => [...current, result.message]);
+      setSelectedDocs([]);
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "JIVYYA Assistant is temporarily unavailable."
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
-  if (!open) return <button onClick={() => setOpen(true)} className="fixed bottom-5 right-5 z-40 flex min-h-14 items-center gap-2 rounded-2xl bg-brand-600 px-4 text-sm font-bold text-white shadow-card transition hover:bg-brand-700 lg:hidden" aria-label="Open JIVYYA Assistant"><Sparkles className="h-5 w-5" />JIVYYA Assistant</button>;
-  return <div ref={panelRef} className={`flex ${fullPage ? "h-[calc(100dvh-12rem)] min-h-[620px]" : "h-[min(720px,calc(100dvh-7rem))] lg:h-[calc(100dvh-9rem)]"} flex-col overflow-hidden rounded-2xl border border-border-primary bg-bg-elevated shadow-card ${className}`}>
-    <header className="flex items-center justify-between gap-3 border-b border-border-primary p-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><Sparkles className="h-5 w-5" /></div><div className="min-w-0"><h2 className="text-sm font-bold leading-tight">JIVYYA Assistant</h2><p className="text-xs text-text-muted">Health information and visit support</p></div></div><div className="flex shrink-0 items-center gap-1">{!fullPage && <Link href="/dashboard/patient/assistant" className="hidden rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 lg:block">Open chat</Link>}<Languages className="h-4 w-4 text-text-muted" /><select value={language} onChange={(event) => setLanguage(event.target.value as typeof language)} className="w-20 bg-transparent text-xs text-text-secondary" aria-label="Assistant language">{INDIAN_LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</select><Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close assistant"><X className="h-5 w-5" /></Button></div></header>
-    <div className="flex-1 space-y-4 overflow-y-auto p-4"><div className="rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-sm text-brand-950">Hi! 👋<br />I can help you prepare for your healthcare visit.<p className="mt-1 text-xs text-brand-800">Tell me what you need help with.</p></div>{messages.length === 0 && <div className="flex min-h-44 flex-col justify-center"><p className="mb-3 text-xs font-medium text-text-secondary">Choose a topic to begin</p><div className="flex flex-wrap gap-2">{quickActions.map((item) => <Button key={item.label} variant="outline" size="sm" onClick={() => send(item.label, item.label)} leftIcon={<item.icon className="h-3.5 w-3.5" />}>{item.label}</Button>)}</div></div>}{messages.map((message) => <div key={message.id} className={`flex ${message.role === "patient" ? "justify-end" : "justify-start"}`}><div className={`max-w-[86%] rounded-xl px-3 py-2.5 text-sm ${message.role === "patient" ? "bg-brand-600 text-white" : "border border-border-primary bg-bg-secondary text-text-primary"}`}><p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>{message.documents?.map((document) => <div key={document.id} className="mt-2 flex items-center gap-2 rounded-lg border border-border-primary bg-bg-elevated p-2 text-xs text-text-secondary"><FileText className="h-4 w-4 text-brand-600" />{document.name}</div>)}{message.safetySignal && <div className="mt-3 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950"><AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" /><div><strong>{message.safetySignal.title}</strong><p className="mt-0.5">{message.safetySignal.message}</p></div></div>}{message.actions?.length ? <div className="mt-3 flex flex-wrap gap-2">{message.actions.map((item) => <Button key={item.id} variant="outline" size="sm" onClick={() => item.id === "continue_intake" ? onContinueIntake?.() : send(item.label, item.id)}>{item.label}</Button>)}</div> : null}{message.audioUrl ? <audio className="mt-2 h-8 max-w-full" controls src={message.audioUrl}><Volume2 className="h-4 w-4" /></audio> : null}</div></div>)}{busy && <div className="inline-flex items-center gap-1 rounded-xl border border-border-primary bg-bg-secondary px-3 py-2 text-xs text-text-muted"><span className="animate-bounce">●</span><span className="animate-bounce [animation-delay:120ms]">●</span><span className="animate-bounce [animation-delay:240ms]">●</span></div>}{error && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">{error}<p className="mt-1 text-amber-800">You can still upload documents and continue your healthcare journey.</p></div>}<div ref={endRef} /></div>
-    {showUploader && <div className="border-t border-border-primary p-3"><MedicalDocumentUploader compact onUploadComplete={(documents) => { setSelectedDocs((current) => [...current, ...documents]); setShowUploader(false); }} onClose={() => setShowUploader(false)} /></div>}
-    {selectedDocs.length > 0 && <div className="flex gap-2 overflow-x-auto border-t border-border-primary px-4 py-2">{selectedDocs.map((document) => <button key={document.id} onClick={() => setSelectedDocs((current) => current.filter((item) => item.id !== document.id))} className="flex shrink-0 items-center gap-1 rounded-lg border border-border-primary px-2 py-1 text-xs"><FileText className="h-3 w-3" />{document.name}<X className="h-3 w-3" /></button>)}</div>}
-    <footer className="border-t border-border-primary p-3"><div className="mb-2 flex gap-2 overflow-x-auto">{availableDocuments.slice(0, 4).map((document) => <button key={document.id} onClick={() => setSelectedDocs((current) => current.some((item) => item.id === document.id) ? current.filter((item) => item.id !== document.id) : [...current, document])} className={`shrink-0 rounded-lg border px-2 py-1 text-xs ${selectedDocs.some((item) => item.id === document.id) ? "border-brand-400 bg-brand-50" : "border-border-primary"}`}>{document.name}</button>)}</div><div className="flex items-end gap-1"><Button variant="ghost" size="sm" onClick={() => setShowUploader((current) => !current)} aria-label="Attach document"><Paperclip className="h-5 w-5" /></Button><textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} rows={1} className="min-h-11 flex-1 resize-none rounded-xl border border-border-primary bg-bg-secondary px-3 py-2 text-sm" placeholder={`Message in ${currentLangOption.name}...`} disabled={busy} /><Button variant="ghost" size="sm" disabled title="Voice service requires the configured assistant backend" aria-label="Voice input unavailable"><Mic className="h-5 w-5" /></Button><Button variant="primary" size="sm" onClick={() => send()} disabled={!input.trim() || busy} aria-label="Send message"><Send className="h-5 w-5" /></Button></div><p className="mt-2 text-center text-[10px] text-text-muted">JIVYYA Assistant provides health information and support. It does not replace professional medical advice.</p></footer>
-  </div>;
+  const toggleDocument = (document: PatientDocument) => {
+    setSelectedDocs((current) =>
+      current.some((item) => item.id === document.id)
+        ? current.filter((item) => item.id !== document.id)
+        : [...current, document]
+    );
+  };
+
+  const readyAttachments = selectedDocs.filter(isAskableDoc);
+
+  if (!open) {
+    return (
+      <button
+        ref={launcherRef}
+        onClick={() => setOpen(true)}
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-40 flex min-h-12 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-dropdown transition hover:bg-brand-700 lg:hidden"
+        aria-label="Open JIVYYA Assistant"
+      >
+        <Sparkles className="h-5 w-5" />
+        JIVYYA Assistant
+      </button>
+    );
+  }
+
+  return (
+    <div
+      ref={panelRef}
+      role={isFullScreen ? "dialog" : undefined}
+      aria-modal={isFullScreen ? true : undefined}
+      aria-label="JIVYYA Assistant"
+      className={`flex flex-col overflow-hidden border border-border-primary bg-bg-elevated shadow-card ${
+        fullPage
+          ? "h-[calc(100dvh-12rem)] min-h-[560px] rounded-2xl"
+          : isFullScreen
+          ? "fixed inset-0 z-50 h-[100dvh] min-h-0 rounded-none"
+          : "h-full min-h-[420px] rounded-2xl"
+      } ${className}`}
+    >
+      {/* Header */}
+      <header className="shrink-0 border-b border-border-primary px-4 pb-3 pt-3 pt-safe sm:pt-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
+              <Sparkles className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="truncate text-sm font-bold text-text-primary">
+                  JIVYYA Assistant
+                </h2>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Online
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {!fullPage && (
+              <Link
+                href="/dashboard/patient/assistant"
+                className="hidden rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 lg:block"
+              >
+                Open chat
+              </Link>
+            )}
+            {isFullScreen && (
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition hover:bg-bg-tertiary hover:text-text-primary"
+                aria-label="Close assistant"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-2.5 flex items-center justify-between gap-3">
+          <p className="min-w-0 truncate text-xs text-text-muted">
+            Health information &amp; visit support
+          </p>
+          <label className="flex w-fit shrink-0 items-center gap-1.5 rounded-lg border border-border-primary bg-bg-secondary px-2 py-1 text-xs text-text-secondary">
+            <Languages className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+            <select
+              value={language}
+              onChange={(event) => setLanguage(event.target.value as typeof language)}
+              className="max-w-[9rem] bg-transparent text-xs outline-none"
+              aria-label="Assistant language"
+            >
+              {INDIAN_LANGUAGES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </header>
+
+      {/* Conversation region */}
+      <div
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+        aria-live="polite"
+      >
+        {/* Welcome */}
+        {messages.length === 0 && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-950">
+              <p className="font-semibold">Hi, 👋</p>
+              <p className="mt-1">I can help you prepare for your healthcare visit.</p>
+              <p className="mt-1 text-xs text-brand-800">
+                Tell me what you need help with.
+              </p>
+            </div>
+
+            <div>
+              <p className="mb-2.5 text-xs font-medium text-text-secondary">
+                Choose a topic to begin
+              </p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {quickActions.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => send(item.label, item.label)}
+                    className="flex min-h-11 items-center gap-2.5 rounded-xl border border-border-primary bg-bg-secondary px-3 py-2 text-left text-xs font-medium text-text-primary transition hover:border-brand-300 hover:bg-brand-50"
+                  >
+                    <item.icon className="h-4 w-4 shrink-0 text-brand-600" />
+                    <span className="leading-snug">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Messages */}
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={`flex ${message.role === "patient" ? "justify-end" : "justify-start"}`}
+          >
+            <div
+              className={`max-w-[86%] rounded-xl px-3 py-2.5 text-sm ${
+                message.role === "patient"
+                  ? "bg-brand-600 text-white"
+                  : "border border-border-primary bg-bg-secondary text-text-primary"
+              }`}
+            >
+              <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+
+              {message.documents?.map((document) => (
+                <div
+                  key={document.id}
+                  className="mt-2 flex items-center gap-2 rounded-lg border border-border-primary bg-bg-elevated p-2 text-xs text-text-secondary"
+                >
+                  <FileText className="h-4 w-4 shrink-0 text-brand-600" />
+                  {document.name}
+                </div>
+              ))}
+
+              {message.safetySignal && (
+                <div className="mt-3 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                  <div>
+                    <strong>{message.safetySignal.title}</strong>
+                    <p className="mt-0.5">{message.safetySignal.message}</p>
+                  </div>
+                </div>
+              )}
+
+              {message.actions?.length ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {message.actions.map((item) => (
+                    <Button
+                      key={item.id}
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        item.id === "continue_intake"
+                          ? onContinueIntake?.()
+                          : send(item.label, item.id)
+                      }
+                    >
+                      {item.label}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
+
+              {message.audioUrl ? (
+                <audio className="mt-2 h-8 max-w-full" controls src={message.audioUrl} />
+              ) : null}
+            </div>
+          </div>
+        ))}
+
+        {/* Typing indicator */}
+        {busy && (
+          <div className="flex justify-start">
+            <div className="flex items-center gap-1.5 rounded-xl border border-border-primary bg-bg-secondary px-3.5 py-3">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted [animation-delay:120ms]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted [animation-delay:240ms]" />
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+            {error}
+            <p className="mt-1 text-amber-800">
+              You can still upload documents and continue your healthcare journey.
+            </p>
+          </div>
+        )}
+
+        <div ref={endRef} />
+      </div>
+
+      {/* Inline compact uploader */}
+      {showUploader && (
+        <div className="shrink-0 border-t border-border-primary p-3">
+          <MedicalDocumentUploader
+            compact
+            onUploadComplete={(documents) => {
+              setSelectedDocs((current) => [...current, ...documents]);
+              setShowUploader(false);
+            }}
+            onClose={() => setShowUploader(false)}
+          />
+        </div>
+      )}
+
+      {/* Attachment chips / contextual actions */}
+      <div className="shrink-0 border-t border-border-primary px-3 pb-1 pt-2">
+        {selectedDocs.length > 0 ? (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
+            {selectedDocs.length <= 2 ? (
+              selectedDocs.map((document) => (
+                <button
+                  key={document.id}
+                  type="button"
+                  onClick={() => setSelectedDocs((current) => current.filter((item) => item.id !== document.id))}
+                  className="flex shrink-0 items-center gap-1 rounded-lg border border-border-primary bg-bg-secondary px-2 py-1 text-xs text-text-secondary"
+                  aria-label={`Remove ${document.name}`}
+                >
+                  <FileText className="h-3 w-3 text-brand-600" />
+                  <span className="max-w-[10rem] truncate">{document.name}</span>
+                  <X className="h-3 w-3" />
+                </button>
+              ))
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSelectedDocs([])}
+                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700"
+                aria-label="Clear attached documents"
+              >
+                <FileText className="h-3 w-3" />
+                {selectedDocs.length} documents selected
+                <X className="h-3 w-3" />
+              </button>
+            )}
+
+            {readyAttachments.length > 0 && !busy && (
+              <button
+                type="button"
+                onClick={() =>
+                  send(
+                    readyAttachments.length === 1
+                      ? "Explain this report"
+                      : "Ask JIVYYA about these documents",
+                    readyAttachments.length === 1 ? "explain" : "summarize"
+                  )
+                }
+                className="shrink-0 rounded-lg border border-brand-200 bg-white px-2 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-50"
+              >
+                {readyAttachments.length === 1
+                  ? "Explain this report"
+                  : "Ask JIVYYA about these documents"}
+              </button>
+            )}
+          </div>
+        ) : (
+          !showUploader &&
+          availableDocuments.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
+              <span className="shrink-0 text-[11px] text-text-muted">Add context:</span>
+              {availableDocuments.slice(0, 4).map((document) => (
+                <button
+                  key={document.id}
+                  type="button"
+                  onClick={() => toggleDocument(document)}
+                  className={`shrink-0 rounded-lg border px-2 py-1 text-xs transition ${
+                    selectedDocs.some((item) => item.id === document.id)
+                      ? "border-brand-400 bg-brand-50 text-brand-700"
+                      : "border-border-primary bg-bg-secondary text-text-secondary hover:border-brand-300"
+                  }`}
+                >
+                  {document.name}
+                </button>
+              ))}
+            </div>
+          )
+        )}
+      </div>
+
+      {/* Composer */}
+      <footer className="shrink-0 border-t border-border-primary bg-bg-elevated px-3 pb-safe pt-2">
+        <div className="flex items-end gap-1.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="min-h-11 min-w-11 shrink-0"
+            onClick={() => setShowUploader((current) => !current)}
+            aria-label="Attach document"
+            title="Attach a document"
+          >
+            <Paperclip className="h-5 w-5" />
+          </Button>
+
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                send();
+              }
+            }}
+            rows={1}
+            className="min-h-11 flex-1 resize-none rounded-xl border border-border-primary bg-bg-secondary px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            placeholder={`Message in ${currentLangOption.name}...`}
+            disabled={busy}
+          />
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="min-h-11 min-w-11 shrink-0"
+            disabled
+            title="Voice service requires the configured assistant backend"
+            aria-label="Voice input unavailable"
+          >
+            <Mic className="h-5 w-5" />
+          </Button>
+
+          <Button
+            variant="primary"
+            size="icon"
+            className="min-h-11 min-w-11 shrink-0"
+            onClick={() => send()}
+            disabled={!input.trim() || busy}
+            aria-label="Send message"
+          >
+            <Send className="h-5 w-5" />
+          </Button>
+        </div>
+
+        <p className="mt-1.5 pb-2 text-center text-[10px] leading-relaxed text-text-muted">
+          JIVYYA Assistant provides health information and support. It does not replace
+          professional medical advice.
+        </p>
+      </footer>
+    </div>
+  );
 }

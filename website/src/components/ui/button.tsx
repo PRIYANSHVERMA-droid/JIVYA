@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "doctor" | "admin";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "secondary" | "tertiary" | "outline" | "ghost" | "danger" | "doctor" | "admin";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -15,6 +15,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const variantStyles: Record<ButtonVariant, string> = {
   primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm focus-visible:ring-brand-500",
   secondary: "bg-clinical-700 text-white hover:bg-clinical-800 active:bg-clinical-900 shadow-sm focus-visible:ring-clinical-600",
+  tertiary: "bg-bg-secondary text-text-primary border border-border-primary hover:bg-bg-tertiary active:bg-bg-primary shadow-subtle focus-visible:ring-brand-500",
   outline: "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 shadow-subtle focus-visible:ring-brand-500",
   ghost: "bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:bg-slate-200 dark:active:bg-slate-700 focus-visible:ring-brand-500",
   danger: "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm focus-visible:ring-rose-500",
@@ -26,6 +27,7 @@ const sizeStyles: Record<ButtonSize, string> = {
   sm: "px-3 py-1.5 text-xs font-medium rounded-lg gap-1.5",
   md: "px-4 py-2.5 text-sm font-medium rounded-xl gap-2",
   lg: "px-6 py-3 text-base font-semibold rounded-xl gap-2.5",
+  icon: "p-2 rounded-xl gap-0",
 };
 
 export function Button({

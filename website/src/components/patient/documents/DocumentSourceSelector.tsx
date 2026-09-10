@@ -15,6 +15,36 @@ interface DocumentSourceSelectorProps {
   className?: string;
 }
 
+const actions = [
+  {
+    key: "photo",
+    title: "Take Photo",
+    description: "Use camera to capture a document",
+    icon: Camera,
+    iconClass: "bg-sky-50 text-sky-600 dark:bg-sky-950/40",
+    onClick: () => {},
+    ariaLabel: "Take a photo of your medical document using the camera",
+  },
+  {
+    key: "images",
+    title: "Choose Images",
+    description: "JPG, PNG, HEIC from gallery",
+    icon: Image,
+    iconClass: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40",
+    onClick: () => {},
+    ariaLabel: "Choose images from your device gallery or files",
+  },
+  {
+    key: "pdf",
+    title: "Upload PDF",
+    description: "Single or multiple PDFs",
+    icon: FileText,
+    iconClass: "bg-brand-50 text-brand-600 dark:bg-brand-950/40",
+    onClick: () => {},
+    ariaLabel: "Upload PDF documents from your device",
+  },
+];
+
 export function DocumentSourceSelector({
   onTakePhoto,
   onChooseImages,
@@ -24,80 +54,45 @@ export function DocumentSourceSelector({
   disabled = false,
   className = "",
 }: DocumentSourceSelectorProps) {
-  const hasFiles = queuedFiles.length > 0;
+  const handlers: Record<string, () => void> = {
+    photo: onTakePhoto,
+    images: onChooseImages,
+    pdf: onUploadPDF,
+  };
 
   return (
-    <div className={`flex flex-col sm:flex-row gap-3 ${className}`}>
-      <div className="flex-1">
+    <div className={`grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 ${className}`}>
+      {actions.map((action) => (
         <Button
+          key={action.key}
           variant="outline"
           size="lg"
-          onClick={onTakePhoto}
+          onClick={handlers[action.key]}
           disabled={disabled || isUploading}
-          className="w-full min-h-[56px] gap-3 justify-start"
-          leftIcon={<Camera className="w-5 h-5" />}
-          aria-label="Take a photo of your medical document using the camera"
+          className="h-auto min-h-[72px] w-full justify-start gap-3 text-left"
+          aria-label={action.ariaLabel}
         >
-          <div className="flex flex-col items-start">
-            <span className="font-medium text-sm">📷 Take Photo</span>
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${action.iconClass}`}
+          >
+            <action.icon className="h-5 w-5" />
+          </span>
+          <span className="flex flex-col items-start leading-tight">
+            <span className="font-semibold text-sm text-text-primary">{action.title}</span>
             <span className="text-[11px] text-text-muted font-normal">
-              Use camera to capture document
+              {action.description}
             </span>
-          </div>
+          </span>
         </Button>
-      </div>
-
-      <div className="flex-1">
-        <Button
-          variant="outline"
-          size="lg"
-          onClick={onChooseImages}
-          disabled={disabled || isUploading}
-          className="w-full min-h-[56px] gap-3 justify-start"
-          leftIcon={<Image className="w-5 h-5" />}
-          aria-label="Choose images from your device gallery or files"
-        >
-          <div className="flex flex-col items-start">
-            <span className="font-medium text-sm">🖼 Choose Images</span>
-            <span className="text-[11px] text-text-muted font-normal">
-              JPG, PNG, HEIC from gallery
-            </span>
-          </div>
-        </Button>
-      </div>
-
-      <div className="flex-1">
-        <Button
-          variant="outline"
-          size="lg"
-          onClick={onUploadPDF}
-          disabled={disabled || isUploading}
-          className="w-full min-h-[56px] gap-3 justify-start"
-          leftIcon={<FileText className="w-5 h-5" />}
-          aria-label="Upload PDF documents from your device"
-        >
-          <div className="flex flex-col items-start">
-            <span className="font-medium text-sm">📄 Upload PDF</span>
-            <span className="text-[11px] text-text-muted font-normal">
-              Single or multiple PDFs
-            </span>
-          </div>
-        </Button>
-      </div>
+      ))}
 
       {isUploading && (
-        <div className="w-full sm:col-span-3 flex items-center justify-center gap-3 p-3 bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 rounded-xl animate-in fade-in duration-200">
-          <Loader2 className="w-5 h-5 text-brand-600 animate-spin" />
+        <div className="flex w-full items-center justify-center gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3 animate-in fade-in duration-200 dark:border-brand-800 dark:bg-brand-950/30 sm:col-span-3">
+          <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
           <span className="text-sm font-medium text-brand-700 dark:text-brand-300">
             Uploading {queuedFiles.length} document{queuedFiles.length > 1 ? "s" : ""}...
           </span>
         </div>
-      )}
-
-      {!hasFiles && !isUploading && !disabled && (
-        <p className="text-center text-[11px] text-text-muted mt-2 sm:col-span-3">
-          All three options use the same secure upload process
-        </p>
       )}
     </div>
   );

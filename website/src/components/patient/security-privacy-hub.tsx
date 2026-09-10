@@ -31,6 +31,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
+import { EkaM3ConsentWidget } from "@/components/patient/eka-m3-consent-widget";
 
 interface ConsentItem {
   id: string;
@@ -633,6 +634,14 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
               )}
             </div>
           </div>
+
+          {/* Eka Care ABDM M3 Consent Widget Mount */}
+          <EkaM3ConsentWidget
+            clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
+            env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
+            role="mis"
+            patientAbhaId="rahul.verma@abdm"
+          />
         </div>
       )}
 

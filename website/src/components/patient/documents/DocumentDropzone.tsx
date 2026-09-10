@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Upload, FileText, AlertCircle, CheckCircle2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { formatFileSize, getSupportedFormats } from "@/services/documentService";
+import { Upload, CheckCircle2 } from "lucide-react";
+import { getSupportedFormats } from "@/services/documentService";
 import { QueuedDocumentFile } from "@/types/healthcare";
 
 interface DocumentDropzoneProps {
@@ -72,8 +71,6 @@ export function DocumentDropzone({
     }
   };
 
-  const supportedFormats = formats.join(", ");
-
   return (
     <div className={className}>
       <input
@@ -111,36 +108,39 @@ export function DocumentDropzone({
         }
         aria-label="Upload medical documents - drag and drop or click to browse"
       >
-        <div className="p-8 sm:p-12 text-center">
-          <div className={`mx-auto mb-4 w-16 h-16 rounded-2xl flex items-center justify-center
+        <div className="p-5 sm:p-6 text-center">
+          <div className={`mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl
             ${isDragOver
               ? "bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400"
               : "bg-bg-tertiary text-text-muted"}
             transition-colors duration-200`}>
-            <Upload className="w-8 h-8" />
+            <Upload className="w-5 h-5" />
           </div>
 
-          <h3 className="text-lg font-semibold text-text-primary mb-1">
+          <h3 className="text-base font-semibold text-text-primary mb-1">
             Upload a medical document
           </h3>
 
-          <p className="text-sm text-text-secondary mb-4">
-            Drag & drop files here or choose from your device
+          <p className="text-sm text-text-secondary mb-3">
+            Drag &amp; drop files here or choose from your device
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-text-muted mb-4">
-            <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-bg-tertiary border border-border-primary">
-              <FileText className="w-3 h-3" />
-              <span>Supported: {supportedFormats}</span>
-            </span>
-            <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-bg-tertiary border border-border-primary">
-              <FileText className="w-3 h-3" />
-              <span>Maximum file size: 20 MB</span>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-text-muted mb-3">
+            {formats.map((format) => (
+              <span
+                key={format}
+                className="inline-flex items-center rounded-full bg-bg-tertiary border border-border-primary px-2.5 py-0.5 font-semibold text-text-secondary"
+              >
+                {format}
+              </span>
+            ))}
+            <span className="inline-flex items-center gap-1 rounded-full bg-bg-tertiary border border-border-primary px-2.5 py-0.5">
+              <span className="font-semibold text-text-secondary">Maximum 20 MB</span>
             </span>
           </div>
 
           <p className="text-[11px] text-text-muted">
-            Your medical documents are protected and only shared with authorized healthcare providers according to your consent.
+            Your documents are protected and handled according to your consent.
           </p>
         </div>
       </div>

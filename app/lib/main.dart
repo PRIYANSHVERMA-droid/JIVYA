@@ -1,10 +1,14 @@
-import "package:flutter/material.dart";
-import "package:flutter_dotenv/flutter_dotenv.dart";
-import "package:clerk_flutter/clerk_flutter.dart";
-import "config/clerk_config.dart";
-import "screens/auth/login_screen.dart";
-import "screens/home/home_screen.dart";
-import "theme/app_theme.dart";
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:clerk_flutter/clerk_flutter.dart';
+import 'package:provider/provider.dart';
+import 'config/clerk_config.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/home/home_screen.dart';
+import 'services/document_service.dart';
+import 'services/intake_service.dart';
+import 'services/assistant_service.dart';
+import 'theme/app_theme.dart';
 
 /// JIVYYA Mobile & Web Patient Application Entrypoint
 void main() async {
@@ -24,18 +28,25 @@ class JivyyaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClerkAuth(
-      config: ClerkAuthConfig(
-        publishableKey: ClerkConfig.publishableKey,
-      ),
-      child: MaterialApp(
-        title: "JIVYYA Health",
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: ClerkAuthBuilder(
-          signedInBuilder: (context, authState) =>
-              HomeScreen(user: authState.client.user ?? authState.user),
-          signedOutBuilder: (context, authState) => const LoginScreen(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => DocumentService()),
+        ChangeNotifierProvider(create: (_) => IntakeService()),
+        ChangeNotifierProvider(create: (_) => AssistantService()),
+      ],
+      child: ClerkAuth(
+        config: ClerkAuthConfig(
+          publishableKey: ClerkConfig.publishableKey,
+        ),
+        child: MaterialApp(
+          title: "JIVYYA Health",
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          home: ClerkAuthBuilder(
+            signedInBuilder: (context, authState) =>
+                HomeScreen(user: authState.client.user ?? authState.user),
+            signedOutBuilder: (context, authState) => const LoginScreen(),
+          ),
         ),
       ),
     );
