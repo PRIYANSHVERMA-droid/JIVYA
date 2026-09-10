@@ -99,13 +99,24 @@ export function EkaM1Widget({
           flow: "login",
         },
         onSuccess: (profile: any) => {
+          console.log("[Eka Care onSuccess]:", profile);
           processAbhaProfile(profile);
+        },
+        onUserLoginSuccess: (data: any) => {
+          console.log("[Eka Care onUserLoginSuccess]:", data);
+          processAbhaProfile(data);
         },
         onAppointmentBookedSuccess: (params: any) => {
           processAbhaProfile(params);
         },
+        onAbhaClose: (data: any) => {
+          console.log("[Eka Care onAbhaClose]:", data);
+          if (data) processAbhaProfile(data);
+        },
         onError: (err: any) => {
           console.warn("Eka Care SDK Error:", err);
+          setStatus("error");
+          setErrorMessage(typeof err === "string" ? err : err?.message || "Verification failed");
         },
       };
 
@@ -197,6 +208,33 @@ export function EkaM1Widget({
 
   return (
     <div className="w-full space-y-4">
+      {status === "error" && (
+        <div className="flex items-center gap-2 text-xs text-rose-600 bg-rose-500/10 p-3 rounded-2xl border border-rose-200 dark:border-rose-900">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {status === "authenticating" && (
+        <div className="py-8 flex flex-col items-center justify-center text-center space-y-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <Loader2 className="w-8 h-8 animate-spin text-sky-600" />
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+            Verifying with ABDM Gateway...
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Issuing secure Clerk session ticket for JIVYYA
+          </p>
+        </div>
+      )}
+
+      {status === "success" && (
+        <div className="py-8 flex flex-col items-center justify-center text-center space-y-2 text-emerald-600 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <CheckCircle2 className="w-8 h-8" />
+          <p className="text-sm font-bold">ABHA Verified Successfully!</p>
+          <p className="text-xs text-slate-500">Redirecting to your patient portal...</p>
+        </div>
+      )}
+
       {/* Official Mount Slot for Eka Care M1 Widget */}
       <div id="abdm-slot" className="w-full min-h-[50px]" />
 
