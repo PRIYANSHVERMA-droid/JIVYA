@@ -11,6 +11,94 @@ interface EkaM1SlotProps {
   onSuccessRedirect?: string;
 }
 
+function extractAbhaDetails(input: any) {
+  let parsed = input;
+  if (typeof parsed === "string") {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      // not a JSON string
+    }
+  }
+
+  let abhaAddress = "";
+  let abhaNumber = "";
+  let fullName = "";
+  let gender = "";
+  let dob = "";
+  let mobile = "";
+
+  function scan(obj: any) {
+    if (!obj || typeof obj !== "object") return;
+
+    if (Array.isArray(obj)) {
+      for (const item of obj) {
+        if (typeof item === "string" && item.includes("@") && !abhaAddress) {
+          abhaAddress = item;
+        } else if (typeof item === "object") {
+          scan(item);
+        }
+      }
+      return;
+    }
+
+    if (obj.abhaAddress && !abhaAddress) abhaAddress = String(obj.abhaAddress);
+    if (obj.abha_address && !abhaAddress) abhaAddress = String(obj.abha_address);
+    if (obj.phrAddress && !abhaAddress) abhaAddress = String(obj.phrAddress);
+    if (obj.phr_address && !abhaAddress) abhaAddress = String(obj.phr_address);
+    if (obj.healthId && !abhaAddress) abhaAddress = String(obj.healthId);
+    if (obj.health_id && !abhaAddress) abhaAddress = String(obj.health_id);
+    if (obj.preferredAbhaAddress && !abhaAddress) abhaAddress = String(obj.preferredAbhaAddress);
+
+    if (obj["health-ids"] && Array.isArray(obj["health-ids"]) && obj["health-ids"][0] && !abhaAddress) {
+      abhaAddress = String(obj["health-ids"][0]);
+    }
+    if (obj.health_ids && Array.isArray(obj.health_ids) && obj.health_ids[0] && !abhaAddress) {
+      abhaAddress = String(obj.health_ids[0]);
+    }
+
+    if (obj.abhaNumber && !abhaNumber) abhaNumber = String(obj.abhaNumber);
+    if (obj.abha_number && !abhaNumber) abhaNumber = String(obj.abha_number);
+    if (obj.healthIdNumber && !abhaNumber) abhaNumber = String(obj.healthIdNumber);
+    if (obj.health_id_number && !abhaNumber) abhaNumber = String(obj.health_id_number);
+    if (obj.abhaId && !abhaNumber) abhaNumber = String(obj.abhaId);
+    if (obj.abha_id && !abhaNumber) abhaNumber = String(obj.abha_id);
+
+    if (obj.fln && !fullName) fullName = String(obj.fln);
+    if (obj.name && !fullName) fullName = String(obj.name);
+    if (obj.fullName && !fullName) fullName = String(obj.fullName);
+    if (obj.full_name && !fullName) fullName = String(obj.full_name);
+    if (obj.fn && obj.ln && !fullName) fullName = `${obj.fn} ${obj.ln}`;
+    if (obj.first_name && obj.last_name && !fullName) fullName = `${obj.first_name} ${obj.last_name}`;
+
+    if (obj.gen && !gender) gender = String(obj.gen);
+    if (obj.gender && !gender) gender = String(obj.gender);
+
+    if (obj.dob && !dob) dob = String(obj.dob);
+    if (obj.date_of_birth && !dob) dob = String(obj.date_of_birth);
+
+    if (obj.mobile && !mobile) mobile = String(obj.mobile);
+
+    for (const k of Object.keys(obj)) {
+      const val = obj[k];
+      if (typeof val === "string") {
+        if (!abhaAddress && val.includes("@") && !val.includes(" ") && (val.endsWith("@sbx") || val.endsWith("@abdm") || val.includes("@"))) {
+          abhaAddress = val;
+        }
+        if (!abhaNumber && /^\d{2}-\d{4}-\d{4}-\d{4}$/.test(val)) {
+          abhaNumber = val;
+        }
+      } else if (typeof val === "object" && val !== null) {
+        scan(val);
+      }
+    }
+  }
+
+  scan(parsed);
+
+  return { abhaAddress, abhaNumber, fullName, gender, dob, mobile };
+}
+
 export function EkaM1Widget({
   clientId = "EC_1789067028716",
   env = "production",
@@ -25,10 +113,19 @@ export function EkaM1Widget({
   const [demoOtp, setDemoOtp] = useState("123456");
   const [otpStep, setOtpStep] = useState(false);
   const mountedRef = useRef(false);
+  const authInProgressRef = useRef(false);
 
   // Complete Clerk Authentication with Ticket
-  const processAbhaProfile = async (profile: any) => {
-    if (!clerk.loaded) return;
+  const processAbhaProfile = async (rawInput: any) => {
+    if (!clerk.loaded || authInProgressRef.current) return;
+
+    const extracted = extractAbhaDetails(rawInput);
+    if (!extracted.abhaAddress && !extracted.abhaNumber) {
+      console.log("[Eka Care] Ignoring event without ABHA identifier:", rawInput);
+      return;
+    }
+
+    authInProgressRef.current = true;
     setStatus("authenticating");
     setErrorMessage("");
 
@@ -36,7 +133,12 @@ export function EkaM1Widget({
       const response = await fetch("/api/auth/abdm/complete-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profile }),
+        body: JSON.stringify({
+          profile: {
+            ...extracted,
+            raw: rawInput,
+          },
+        }),
       });
 
       const data = await response.json();
@@ -60,6 +162,7 @@ export function EkaM1Widget({
       }
     } catch (err: any) {
       console.error("ABDM Clerk ticket login error:", err);
+      authInProgressRef.current = false;
       setStatus("error");
       setErrorMessage(err.message || "Failed to complete login. Please try again.");
     }
@@ -82,6 +185,14 @@ export function EkaM1Widget({
     // 2. Helper to initialize once script is ready
     const initEkaWidget = () => {
       const w = window as any;
+
+      // Register official window.EkaAbha.onAbhaSuccess callback
+      w.EkaAbha = w.EkaAbha || {};
+      w.EkaAbha.onAbhaSuccess = (responseStrOrObj: any) => {
+        console.log("[Eka Care window.EkaAbha.onAbhaSuccess]:", responseStrOrObj);
+        processAbhaProfile(responseStrOrObj);
+      };
+
       const configPayload = {
         containerId: "abdm-slot",
         clientId: "ext",
@@ -107,6 +218,7 @@ export function EkaM1Widget({
           processAbhaProfile(data);
         },
         onAppointmentBookedSuccess: (params: any) => {
+          console.log("[Eka Care onAppointmentBookedSuccess]:", params);
           processAbhaProfile(params);
         },
         onAbhaClose: (data: any) => {
@@ -115,8 +227,10 @@ export function EkaM1Widget({
         },
         onError: (err: any) => {
           console.warn("Eka Care SDK Error:", err);
-          setStatus("error");
-          setErrorMessage(typeof err === "string" ? err : err?.message || "Verification failed");
+          if (!authInProgressRef.current) {
+            setStatus("error");
+            setErrorMessage(typeof err === "string" ? err : err?.message || "Verification failed");
+          }
         },
       };
 
@@ -160,21 +274,10 @@ export function EkaM1Widget({
         const d = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
         if (!d) return;
 
-        // Check for any successful completion event from Eka Care widget
-        if (
-          d.type === "EKA_ABDM_SUCCESS" ||
-          d.type === "ABDM_PROFILE_VERIFIED" ||
-          d.type === "ABHA_SUCCESS" ||
-          d.action === "ABHA_LOGIN_SUCCESS" ||
-          d.action === "ABHA_SELECT" ||
-          d.event === "onSuccess" ||
-          d.abhaAddress ||
-          d.healthId ||
-          d.healthIdNumber ||
-          d.abhaNumber
-        ) {
+        const extracted = extractAbhaDetails(d);
+        if (extracted.abhaAddress || extracted.abhaNumber) {
           console.log("[Eka Care postMessage Event]:", d);
-          processAbhaProfile(d.profile || d.data || d.payload || d);
+          processAbhaProfile(d);
         }
       } catch (err) {
         // Not a JSON postMessage, ignore
