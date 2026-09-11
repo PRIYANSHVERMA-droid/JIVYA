@@ -45,14 +45,14 @@ export default async function PatientsProductPage() {
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/sign-up?redirect_url=/dashboard/patient">
+              <Link href="/sign-up">
                 <Button variant="secondary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Create Free Patient Account
+                  Create Free Account with ABHA
                 </Button>
               </Link>
-              <Link href="/sign-in?redirect_url=/dashboard/patient">
+              <Link href="/sign-in?method=abha">
                 <Button variant="outline" size="lg">
-                  Sign In to Patient Portal
+                  Sign In with ABHA ID
                 </Button>
               </Link>
             </div>

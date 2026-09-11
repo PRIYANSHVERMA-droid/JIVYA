@@ -18,7 +18,14 @@ export default async function DashboardRouterPage() {
   } else if (role === "admin") {
     redirect("/dashboard/admin");
   } else {
-    // Standard users / patients default to patient dashboard
+    // Standard users / patients must have verified ABHA ID
+    const isAbhaVerified = user.publicMetadata?.isAbhaVerified;
+    const abhaAddress = user.publicMetadata?.abhaAddress || user.publicMetadata?.abhaId;
+
+    if (!isAbhaVerified && !abhaAddress) {
+      redirect("/sign-in?method=abha&reason=abha_required");
+    }
+
     redirect("/dashboard/patient");
   }
 }

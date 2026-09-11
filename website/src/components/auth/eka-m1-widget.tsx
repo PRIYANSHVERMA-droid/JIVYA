@@ -9,6 +9,7 @@ interface EkaM1SlotProps {
   clientId?: string;
   env?: string;
   onSuccessRedirect?: string;
+  containerId?: string;
 }
 
 function extractAbhaDetails(input: any) {
@@ -103,6 +104,7 @@ export function EkaM1Widget({
   clientId = "EC_1789067028716",
   env = "production",
   onSuccessRedirect = "/dashboard/patient",
+  containerId = "abdm-slot",
 }: EkaM1SlotProps) {
   const clerk = useClerk();
   const router = useRouter();
@@ -194,7 +196,7 @@ export function EkaM1Widget({
       };
 
       const configPayload = {
-        containerId: "abdm-slot",
+        containerId,
         clientId: "ext",
         role: "mis",
         theme: {
@@ -243,7 +245,7 @@ export function EkaM1Widget({
           w.EkaAbha.init(configPayload);
           mounted = true;
         } else if (w.M1Widget && typeof w.M1Widget.mount === "function") {
-          w.M1Widget.mount("#abdm-slot", configPayload);
+          w.M1Widget.mount(`#${containerId}`, configPayload);
           mounted = true;
         }
 
@@ -339,7 +341,7 @@ export function EkaM1Widget({
       )}
 
       {/* Official Mount Slot for Eka Care M1 Widget */}
-      <div id="abdm-slot" className="w-full min-h-[50px]" />
+      <div id={containerId} className="w-full min-h-[50px]" />
 
       {/* Embedded Client-side Form / Sandbox Simulator (Hidden once live Eka Widget mounts) */}
       <div id="eka-fallback-box" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">

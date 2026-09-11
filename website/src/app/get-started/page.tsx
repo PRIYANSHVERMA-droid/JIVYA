@@ -40,14 +40,14 @@ export default function GetStartedPage() {
               </div>
               <h3 className="text-xl font-bold text-text-primary">I&apos;m a Patient</h3>
               <p className="text-xs text-text-secondary mt-2 leading-relaxed">
-                Create a free patient account to book appointments, track live queue tokens, and view medical records.
+                Create your patient account using your Government ABHA ID to book appointments, track live queue tokens, and view medical records.
               </p>
             </div>
 
             <div className="mt-8 pt-6 border-t border-border-primary">
-              <Link href="/sign-up?redirect_url=/dashboard/patient" className="block">
+              <Link href="/sign-up" className="block">
                 <Button variant="secondary" size="md" className="w-full" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Register as Patient
+                  Register with ABHA ID
                 </Button>
               </Link>
             </div>

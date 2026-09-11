@@ -2,17 +2,14 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { SignUp, useAuth } from "@clerk/nextjs";
-import { dark } from "@clerk/themes";
+import { useAuth } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck, CreditCard, Sparkles, Building2, Stethoscope } from "lucide-react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
-import { useTheme } from "@/context/theme-context";
+import { EkaM1Widget } from "@/components/auth/eka-m1-widget";
 
 export default function SignUpPage() {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
 
@@ -43,59 +40,59 @@ export default function SignUpPage() {
           height={56}
           className="mx-auto mb-3 rounded-2xl object-contain shadow-card"
           priority
-        sizes="56px" />
+          sizes="56px"
+        />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-2">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>ABDM Verified Patient Onboarding</span>
+        </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
           Create Patient Account
         </h1>
-        <p className="text-xs sm:text-sm text-text-secondary mt-1">
-          Join the JIVYYA network for appointments &amp; live queue tracking
+        <p className="text-xs sm:text-sm text-text-secondary mt-1 max-w-sm mx-auto">
+          Patients create and access their account exclusively using their official Government ABHA ID
         </p>
       </div>
 
-      <div className="w-full max-w-md">
-        <SignUp
-          fallbackRedirectUrl="/dashboard"
-          signInFallbackRedirectUrl="/dashboard"
-          appearance={{
-            theme: isDark ? (dark as any) : undefined,
-            elements: {
-              rootBox: "w-full shadow-dropdown rounded-2xl",
-              cardBox: isDark ? "!bg-slate-900 !border-slate-800" : "!bg-white !border-slate-200",
-              card: isDark
-                ? "shadow-none border border-slate-800 rounded-2xl !bg-slate-900 text-slate-100"
-                : "shadow-none border border-slate-200 rounded-2xl !bg-white text-slate-900",
-              headerTitle: isDark ? "!text-slate-100 font-bold" : "!text-slate-900 font-bold",
-              headerSubtitle: isDark ? "!text-slate-400" : "!text-slate-600",
-              formButtonPrimary: "bg-sky-600 hover:bg-sky-700 text-sm font-semibold rounded-xl text-white",
-              formFieldInput: isDark
-                ? "rounded-xl border-slate-800 !bg-slate-950 !text-slate-100 focus:ring-sky-500 focus:border-sky-500"
-                : "rounded-xl border-slate-200 !bg-slate-50 !text-slate-900 focus:ring-sky-500 focus:border-sky-500",
-              footer: isDark
-                ? "!bg-slate-900 !border-t !border-slate-800 !text-slate-400"
-                : "!bg-white !border-t !border-slate-100 !text-slate-600",
-              footerAction: isDark ? "!bg-slate-900" : "!bg-white",
-              footerActionText: isDark ? "!text-slate-400" : "!text-slate-600",
-              footerActionLink: "text-sky-500 hover:text-sky-400 font-semibold",
-              footerPages: isDark ? "!bg-slate-900" : "!bg-white",
-              footerPagesLink: isDark ? "!text-slate-400 hover:!text-slate-200" : "!text-slate-500 hover:!text-slate-700",
-              socialButtonsBlockButton: isDark
-                ? "border-slate-800 !bg-slate-800/80 !text-slate-200 hover:!bg-slate-800"
-                : "border-slate-200 !bg-white !text-slate-700 hover:!bg-slate-50",
-              socialButtonsBlockButtonText: isDark ? "!text-slate-200 font-medium" : "!text-slate-700 font-medium",
-              dividerLine: isDark ? "!bg-slate-800" : "!bg-slate-200",
-              dividerText: isDark ? "!text-slate-500" : "!text-slate-400",
-              formFieldLabel: isDark ? "!text-slate-300" : "!text-slate-700",
-              identityPreviewText: isDark ? "!text-slate-200" : "!text-slate-800",
-              identityPreviewEditButton: "text-sky-500 hover:text-sky-400",
-            },
-          }}
+      <div className="w-full max-w-md space-y-4">
+        <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-800 dark:text-sky-300 text-xs flex items-start gap-2.5">
+          <Sparkles className="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400 mt-0.5" />
+          <div className="leading-relaxed">
+            <span className="font-bold">ABHA-Only Patient Access:</span> In accordance with the National Health Authority (NHA), patient accounts on JIVYYA do not require email or passwords. Simply verify with Aadhaar or Mobile to generate or link your ABHA address.
+          </div>
+        </div>
+
+        {/* Eka Care M1 ABHA Widget for Patient Account Creation */}
+        <EkaM1Widget
+          clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
+          env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
+          containerId="abdm-signup-slot"
+          onSuccessRedirect="/dashboard/patient"
         />
+
+        {/* Alternate Portals */}
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2 text-center text-xs text-text-secondary">
+          <p>
+            Already have an ABHA ID or account?{" "}
+            <Link href="/sign-in?method=abha" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+              Sign In with ABHA
+            </Link>
+          </p>
+          <p className="flex items-center justify-center gap-1.5 text-text-muted">
+            <Stethoscope className="w-3.5 h-3.5" />
+            <span>Doctor or Clinical Staff?</span>
+            <Link href="/sign-in?method=doctor" className="font-semibold text-slate-700 dark:text-slate-300 hover:underline">
+              Clinician Login
+            </Link>
+          </p>
+        </div>
       </div>
 
       <div className="mt-8 flex items-center gap-2 text-xs text-text-muted">
         <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-        <span>Doctors &amp; Admins: Access via Invitation Email</span>
+        <span>Government of India (ABDM) Compliant &bull; 256-Bit Encrypted</span>
       </div>
     </main>
   );
 }
+
