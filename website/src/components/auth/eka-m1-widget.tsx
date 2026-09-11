@@ -175,13 +175,24 @@ export function EkaM1Widget({
     if (mountedRef.current) return;
     mountedRef.current = true;
 
+    const isProd = env === "production" || env === "PROD";
+    const cssUrl = isProd
+      ? "https://unpkg.com/@eka-care/abha/dist/sdk/abha/css/abha.css"
+      : "https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/css/abha.css";
+    const jsUrl = isProd
+      ? "https://unpkg.com/@eka-care/abha/dist/sdk/abha/js/abha.js"
+      : "https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/js/abha.js";
+
     // 1. Inject Eka Care stylesheet
-    if (!document.getElementById("eka-abha-css")) {
-      const link = document.createElement("link");
-      link.id = "eka-abha-css";
-      link.rel = "stylesheet";
-      link.href = "https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/css/abha.css";
-      document.head.appendChild(link);
+    let cssLink = document.getElementById("eka-abha-css") as HTMLLinkElement | null;
+    if (!cssLink) {
+      cssLink = document.createElement("link");
+      cssLink.id = "eka-abha-css";
+      cssLink.rel = "stylesheet";
+      cssLink.href = cssUrl;
+      document.head.appendChild(cssLink);
+    } else if (cssLink.href !== cssUrl) {
+      cssLink.href = cssUrl;
     }
 
     // 2. Helper to initialize once script is ready
@@ -197,8 +208,7 @@ export function EkaM1Widget({
 
       const configPayload = {
         containerId,
-        clientId: "ext",
-        role: "mis",
+        clientId,
         theme: {
           primary: { brand: "#6B5CE0" },
           semantic: { error: "#BD0F0F", warning: "#FCB069", success: "#27B961" },
@@ -208,7 +218,7 @@ export function EkaM1Widget({
         },
         data: {
           clientId,
-          env,
+          env: isProd ? "PROD" : "DEV",
           flow: "login",
         },
         onSuccess: (profile: any) => {
@@ -259,13 +269,22 @@ export function EkaM1Widget({
     };
 
     // 3. Inject Eka Care script if not already present
-    if (!document.getElementById("eka-abha-script")) {
-      const script = document.createElement("script");
-      script.id = "eka-abha-script";
-      script.src = "https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/js/abha.js";
-      script.async = true;
-      script.onload = () => initEkaWidget();
-      document.body.appendChild(script);
+    let scriptEl = document.getElementById("eka-abha-script") as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement("script");
+      scriptEl.id = "eka-abha-script";
+      scriptEl.src = jsUrl;
+      scriptEl.async = true;
+      scriptEl.onload = () => initEkaWidget();
+      document.body.appendChild(scriptEl);
+    } else if (scriptEl.src !== jsUrl) {
+      scriptEl.remove();
+      const newScript = document.createElement("script");
+      newScript.id = "eka-abha-script";
+      newScript.src = jsUrl;
+      newScript.async = true;
+      newScript.onload = () => initEkaWidget();
+      document.body.appendChild(newScript);
     } else {
       initEkaWidget();
     }
