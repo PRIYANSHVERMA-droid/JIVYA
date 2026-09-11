@@ -81,7 +81,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
             <Link href="/hospitals" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
               {t("nav_hospitals")}
             </Link>
-            <Link href="/#security" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
+            <Link href="/security" className="hover:text-brand-600 dark:hover:text-brand-400 transition">
               {t("nav_security")}
             </Link>
           </nav>
@@ -185,7 +185,7 @@ export function LandingNav({ isSignedIn }: LandingNavProps) {
                 {t("nav_hospitals")}
               </Link>
               <Link
-                href="/#security"
+                href="/security"
                 onClick={() => setMobileOpen(false)}
                 className="p-2 hover:bg-bg-tertiary rounded-xl"
               >

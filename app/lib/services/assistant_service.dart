@@ -129,7 +129,7 @@ class AssistantService extends ChangeNotifier {
     } else if (lowerMessage.contains('token') || lowerMessage.contains('queue') || lowerMessage.contains('wait')) {
       response = 'Your current token is #14 for Cardiology OPD Room 302. Status: In Progress. Estimated wait: ~15 minutes.';
     } else if (lowerMessage.contains('abha') || lowerMessage.contains('abdm') || lowerMessage.contains('health id')) {
-      response = 'Your ABHA ID: rahul.verma@abdm (14-digit: 91-4521-8890-1234). KYC Verified. Would you like to sync your health records now?';
+      response = 'Your ABHA ID: 91125532732612@sbx (14-digit: 91-1255-3273-2612). Clerk & ABDM KYC Verified. Would you like to sync your health records now?';
     } else if (lowerMessage.contains('hello') || lowerMessage.contains('hi') || lowerMessage.contains('hey')) {
       response = 'Hello! I\'m your JIVYYA Health Assistant. I can help you with:\n• Appointments & tokens\n• Prescriptions & medications\n• Lab reports & test results\n• Medical records & history\n• Document uploads\n• ABHA sync\n\nHow can I assist you today?';
     } else {

@@ -78,7 +78,7 @@ const patientNavItems: NavItem[] = [
     { label: "JIVYYA Assistant", href: "/dashboard/patient/assistant", icon: <Sparkles className="w-4 h-4" /> },
     { label: "Prescriptions", href: "/dashboard/patient/prescriptions", icon: <Pill className="w-4 h-4" /> },
     { label: "Lab Reports", href: "/dashboard/patient/reports", icon: <FileText className="w-4 h-4" /> },
-    { label: "Security & Privacy", href: "/dashboard/patient?tab=security-privacy", icon: <Shield className="w-4 h-4" /> },
+    { label: "Security & Privacy", href: "/dashboard/patient/security", icon: <Shield className="w-4 h-4" /> },
   ];
 
   const navItems =

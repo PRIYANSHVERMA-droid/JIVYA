@@ -64,7 +64,25 @@ interface ActiveSession {
   ip: string;
 }
 
-export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
+export interface SecurityPrivacyHubProps {
+  patientName: string;
+  abhaId?: string;
+  abhaAddress?: string;
+  isAbhaVerified?: boolean;
+  gender?: string;
+  dob?: string;
+  mobile?: string;
+}
+
+export function SecurityPrivacyHub({
+  patientName,
+  abhaId = "91-1255-3273-2612",
+  abhaAddress = "91125532732612@sbx",
+  isAbhaVerified = true,
+  gender = "M",
+  dob = "2005-04-25",
+  mobile = "8057898281",
+}: SecurityPrivacyHubProps) {
   const [subTab, setSubTab] = React.useState<
     "consent" | "sharing" | "abha" | "sessions" | "security" | "deletion"
   >("consent");
@@ -272,9 +290,13 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
       exportTimestamp: new Date().toISOString(),
       patientName,
       patientMRN: "MRN-PAT-001",
-      abhaId: "91-4521-8890-1234",
-      abhaAddress: "patient@abdm",
-      complianceNotice: "Exported in accordance with DPDP Act 2023 Data Portability provisions.",
+      abhaId,
+      abhaAddress,
+      isAbhaVerified,
+      dob,
+      gender,
+      mobile,
+      complianceNotice: "Exported in accordance with DPDP Act 2023 Data Portability provisions. Verified by Clerk Auth.",
       activeConsents: consents,
       connectedDoctors: permissions.filter((p) => p.status === "active"),
       healthSummary: {
@@ -571,20 +593,35 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-teal-200">ABHA Address:</span>
+                <span className="text-xs text-teal-200">ABHA Address (Clerk Linked):</span>
                 <p className="font-mono text-lg font-bold text-white tracking-wide">
-                  rahul.verma@abdm
+                  {abhaAddress}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4 pt-2 border-t border-teal-800/60 text-xs">
                 <div>
                   <span className="text-teal-300 block text-[11px]">14-Digit ABHA Number:</span>
-                  <span className="font-mono font-bold text-white">91-4521-8890-1234</span>
+                  <span className="font-mono font-bold text-white">{abhaId}</span>
                 </div>
                 <div>
                   <span className="text-teal-300 block text-[11px]">ABDM Level:</span>
                   <span className="font-bold text-white">Milestone M1, M2 &amp; M3</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 pt-3 border-t border-teal-800/60 text-xs">
+                <div>
+                  <span className="text-teal-300 block text-[10px] uppercase font-semibold">DOB</span>
+                  <span className="font-mono font-bold text-white">{dob}</span>
+                </div>
+                <div>
+                  <span className="text-teal-300 block text-[10px] uppercase font-semibold">Gender</span>
+                  <span className="font-bold text-white">{gender === "M" ? "Male" : gender === "F" ? "Female" : gender}</span>
+                </div>
+                <div>
+                  <span className="text-teal-300 block text-[10px] uppercase font-semibold">Linked Mobile</span>
+                  <span className="font-mono font-bold text-white">{mobile}</span>
                 </div>
               </div>
 
@@ -900,7 +937,7 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
           <div className="p-4 bg-white border rounded-2xl inline-block shadow-sm">
             <div className="w-40 h-40 bg-slate-900 rounded-xl flex flex-col items-center justify-center text-white font-mono text-center p-2 mx-auto">
               <QrCode className="w-24 h-24 text-white mb-1" />
-              <span className="text-[9px]">91-4521-8890-1234</span>
+              <span className="text-[9px]">{abhaId}</span>
             </div>
           </div>
           <div>
@@ -908,7 +945,7 @@ export function SecurityPrivacyHub({ patientName }: { patientName: string }) {
               {patientName}
             </h4>
             <p className="text-xs font-mono text-emerald-600 font-bold mt-0.5">
-              rahul.verma@abdm
+              {abhaAddress}
             </p>
             <p className="text-[11px] text-slate-500 mt-1">
               Present this QR code at hospital OPD scan-and-share kiosks for instant token generation.

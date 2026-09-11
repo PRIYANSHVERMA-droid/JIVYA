@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:clerk_auth/clerk_auth.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 
 class SecurityPrivacyScreen extends StatefulWidget {
-  const SecurityPrivacyScreen({super.key});
+  final User? user;
+
+  const SecurityPrivacyScreen({super.key, this.user});
 
   @override
   State<SecurityPrivacyScreen> createState() => _SecurityPrivacyScreenState();
@@ -186,6 +190,13 @@ class _SecurityPrivacyScreenState extends State<SecurityPrivacyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final abhaAddress = AuthService.getUserAbhaAddress(widget.user);
+    final abhaId = AuthService.getUserAbhaId(widget.user);
+    final isVerified = AuthService.isAbhaVerified(widget.user);
+    final dob = AuthService.getUserDob(widget.user);
+    final gender = AuthService.getUserGender(widget.user);
+    final mobile = AuthService.getUserMobile(widget.user);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -378,25 +389,50 @@ class _SecurityPrivacyScreenState extends State<SecurityPrivacyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    const Text(
                       "AYUSHMAN BHARAT HEALTH ACCOUNT",
                       style: TextStyle(color: Color(0xFFCCFBF1), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                     ),
-                    Icon(Icons.check_circle_rounded, color: Color(0xFFCCFBF1), size: 16),
+                    Row(
+                      children: [
+                        const Icon(Icons.check_circle_rounded, color: Color(0xFFCCFBF1), size: 14),
+                        const SizedBox(width: 4),
+                        Text(
+                          isVerified ? "Clerk Verified" : "Pending",
+                          style: const TextStyle(color: Color(0xFFCCFBF1), fontSize: 10, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  "rahul.verma@abdm",
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                Text(
+                  abhaAddress,
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  "14-Digit ABHA: 91-4521-8890-1234 • KYC Verified",
-                  style: TextStyle(color: Color(0xFFE6FFFA), fontSize: 11),
+                Text(
+                  "14-Digit ABHA: $abhaId • ${isVerified ? 'KYC Verified' : 'Linked'}",
+                  style: const TextStyle(color: Color(0xFFE6FFFA), fontSize: 11),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("DOB: $dob", style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+                      Text("Gender: ${gender == 'M' ? 'Male' : gender == 'F' ? 'Female' : gender}", style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+                      Text("Mobile: $mobile", style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(

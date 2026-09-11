@@ -1,17 +1,16 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   Stethoscope,
-  Users,
-  Building2,
-  CalendarCheck,
-  ClipboardList,
-  ShieldCheck,
-  Smartphone,
-  Activity,
-  Lock,
+  Clock,
+  Sparkles,
   Pill,
+  Activity,
+  ShieldCheck,
+  ArrowRight,
+  HeartPulse,
 } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import gsap from "gsap";
@@ -28,40 +27,64 @@ export function FeatureGrid() {
 
   const features = [
     {
-      icon: <Activity className="w-6 h-6 text-brand-600" />,
-      title: "Real-Time Digital Queueing",
+      icon: <Stethoscope className="w-6 h-6 text-sky-600 dark:text-sky-400" />,
+      iconBg: "bg-sky-50 dark:bg-sky-950/60 border-sky-100 dark:border-sky-900/60",
+      badge: "SPECIALIST CARE",
+      title: "Qualified Specialists",
       description:
-        "Patients receive digital tokens via the JIVYYA App upon arrival. OPD room screens and doctor dashboards sync wait times automatically.",
+        "Access top certified physicians and department specialists who review your medical context before you step into the room.",
+      cta: "Find Doctors",
+      href: "/doctors",
     },
     {
-      icon: <Stethoscope className="w-6 h-6 text-blue-600" />,
-      title: "Clinical Consultation Workspace",
+      icon: <Clock className="w-6 h-6 text-sky-600 dark:text-sky-400" />,
+      iconBg: "bg-sky-50 dark:bg-sky-950/60 border-sky-100 dark:border-sky-900/60",
+      badge: "ZERO WAITING",
+      title: "Smart Digital Queue",
       description:
-        "Fast, information-dense workspace for clinicians to review vitals, document ICD-10 notes, and generate electronic prescriptions.",
+        "No waiting room crowd. Receive a live digital queue token with estimated consult time synced between your phone and clinic displays.",
+      cta: "How It Works",
+      href: "/patients",
     },
     {
-      icon: <Smartphone className="w-6 h-6 text-emerald-600" />,
-      title: "JIVYYA Patient Mobile App",
+      icon: <Sparkles className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />,
+      iconBg: "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-100 dark:border-indigo-900/60",
+      badge: "PRE-CONSULT AI",
+      title: "2-Min Health Checkup",
       description:
-        "Native Flutter mobile app empowering patients to schedule visits, track live token queues, download Rx PDFs, and view test results.",
+        "Share your symptoms and vitals in everyday language from home. JIVYYA prepares a concise clinical summary for your doctor.",
+      cta: "Try Checkup",
+      href: "/get-started",
     },
     {
-      icon: <Building2 className="w-6 h-6 text-violet-600" />,
-      title: "Hospital & Facility Administration",
+      icon: <Pill className="w-6 h-6 text-teal-600 dark:text-teal-400" />,
+      iconBg: "bg-teal-50 dark:bg-teal-950/60 border-teal-100 dark:border-teal-900/60",
+      badge: "INSTANT PHARMACY",
+      title: "Digital E-Prescriptions",
       description:
-        "Invite doctors and department heads with pre-assigned RBAC permissions. Monitor facility throughput, clinic metrics, and security audit trails.",
+        "Clear, typed prescriptions with precise dosage, frequency, and duration delivered directly to your phone to eliminate errors.",
+      cta: "Patient App",
+      href: "/patients",
     },
     {
-      icon: <Pill className="w-6 h-6 text-teal-600" />,
-      title: "Standardized Digital Rx",
+      icon: <Activity className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />,
+      iconBg: "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-100 dark:border-emerald-900/60",
+      badge: "EMERGENCY",
+      title: "Emergency Diagnostics",
       description:
-        "Structured dosage, frequency, and duration schemas prevent medication ambiguity and provide instant access on the patient app.",
+        "Rapid triage flags urgent cases immediately for expedited doctor attention and real-time bed & facility coordination.",
+      cta: "Emergency Care",
+      href: "/contact",
     },
     {
-      icon: <Lock className="w-6 h-6 text-rose-600" />,
-      title: "Granular Role Security",
+      icon: <ShieldCheck className="w-6 h-6 text-purple-600 dark:text-purple-400" />,
+      iconBg: "bg-purple-50 dark:bg-purple-950/60 border-purple-100 dark:border-purple-900/60",
+      badge: "ABDM & DPDP",
+      title: "Secure Health Records",
       description:
-        "Protected by Clerk JWT metadata and strict Next.js proxy middleware guards, ensuring patient privacy and clinician isolation.",
+        "Your past consultations, lab reports, and medication histories are encrypted and accessible anywhere through your verified consent.",
+      cta: "Security Details",
+      href: "/security",
     },
   ];
 
@@ -76,15 +99,15 @@ export function FeatureGrid() {
         cards,
         {
           opacity: 0,
-          y: 40,
-          scale: 0.95,
+          y: 35,
+          scale: 0.96,
         },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.8,
-          stagger: 0.12,
+          duration: 0.7,
+          stagger: 0.1,
           ease: "power3.out",
           scrollTrigger: {
             trigger: containerRef.current,
@@ -99,35 +122,68 @@ export function FeatureGrid() {
   }, [prefersReducedMotion]);
 
   return (
-    <section id="features" className="py-20 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+    <section
+      id="features"
+      className="py-24 bg-slate-50/60 dark:bg-slate-950/80 border-t border-slate-200/80 dark:border-slate-800 transition-colors"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
-              Engineered For Modern Clinical Operations
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 text-sky-700 dark:text-sky-300 text-xs font-bold tracking-wider uppercase mb-4 shadow-sm">
+              <HeartPulse className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <span>WHAT MAKES US DIFFERENT</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+              Compassionate Clinic Services Designed For You
             </h2>
-            <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-2">
-              One Unified Architecture Across Every Healthcare Touchpoint
-            </p>
-            <p className="text-base text-slate-600 dark:text-slate-400 mt-4">
-              Eliminate fragmented software. JIVYYA integrates the waiting room, doctor consultation desk, and hospital administrative command center into a single connected ecosystem.
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-4 max-w-2xl mx-auto leading-relaxed">
+              We combine modern medical excellence with patient-first digital tools to make every
+              doctor visit calm, respectful, and effective.
             </p>
           </div>
         </Reveal>
 
-        <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div
+          ref={containerRef}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+        >
           {features.map((feature, i) => (
             <div
               key={i}
-              className="feature-card p-8 bg-slate-50/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800/80 active:scale-[0.98] active:shadow-card rounded-3xl border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-dropdown transition-all duration-300 transform hover:-translate-y-2 hover:border-brand-300 dark:hover:border-brand-700 group cursor-pointer"
+              className="feature-card p-7 sm:p-8 bg-white dark:bg-slate-900/90 rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 shadow-subtle border border-slate-200 dark:border-slate-700/80 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-md transition-all duration-300">
-                {feature.icon}
+              <div>
+                {/* Header row: Icon on left, Badge on right */}
+                <div className="flex items-center justify-between mb-6">
+                  <div
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm transition-transform duration-300 group-hover:scale-110 ${feature.iconBg}`}
+                  >
+                    {feature.icon}
+                  </div>
+                  <span className="px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60">
+                    {feature.badge}
+                  </span>
+                </div>
+
+                {/* Title & Description */}
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                  {feature.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+                  {feature.description}
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                {feature.title}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">{feature.description}</p>
+
+              {/* Action link */}
+              <div className="mt-6 pt-2">
+                <Link
+                  href={feature.href}
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 transition-colors group/link"
+                >
+                  <span>{feature.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/link:translate-x-1" />
+                </Link>
+              </div>
             </div>
           ))}
         </div>
@@ -135,4 +191,3 @@ export function FeatureGrid() {
     </section>
   );
 }
-
