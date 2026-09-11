@@ -117,19 +117,19 @@ class AssistantService extends ChangeNotifier {
     String response;
 
     if (lowerMessage.contains('appointment') || lowerMessage.contains('visit') || lowerMessage.contains('book')) {
-      response = 'I can help you schedule an appointment. Would you like me to start a pre-consultation intake assessment first? This helps your doctor prepare for your visit.';
+      response = 'I can help you schedule an appointment. Would you like to start a pre-consultation intake assessment? This helps your doctor prepare for your visit.';
     } else if (lowerMessage.contains('prescription') || lowerMessage.contains('medication') || lowerMessage.contains('rx')) {
-      response = 'You have 2 active prescriptions:\n• Telmisartan 40mg - Once daily\n• Atorvastatin 10mg - Once daily at night\n\nWould you like me to show you the full details or help with refills?';
+      response = 'You currently have no active prescriptions on file. Once your doctor issues a prescription during your OPD visit, it will appear here.';
     } else if (lowerMessage.contains('lab') || lowerMessage.contains('report') || lowerMessage.contains('test') || lowerMessage.contains('result')) {
-      response = 'Your recent lab reports:\n• Lipid Profile (Aug 22) - Mild hypercholesterolemia\n• ECG (Aug 20) - Normal sinus rhythm\n\nWould you like to view the full reports?';
+      response = 'You do not have any lab reports on file yet. Diagnostic lab tests ordered by your physician will automatically sync here.';
     } else if (lowerMessage.contains('record') || lowerMessage.contains('history') || lowerMessage.contains('diagnosis')) {
-      response = 'Your medical records show:\n• Stage 1 Essential Hypertension (Aug 10)\n• Acute Bronchitis - Resolved (Jun 15)\n\nWould you like details on any specific record?';
+      response = 'You do not have any medical history or clinical encounters recorded yet.';
     } else if (lowerMessage.contains('document') || lowerMessage.contains('upload') || lowerMessage.contains('scan')) {
       response = 'You can upload medical documents using the "Add Medical Records" section on your home screen. Supported formats: PDF, JPG, PNG. What type of document would you like to upload?';
     } else if (lowerMessage.contains('token') || lowerMessage.contains('queue') || lowerMessage.contains('wait')) {
-      response = 'Your current token is #14 for Cardiology OPD Room 302. Status: In Progress. Estimated wait: ~15 minutes.';
+      response = 'You do not have an active queue token at this time. When you schedule an appointment and check in, your live token and estimated wait time will appear here.';
     } else if (lowerMessage.contains('abha') || lowerMessage.contains('abdm') || lowerMessage.contains('health id')) {
-      response = 'Your ABHA ID: 91125532732612@sbx (14-digit: 91-1255-3273-2612). Clerk & ABDM KYC Verified. Would you like to sync your health records now?';
+      response = 'You can connect or verify your Ayushman Bharat Health Account (ABHA ID) from the Security & Privacy section in your Profile.';
     } else if (lowerMessage.contains('hello') || lowerMessage.contains('hi') || lowerMessage.contains('hey')) {
       response = 'Hello! I\'m your JIVYYA Health Assistant. I can help you with:\n• Appointments & tokens\n• Prescriptions & medications\n• Lab reports & test results\n• Medical records & history\n• Document uploads\n• ABHA sync\n\nHow can I assist you today?';
     } else {

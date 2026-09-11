@@ -44,12 +44,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final patientId = widget.user?.id ?? 'patient_current';
     final screens = [
       _buildHomeView(),
       const AppointmentsScreen(),
       const PrescriptionsScreen(),
       const MedicalRecordsScreen(),
-      const DocumentListScreen(patientId: 'patient_001'),
+      DocumentListScreen(patientId: patientId),
       ProfileScreen(user: widget.user),
     ];
 
@@ -117,19 +118,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openAssistant() {
+    final patientId = widget.user?.id ?? 'patient_current';
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const AssistantScreen(patientId: 'patient_001')),
+      MaterialPageRoute(builder: (_) => AssistantScreen(patientId: patientId)),
     );
   }
 
   Widget _buildHomeView() {
     final role = AuthService.getUserRole(widget.user);
     final displayName = AuthService.getUserDisplayName(widget.user);
-    final activeAppointment = MockPatientData.appointments.firstWhere(
+    final matchingApts = MockPatientData.appointments.where(
       (a) => a.status == 'In Progress' || a.status == 'Scheduled',
-      orElse: () => MockPatientData.appointments.first,
     );
+    final activeAppointment = matchingApts.isNotEmpty ? matchingApts.first : null;
 
     return Scaffold(
       backgroundColor: AppTheme.bgPage,
@@ -303,7 +305,55 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildLiveQueueBanner(AppointmentModel appointment) {
+  Widget _buildLiveQueueBanner(AppointmentModel? appointment) {
+    if (appointment == null) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppTheme.borderLight),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppTheme.bgPage,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.borderLight),
+              ),
+              child: const Center(
+                child: Icon(Icons.confirmation_number_outlined, color: AppTheme.textSecondary, size: 24),
+              ),
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "No Active OPD Token",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    "Complete pre-intake to book your OPD consultation slot",
+                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () => _showTokenQR(appointment),
       child: Container(
@@ -466,16 +516,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _startIntake() {
+    final matchingApts = MockPatientData.appointments.where(
+      (a) => a.status == 'In Progress' || a.status == 'Scheduled',
+    );
+    final activeId = matchingApts.isNotEmpty ? matchingApts.first.id : 'apt_${DateTime.now().millisecondsSinceEpoch}';
+    final patientId = widget.user?.id ?? 'patient_current';
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => IntakeScreen(
-          patientId: 'patient_001',
+          patientId: patientId,
           patientName: AuthService.getUserDisplayName(widget.user),
-          appointmentId: MockPatientData.appointments.firstWhere(
-            (a) => a.status == 'In Progress' || a.status == 'Scheduled',
-            orElse: () => MockPatientData.appointments.first,
-          ).id,
+          appointmentId: activeId,
         ),
       ),
     ).then((_) => setState(() {}));
@@ -664,7 +717,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => DocumentUploadScreen(patientId: 'patient_001')),
+                    MaterialPageRoute(builder: (_) => DocumentUploadScreen(patientId: widget.user?.id ?? 'patient_current')),
                   ),
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Upload Document', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),

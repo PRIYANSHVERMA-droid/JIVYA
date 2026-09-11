@@ -15,7 +15,7 @@ export function EkaM3ConsentWidget({
   clientId = "EC_1789067028716",
   env = "sandbox",
   role = "mis",
-  patientAbhaId = "91125532732612@sbx",
+  patientAbhaId = "",
 }: EkaM3ConsentWidgetProps) {
   const [mounted, setMounted] = useState(false);
   const [consentGranted, setConsentGranted] = useState(false);

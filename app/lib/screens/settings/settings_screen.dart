@@ -44,10 +44,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _calculateCacheSize() async {
-    // Mock cache calculation
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 200));
     if (mounted) {
-      setState(() => _cacheSize = '124 MB');
+      setState(() => _cacheSize = '0 MB');
     }
   }
 

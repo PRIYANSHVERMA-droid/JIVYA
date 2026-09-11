@@ -11,19 +11,19 @@ export const metadata = {
 
 export default async function PatientSecurityPage() {
   const user = await currentUser();
-  const userEmail = user?.emailAddresses[0]?.emailAddress || "patient_2732612sbx@jivyya.com";
+  const userEmail = user?.emailAddresses[0]?.emailAddress || "patient@jivyya.com";
   const patientName = user?.firstName
     ? `${user.firstName} ${user.lastName || ""}`.trim()
     : (user?.username || userEmail.split("@")[0] || "Patient");
 
   // Read ABHA & clinical metadata stored in Clerk publicMetadata
   const metadata = (user?.publicMetadata || {}) as Record<string, any>;
-  const abhaId = (metadata.abhaId as string) || "91-1255-3273-2612";
-  const abhaAddress = (metadata.abhaAddress as string) || "91125532732612@sbx";
-  const isAbhaVerified = metadata.isAbhaVerified !== undefined ? Boolean(metadata.isAbhaVerified) : true;
-  const gender = (metadata.gender as string) || "M";
-  const dob = (metadata.dob as string) || "2005-04-25";
-  const mobile = (metadata.mobile as string) || "8057898281";
+  const abhaId = (metadata.abhaId as string) || "";
+  const abhaAddress = (metadata.abhaAddress as string) || "";
+  const isAbhaVerified = metadata.isAbhaVerified !== undefined ? Boolean(metadata.isAbhaVerified) : false;
+  const gender = (metadata.gender as string) || "";
+  const dob = (metadata.dob as string) || "";
+  const mobile = (metadata.mobile as string) || "";
 
   return (
     <DashboardShell role="patient" userEmail={userEmail}>

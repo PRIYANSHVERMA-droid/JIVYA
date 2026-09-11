@@ -141,18 +141,6 @@ Row(
 
             const SizedBox(height: 24),
 
-            // Values (if any)
-            // Note: The model doesn't have values field, but we can add mock data based on test type
-            if (_getMockValues(report.testName).isNotEmpty) ...[
-              const Text(
-                'Investigated Parameters',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-              ),
-              const SizedBox(height: 12),
-              ..._getMockValues(report.testName).map((param) => _buildParameterCard(param)),
-              const SizedBox(height: 24),
-            ],
-
             // Footer Actions
             Row(
               children: [
@@ -216,78 +204,6 @@ Row(
     );
   }
 
-  Widget _buildParameterCard(Map<String, String> param) {
-    final isAbnormal = param['flag'] != 'Normal';
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isAbnormal ? AppTheme.warningAmber.withValues(alpha: 0.3) : AppTheme.borderLight),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: (isAbnormal ? AppTheme.warningAmber : AppTheme.clinicalTeal).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              isAbnormal ? Icons.warning_amber_rounded : Icons.check_circle_rounded,
-              color: isAbnormal ? AppTheme.warningAmber : AppTheme.clinicalTeal,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  param['name']!,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${param['value']} ${param['unit']}',
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: (isAbnormal ? AppTheme.warningAmber : AppTheme.clinicalTeal).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  param['flag']!,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: isAbnormal ? AppTheme.warningAmber : AppTheme.clinicalTeal,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Ref: ${param['reference']}',
-                style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'normal':
@@ -299,37 +215,5 @@ Row(
       default:
         return AppTheme.warningAmber;
     }
-  }
-
-  List<Map<String, String>> _getMockValues(String testName) {
-    final lower = testName.toLowerCase();
-    if (lower.contains('lipid')) {
-      return [
-        {'name': 'Total Cholesterol', 'value': '215', 'unit': 'mg/dL', 'reference': '<200', 'flag': 'High'},
-        {'name': 'LDL Cholesterol', 'value': '140', 'unit': 'mg/dL', 'reference': '<100', 'flag': 'High'},
-        {'name': 'HDL Cholesterol', 'value': '42', 'unit': 'mg/dL', 'reference': '>40', 'flag': 'Normal'},
-        {'name': 'Triglycerides', 'value': '165', 'unit': 'mg/dL', 'reference': '<150', 'flag': 'High'},
-      ];
-    } else if (lower.contains('ecg') || lower.contains('electrocardiogram')) {
-      return [
-        {'name': 'Heart Rate', 'value': '72', 'unit': 'bpm', 'reference': '60-100', 'flag': 'Normal'},
-        {'name': 'Rhythm', 'value': 'Sinus', 'unit': '', 'reference': 'Sinus', 'flag': 'Normal'},
-        {'name': 'PR Interval', 'value': '160', 'unit': 'ms', 'reference': '120-200', 'flag': 'Normal'},
-        {'name': 'QRS Duration', 'value': '90', 'unit': 'ms', 'reference': '<120', 'flag': 'Normal'},
-      ];
-    } else if (lower.contains('blood') || lower.contains('cbc') || lower.contains('hemogram')) {
-      return [
-        {'name': 'Hemoglobin', 'value': '13.8', 'unit': 'g/dL', 'reference': '13-17', 'flag': 'Normal'},
-        {'name': 'WBC Count', 'value': '7.2', 'unit': 'K/µL', 'reference': '4-11', 'flag': 'Normal'},
-        {'name': 'Platelets', 'value': '245', 'unit': 'K/µL', 'reference': '150-450', 'flag': 'Normal'},
-        {'name': 'RBC Count', 'value': '4.8', 'unit': 'M/µL', 'reference': '4.5-5.5', 'flag': 'Normal'},
-      ];
-    } else if (lower.contains('sugar') || lower.contains('glucose') || lower.contains('hba1c')) {
-      return [
-        {'name': 'Fasting Glucose', 'value': '98', 'unit': 'mg/dL', 'reference': '70-100', 'flag': 'Normal'},
-        {'name': 'HbA1c', 'value': '5.6', 'unit': '%', 'reference': '<5.7', 'flag': 'Normal'},
-      ];
-    }
-    return [];
   }
 }

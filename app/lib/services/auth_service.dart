@@ -60,7 +60,7 @@ class AuthService {
         return meta['abhaId'].toString();
       }
     } catch (_) {}
-    return '91-1255-3273-2612';
+    return '';
   }
 
   /// Extracts the ABHA address (e.g. 91125532732612@sbx) from Clerk publicMetadata
@@ -71,7 +71,7 @@ class AuthService {
         return meta['abhaAddress'].toString();
       }
     } catch (_) {}
-    return '91125532732612@sbx';
+    return '';
   }
 
   /// Checks if ABHA is verified from Clerk publicMetadata
@@ -83,7 +83,7 @@ class AuthService {
         return val == true || val == 'true';
       }
     } catch (_) {}
-    return true;
+    return false;
   }
 
   /// Extracts Date of Birth from Clerk publicMetadata
@@ -94,7 +94,7 @@ class AuthService {
         return meta['dob'].toString();
       }
     } catch (_) {}
-    return '2005-04-25';
+    return '';
   }
 
   /// Extracts Gender from Clerk publicMetadata
@@ -105,7 +105,7 @@ class AuthService {
         return meta['gender'].toString();
       }
     } catch (_) {}
-    return 'M';
+    return '';
   }
 
   /// Extracts Mobile from Clerk publicMetadata
@@ -116,6 +116,6 @@ class AuthService {
         return meta['mobile'].toString();
       }
     } catch (_) {}
-    return '8057898281';
+    return '';
   }
 }

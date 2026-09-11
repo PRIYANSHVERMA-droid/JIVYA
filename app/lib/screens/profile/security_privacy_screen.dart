@@ -19,35 +19,7 @@ class _SecurityPrivacyScreenState extends State<SecurityPrivacyScreen> {
   bool _researchConsent = false;
 
   // 2. Data Sharing State
-  final List<Map<String, dynamic>> _doctors = [
-    {
-      "id": "1",
-      "name": "Dr. Priya Sharma",
-      "specialty": "Senior Cardiologist",
-      "facility": "Metro City Heart Institute",
-      "scope": "Full EHR Access",
-      "daysLeft": 7,
-      "active": true,
-    },
-    {
-      "id": "2",
-      "name": "Apollo Pathology Central",
-      "specialty": "Diagnostic Pathology Lab",
-      "facility": "Reference Lab",
-      "scope": "Lab Reports Only",
-      "daysLeft": 14,
-      "active": true,
-    },
-    {
-      "id": "3",
-      "name": "Dr. Rajesh Gupta",
-      "specialty": "General Physician",
-      "facility": "Apex Multi-Speciality",
-      "scope": "Prescriptions Only",
-      "daysLeft": 21,
-      "active": true,
-    },
-  ];
+  final List<Map<String, dynamic>> _doctors = [];
 
   // 3. ABHA State
   bool _isAbhaSyncing = false;
@@ -55,28 +27,12 @@ class _SecurityPrivacyScreenState extends State<SecurityPrivacyScreen> {
   // 4. Active Sessions State
   final List<Map<String, dynamic>> _sessions = [
     {
-      "id": "1",
-      "device": "Google Pixel 8 (Android 14)",
+      "id": "current_session",
+      "device": "Mobile Device Session",
       "client": "JIVYYA Patient Mobile App",
-      "location": "Mumbai, India",
+      "location": "Current Device",
       "isCurrent": true,
       "lastActive": "Active Now",
-    },
-    {
-      "id": "2",
-      "device": "Desktop Chrome (Windows 11)",
-      "client": "Web Portal (Clerk JWT)",
-      "location": "New Delhi, India",
-      "isCurrent": false,
-      "lastActive": "2 hours ago",
-    },
-    {
-      "id": "3",
-      "device": "iPad Air (iPadOS 17)",
-      "client": "Safari Web Session",
-      "location": "Gurgaon, India",
-      "isCurrent": false,
-      "lastActive": "3 days ago",
     },
   ];
 
@@ -299,7 +255,39 @@ class _SecurityPrivacyScreenState extends State<SecurityPrivacyScreen> {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
-                children: _doctors.map((doc) {
+                children: _doctors.isEmpty
+                    ? [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                          child: Center(
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.bgPage,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(Icons.person_off_outlined, color: AppTheme.textSecondary, size: 24),
+                                ),
+                                const SizedBox(height: 10),
+                                const Text(
+                                  "No Connected Healthcare Providers",
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  "When you grant doctors or labs permission during appointments, they will be listed here.",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ]
+                    : _doctors.map((doc) {
                   final isActive = doc["active"] as bool;
                   return Container(
                     margin: const EdgeInsets.only(bottom: 8),

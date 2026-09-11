@@ -76,12 +76,12 @@ export interface SecurityPrivacyHubProps {
 
 export function SecurityPrivacyHub({
   patientName,
-  abhaId = "91-1255-3273-2612",
-  abhaAddress = "91125532732612@sbx",
-  isAbhaVerified = true,
-  gender = "M",
-  dob = "2005-04-25",
-  mobile = "8057898281",
+  abhaId = "",
+  abhaAddress = "",
+  isAbhaVerified = false,
+  gender = "",
+  dob = "",
+  mobile = "",
 }: SecurityPrivacyHubProps) {
   const [subTab, setSubTab] = React.useState<
     "consent" | "sharing" | "abha" | "sessions" | "security" | "deletion"
@@ -168,38 +168,7 @@ export function SecurityPrivacyHub({
   };
 
   // --- Sub-Tab 2: Sharing Permissions State ---
-  const [permissions, setPermissions] = React.useState<SharingPermission[]>([
-    {
-      id: "perm-1",
-      providerName: "Dr. Priya Sharma",
-      facility: "Metro City Heart Institute",
-      specialty: "Senior Cardiologist",
-      accessScope: "full_ehr",
-      status: "active",
-      expiresInDays: 7,
-      grantedAt: "2026-09-02",
-    },
-    {
-      id: "perm-2",
-      providerName: "Apollo Pathology Central",
-      facility: "Diagnostic Reference Lab",
-      specialty: "Clinical Pathology",
-      accessScope: "labs_only",
-      status: "active",
-      expiresInDays: 14,
-      grantedAt: "2026-08-28",
-    },
-    {
-      id: "perm-3",
-      providerName: "Dr. Rajesh Gupta",
-      facility: "Apex Multi-Speciality Clinic",
-      specialty: "General Physician",
-      accessScope: "prescriptions_only",
-      status: "active",
-      expiresInDays: 21,
-      grantedAt: "2026-08-20",
-    },
-  ]);
+  const [permissions, setPermissions] = React.useState<SharingPermission[]>([]);
 
   const revokePermission = (id: string) => {
     setPermissions((prev) =>
@@ -234,31 +203,13 @@ export function SecurityPrivacyHub({
   // --- Sub-Tab 4: Active Sessions State ---
   const [sessions, setSessions] = React.useState<ActiveSession[]>([
     {
-      id: "sess-1",
-      device: "Desktop PC (Windows 11)",
-      browser: "Google Chrome 128",
-      location: "New Delhi, DL, India",
+      id: "sess-current",
+      device: "Web Browser (Current Session)",
+      browser: typeof navigator !== "undefined" ? navigator.userAgent.split(" ")[0] || "Web Browser" : "Web Browser",
+      location: "Active Session",
       isCurrent: true,
       lastActive: "Active Now",
-      ip: "103.21.244.18",
-    },
-    {
-      id: "sess-2",
-      device: "Google Pixel 8 (Android 14)",
-      browser: "JIVYYA Mobile App",
-      location: "Mumbai, MH, India",
-      isCurrent: false,
-      lastActive: "42 minutes ago",
-      ip: "49.36.112.55",
-    },
-    {
-      id: "sess-3",
-      device: "Apple iPad Air (iPadOS 17)",
-      browser: "Safari Mobile",
-      location: "Gurgaon, HR, India",
-      isCurrent: false,
-      lastActive: "3 days ago",
-      ip: "182.72.19.4",
+      ip: "Current Device",
     },
   ]);
   const [sessionNotice, setSessionNotice] = React.useState<string | null>(null);
@@ -289,7 +240,7 @@ export function SecurityPrivacyHub({
     const healthData = {
       exportTimestamp: new Date().toISOString(),
       patientName,
-      patientMRN: "MRN-PAT-001",
+      patientMRN: abhaId || "PATIENT",
       abhaId,
       abhaAddress,
       isAbhaVerified,
@@ -488,8 +439,17 @@ export function SecurityPrivacyHub({
               </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {permissions.map((p) => {
+              {permissions.length === 0 ? (
+                <div className="text-center py-12 px-4 border border-dashed border-border-primary rounded-2xl bg-bg-secondary/50">
+                  <Stethoscope className="w-10 h-10 text-text-muted mx-auto mb-3 opacity-40" />
+                  <h4 className="font-bold text-text-primary text-sm">No Active Provider Authorizations</h4>
+                  <p className="text-xs text-text-secondary mt-1 max-w-sm mx-auto">
+                    You have not granted third-party healthcare facilities or clinical specialists access to your health records yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {permissions.map((p) => {
                   const isRevoked = p.status === "revoked";
                   return (
                     <div
@@ -566,6 +526,7 @@ export function SecurityPrivacyHub({
                   );
                 })}
               </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -677,7 +638,7 @@ export function SecurityPrivacyHub({
             clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
             env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
             role="mis"
-            patientAbhaId="rahul.verma@abdm"
+            patientAbhaId={abhaAddress}
           />
         </div>
       )}

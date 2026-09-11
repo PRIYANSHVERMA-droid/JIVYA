@@ -193,7 +193,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.local_hospital_rounded,
                 iconColor: AppTheme.adminViolet,
                 title: "Medical Record Number",
-                subtitle: "MRN-PAT-001",
+                subtitle: (widget.user?.publicMetadata != null && widget.user!.publicMetadata!.containsKey('mrn'))
+                    ? widget.user!.publicMetadata!['mrn'].toString()
+                    : "Pending",
               ),
               _buildDivider(),
               _buildSettingsTile(

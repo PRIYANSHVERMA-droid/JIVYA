@@ -114,8 +114,8 @@ export function EkaM1Widget({
 
   const [status, setStatus] = useState<"idle" | "authenticating" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [demoAadhaar, setDemoAadhaar] = useState("9999-8888-7777");
-  const [demoOtp, setDemoOtp] = useState("123456");
+  const [demoAadhaar, setDemoAadhaar] = useState("");
+  const [demoOtp, setDemoOtp] = useState("");
   const [otpStep, setOtpStep] = useState(false);
   const mountedRef = useRef(false);
   const authInProgressRef = useRef(false);

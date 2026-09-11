@@ -54,12 +54,12 @@ export interface PatientPortalProps {
 
 export function PatientPortal({
   patientName,
-  abhaId = "91-1255-3273-2612",
-  abhaAddress = "91125532732612@sbx",
-  isAbhaVerified = true,
-  gender = "M",
-  dob = "2005-04-25",
-  mobile = "8057898281",
+  abhaId = "",
+  abhaAddress = "",
+  isAbhaVerified = false,
+  gender = "",
+  dob = "",
+  mobile = "",
 }: PatientPortalProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -200,7 +200,7 @@ React.useEffect(() => {
         <div>
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-brand-100">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-            ABHA ID: {abhaId} &bull; {isAbhaVerified ? "KYC Verified (ABDM)" : "Linked"} &bull; MRN #PAT-NEW
+            {abhaId ? `ABHA ID: ${abhaId} • ${isAbhaVerified ? "KYC Verified (ABDM)" : "Linked"}` : "ABHA ID: Not Linked"} &bull; MRN #PAT-NEW
           </div>
           <h1 className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">
             Hello, {patientName}
@@ -338,8 +338,8 @@ React.useEffect(() => {
         <Link href="/dashboard/patient/security" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
           <StatCard
             title="ABHA Health ID"
-            value={isAbhaVerified ? "Verified" : "Active"}
-            subtitle={abhaAddress || "91125532732612@sbx"}
+            value={isAbhaVerified ? "Verified" : abhaId ? "Linked" : "Not Linked"}
+            subtitle={abhaAddress || "Not linked"}
             icon={<ShieldCheck className="w-5 h-5 text-indigo-600 group-hover:scale-110 transition-transform" />}
             iconBgColor="bg-indigo-50 dark:bg-indigo-950/40"
           />

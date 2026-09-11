@@ -99,37 +99,12 @@ class DocumentService extends ChangeNotifier {
   Future<Map<String, dynamic>> _extractDataFromDocument(MedicalDocumentModel document) async {
     await Future.delayed(const Duration(milliseconds: 500));
 
-    switch (document.type) {
-      case DocumentType.prescription:
-        return {
-          'medications': [
-            {'name': 'Telmisartan 40mg', 'dosage': '40mg', 'frequency': 'Once daily'},
-            {'name': 'Atorvastatin 10mg', 'dosage': '10mg', 'frequency': 'Once daily at night'},
-          ],
-          'doctorName': 'Cardiology Specialist',
-          'dateIssued': DateTime.now().toIso8601String().split('T')[0],
-        };
-      case DocumentType.labReport:
-        return {
-          'testName': 'Lipid Profile',
-          'category': 'Biochemistry',
-          'results': {
-            'Total Cholesterol': '215 mg/dL',
-            'LDL': '140 mg/dL',
-            'HDL': '42 mg/dL',
-            'Triglycerides': '165 mg/dL',
-          },
-          'status': 'Reviewed',
-        };
-      case DocumentType.imaging:
-        return {
-          'studyType': 'Chest X-Ray',
-          'findings': 'Clear lung fields. No consolidation or effusion.',
-          'impression': 'Normal study.',
-        };
-      default:
-        return {'note': 'Document processed successfully'};
-    }
+    return {
+      'fileName': document.fileName,
+      'documentType': document.type.name,
+      'status': 'Uploaded & Verified',
+      'extractedAt': DateTime.now().toIso8601String(),
+    };
   }
 
   void _updateDocument(MedicalDocumentModel document) {

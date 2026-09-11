@@ -160,7 +160,7 @@ export async function uploadMedicalDocument(
     hospitalId: "hosp-001",
     storageUrl: effectiveStorageUrl,
     thumbnailUrl: effectiveThumbnailUrl,
-    extractedData: generateMockExtractedData(file.name, kind, documentType),
+    extractedData: generateBasicExtractedData(file.name, kind, documentType),
   };
 
   saveStoredPatientDocument(newDoc);
@@ -246,14 +246,14 @@ export async function processDocument(id: string): Promise<PatientDocument | nul
   const processedDoc: PatientDocument = {
     ...doc,
     status: "processed",
-    extractedData: generateMockExtractedData(doc.name, doc.kind, doc.documentType),
+    extractedData: generateBasicExtractedData(doc.name, doc.kind, doc.documentType),
   };
   saveStoredPatientDocument(processedDoc);
 
   return processedDoc;
 }
 
-function generateMockExtractedData(
+function generateBasicExtractedData(
   fileName: string,
   kind: "image" | "pdf",
   documentType?: DocumentType
@@ -261,41 +261,10 @@ function generateMockExtractedData(
   const baseTitle = fileName.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
   const today = new Date().toISOString().split("T")[0];
 
-  if (documentType === "lab_report" || fileName.toLowerCase().includes("blood") || fileName.toLowerCase().includes("lab")) {
-    return {
-      documentTitle: baseTitle,
-      documentDate: today,
-      summary: "Complete blood count and basic metabolic panel results. Hemoglobin within normal range. White blood cell count slightly elevated. Platelets normal.",
-      parameters: [
-        { name: "Hemoglobin", value: "13.4", unit: "g/dL", referenceRange: "12.0 - 15.5", isAbnormal: false },
-        { name: "WBC", value: "7,200", unit: "/µL", referenceRange: "4,500 - 11,000", isAbnormal: false },
-        { name: "Platelets", value: "2.4", unit: "lakh/µL", referenceRange: "1.5 - 4.5", isAbnormal: false },
-      ],
-      extractedAt: new Date().toISOString(),
-      source: "uploaded_document",
-    };
-  }
-
-  if (documentType === "prescription" || fileName.toLowerCase().includes("prescription") || fileName.toLowerCase().includes("rx")) {
-    return {
-      documentTitle: baseTitle,
-      documentDate: today,
-      summary: "Prescription for hypertension management.",
-      parameters: [
-        { name: "Medication", value: "Telmisartan 40mg", unit: "", referenceRange: "", isAbnormal: false },
-        { name: "Dosage", value: "40 mg", unit: "", referenceRange: "", isAbnormal: false },
-        { name: "Frequency", value: "Once daily in the morning", unit: "", referenceRange: "", isAbnormal: false },
-        { name: "Duration", value: "30 days", unit: "", referenceRange: "", isAbnormal: false },
-      ],
-      extractedAt: new Date().toISOString(),
-      source: "uploaded_document",
-    };
-  }
-
   return {
     documentTitle: baseTitle,
     documentDate: today,
-    summary: "Medical document uploaded for review.",
+    summary: "Document uploaded and stored in health records. Ready for physician review.",
     parameters: [],
     extractedAt: new Date().toISOString(),
     source: "uploaded_document",
