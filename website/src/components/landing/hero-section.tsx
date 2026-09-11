@@ -20,37 +20,35 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
   const [isBriefModalOpen, setIsBriefModalOpen] = React.useState(false);
 
   return (
-    <section className="relative overflow-hidden bg-[#070c18] text-white pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28">
+    <section className="relative overflow-hidden bg-white dark:bg-[#070c18] text-slate-900 dark:text-white pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28 transition-colors">
       {/* Subtle Dot Grid Pattern */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-40 -z-10"
+        className="absolute inset-0 pointer-events-none opacity-50 dark:opacity-40 -z-10 [background-image:radial-gradient(rgba(15,23,42,0.08)_1px,transparent_1px)] dark:[background-image:radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)]"
         style={{
-          backgroundImage:
-            "radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
         }}
       />
 
       {/* Ambient Radial Glows */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[450px] bg-sky-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-1/3 right-10 w-[500px] h-[400px] bg-teal-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[450px] bg-sky-400/15 dark:bg-sky-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-1/3 right-10 w-[500px] h-[400px] bg-teal-400/15 dark:bg-teal-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10 sm:space-y-12">
         {/* Top Header Section */}
         <div className="max-w-4xl space-y-6">
           {/* Top Verified Badge */}
           <Reveal direction="down" duration={500}>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-500/30 bg-[#0c192e]/80 text-[#7dd3fc] text-xs font-semibold shadow-sm backdrop-blur-md">
-              <HeartPulse className="w-3.5 h-3.5 text-sky-400" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-200 dark:border-sky-500/30 bg-sky-50/90 dark:bg-[#0c192e]/80 text-sky-800 dark:text-[#7dd3fc] text-xs font-semibold shadow-sm backdrop-blur-md">
+              <HeartPulse className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
               <span>Compassionate Medical Care &bull; ABDM Level-2 Verified</span>
             </div>
           </Reveal>
 
           {/* Main Headline */}
           <Reveal direction="up" delay={150} duration={600}>
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.12]">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
               We Care For <br />
-              <span className="text-[#6ee7b7] bg-gradient-to-r from-[#5eead4] via-[#67e8f9] to-[#7dd3fc] bg-clip-text text-transparent">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-sky-600 to-blue-600 dark:from-[#5eead4] dark:via-[#67e8f9] dark:to-[#7dd3fc]">
                 Your Health &amp; Well-Being
               </span>
             </h1>
@@ -58,7 +56,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
 
           {/* Subtitle */}
           <Reveal direction="up" delay={250} duration={600}>
-            <p className="text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed font-normal">
+            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed font-normal">
               Experience seamless outpatient care with zero waiting room chaos. Complete
               a simple 2-minute pre-consult checkup from home so your doctor is fully
               prepared the moment you walk in.
@@ -81,9 +79,9 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
               <button
                 type="button"
                 onClick={() => setIsBriefModalOpen(true)}
-                className="px-6 py-3.5 rounded-full bg-[#1b253b]/90 hover:bg-[#25324e] border border-slate-700/80 text-white font-semibold text-sm sm:text-base flex items-center gap-2.5 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer shadow-sm"
+                className="px-6 py-3.5 rounded-full bg-white hover:bg-slate-100/90 border border-slate-200/90 text-slate-800 dark:bg-[#1b253b]/90 dark:hover:bg-[#25324e] dark:border-slate-700/80 dark:text-white font-semibold text-sm sm:text-base flex items-center gap-2.5 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer shadow-sm"
               >
-                <ClipboardList className="w-4 h-4 text-slate-300" />
+                <ClipboardList className="w-4 h-4 text-slate-500 dark:text-slate-300" />
                 <span>Explore 2-Min Pre-Consult</span>
               </button>
             </div>
@@ -91,21 +89,21 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
 
           {/* Trust Highlights Checklist */}
           <Reveal direction="up" delay={450} duration={600}>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2 text-xs sm:text-sm font-semibold text-slate-300">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>Verified Specialists</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>Zero Queue Waiting</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>Instant Digital Rx</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>100% Data Privacy (DPDP)</span>
               </div>
             </div>
