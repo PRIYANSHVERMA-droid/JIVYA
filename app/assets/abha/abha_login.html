@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sign in with ABHA</title>
+  <link
+    id="eka-abha-css"
+    rel="stylesheet"
+    href="https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/css/abha.css"
+  />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #FFFFFF;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #abdm-root {
+      width: 100%;
+      min-height: 100%;
+      display: flex;
+      align-items: stretch;
+    }
+    #abdm-slot {
+      width: 100%;
+      min-height: 100vh;
+    }
+    #abdm-loading {
+      width: 100%;
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #4B596D;
+    }
+    #abdm-loading .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #E4E7EC;
+      border-top-color: #6B5CE0;
+      border-radius: 50%;
+      animation: abdm-spin 0.8s linear infinite;
+    }
+    @keyframes abdm-spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="abdm-root">
+    <div id="abdm-slot"></div>
+  </div>
+
+  <script>
+    // Bridge to Flutter via the JavaScriptChannel named "AbhaBridge".
+    function postToFlutter(payload) {
+      var channel = window.AbhBridge;
+      if (channel && typeof channel.postMessage === "function") {
+        channel.postMessage(JSON.stringify(payload));
+        return true;
+      }
+      return false;
+    }
+
+    function emitSuccess(data) {
+      postToFlutter({ type: "success", data: data });
+    }
+
+    function emitError(message) {
+      postToFlutter({ type: "error", message: String(message || "Verification failed") });
+    }
+
+    function buildTheme() {
+      return {
+        primary: { brand: "#6B5CE0" },
+        semantic: { error: "#BD0F0F", warning: "#FCB069", success: "#27B961" },
+        surface: {
+          base: "#FFFFFF",
+          subtle: "#F2F4F7",
+          muted: "#E4E7EC",
+          strong: "#BEC5D0",
+          abhaCard: "#232477"
+        },
+        content: {
+          primary: "#111B31",
+          secondary: "#4B596D",
+          muted: "#9EA8B8",
+          enabled: "#FFFFFF"
+        },
+        qrCodeColors: { fgColor: "#111B31", bgColor: "#FFFFFF" }
+      };
+    }
+
+    function extractIdentifier(value) {
+      // Recursively find any ABHA address / ABHA number in the value so the
+      // native side can treat a heterogeneous Eka payload robustly.
+      var found = null;
+      function walk(node) {
+        if (found) return;
+        if (Array.isArray(node)) {
+          node.forEach(walk);
+          return;
+        }
+        if (node && typeof node === "object") {
+          var addrKeys = [
+            "abhaAddress", "abha_address", "phrAddress", "phr_address",
+            "healthId", "health_id", "preferredAbhaAddress"
+          ];
+          var numKeys = [
+            "abhaNumber", "abha_number", "healthIdNumber",
+            "health_id_number", "abhaId", "abha_id"
+          ];
+          addrKeys.forEach(function (k) {
+            if (!found && node[k]) found = node[k];
+          });
+          numKeys.forEach(function (k) {
+            if (!found && node[k]) found = node[k];
+          });
+          var healthIds = node["health-ids"] || node["health_ids"];
+          if (!found && Array.isArray(healthIds) && healthIds[0]) found = healthIds[0];
+          Object.keys(node).forEach(function (k) { walk(node[k]); });
+        }
+      }
+      walk(value);
+      return found;
+    }
+
+    function isUsable(data) {
+      return !!extractIdentifier(data);
+    }
+
+    // Initialise the Eka Care ABHA widget. Called from Flutter once the page
+    // has loaded, with a config object that contains clientId / env / flow.
+    window.initJivyyaAbha = function (config) {
+      config = config || {};
+      var clientId = config.clientId || "EC_1789067028716";
+      var env = config.env || "production";
+      var flow = config.flow || "login";
+
+      var slot = document.getElementById("abdm-slot");
+      if (!slot) return;
+
+      if (slot.firstChild) slot.innerHTML = "";
+      slot.appendChild(renderLoading());
+
+      function handleResult(payload) {
+        if (payload && isUsable(payload)) {
+          emitSuccess(payload);
+        }
+      }
+
+      var configPayload = {
+        containerId: "abdm-slot",
+        clientId: "ext",
+        role: "mis",
+        theme: buildTheme(),
+        data: {
+          clientId: clientId,
+          env: env,
+          flow: flow
+        },
+        onSuccess: handleResult,
+        onUserLoginSuccess: handleResult,
+        onAppointmentBookedSuccess: handleResult,
+        onAbhaClose: function (data) {
+          if (data && isUsable(data)) { handleResult(data); }
+          else { postToFlutter({ type: "close" }); }
+        },
+        onError: function (err) {
+          var message = (typeof err === "string") ? err : (err && err.message) || "Verification failed";
+          emitError(message);
+        }
+      };
+
+      try {
+        var w = window;
+        var mounted = false;
+
+        if (typeof w.initAbhaApp === "function") {
+          w.initAbhaApp(configPayload);
+          mounted = true;
+        } else if (w.EkaAbha && typeof w.EkaAbha.init === "function") {
+          var m1 = {
+            clientId: clientId,
+            theme: buildTheme(),
+            flow: flow,
+            onSuccess: handleResult,
+            onError: configPayload.onError
+          };
+          w.EkaAbha.init(m1);
+          mounted = true;
+        } else if (w.M1Widget && typeof w.M1Widget.mount === "function") {
+          w.M1Widget.mount("#abdm-slot", configPayload);
+          mounted = true;
+        }
+
+        if (!mounted) {
+          emitError("ABHA service could not initialise. Please check your connection and try again.");
+        }
+      } catch (err) {
+        emitError(err && err.message ? err.message : "ABHA widget failed to load");
+      }
+    };
+
+    // Also listen for postMessage events from any ABDM iframe.
+    window.addEventListener("message", function (event) {
+      try {
+        var data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data && isUsable(data)) {
+          emitSuccess(data);
+        } else if (data && (data.type === "EKA_ERROR" || data.error)) {
+          emitError(data.error || data.message || "Verification failed");
+        }
+      } catch (e) {
+        // Ignore non-JSON postMessage events.
+      }
+    });
+
+    function renderLoading() {
+      var div = document.createElement("div");
+      div.id = "abdm-loading";
+      div.innerHTML = '<div class="spinner"></div><div>Loading ABHA authentication…</div>';
+      return div;
+    }
+  </script>
+
+  <script
+    id="eka-abha-script"
+    src="https://unpkg.com/@eka-care/abha-stg/dist/sdk/abha/js/abha.js"
+    async
+  ></script>
+</body>
+</html>

@@ -8,7 +8,10 @@ import {
   ClinicalIntakeData,
   ClinicMetrics,
   UserProfile,
+  HospitalApplication,
+  HospitalTenant,
 } from "@/types/healthcare";
+import { AssistantMessage } from "@/types/assistant";
 
 export const COLLECTIONS = {
   DOCUMENTS: "documents",
@@ -20,6 +23,9 @@ export const COLLECTIONS = {
   CLINIC_METRICS: "clinic_metrics",
   USERS: "users",
   HOSPITAL_APPLICATIONS: "hospital_applications",
+  HOSPITAL_TENANTS: "hospital_tenants",
+  CONVERSATIONS: "conversations",
+  CLINICAL_SUMMARIES: "clinical_summaries",
   AUDIT_LOGS: "audit_logs",
 } as const;
 
@@ -63,6 +69,7 @@ export interface MongoPrescription extends Omit<Prescription, "id"> {
 export interface MongoMedicalRecord extends Omit<MedicalRecord, "id"> {
   _id?: ObjectId;
   id: string;
+  doctorSummary?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -84,6 +91,53 @@ export interface MongoClinicalIntake extends Omit<ClinicalIntakeData, "intakeId"
   _id?: ObjectId;
   intakeId: string;
   patientId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
+ * MongoDB representation for Chatbot Conversations & Messages
+ */
+export interface MongoConversation {
+  _id?: ObjectId;
+  id: string; // Conversation ID (e.g. conv_12345)
+  patientId: string;
+  title?: string;
+  messages: AssistantMessage[];
+  summary?: string; // Summary given by the chatbot
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
+ * MongoDB representation for Clinical Summaries (Chatbot & Doctor)
+ */
+export interface MongoClinicalSummary {
+  _id?: ObjectId;
+  id: string;
+  patientId: string;
+  appointmentId?: string;
+  conversationId?: string;
+  source: "chatbot" | "doctor" | "combined" | "chat_board";
+  primaryConcern?: string;
+  symptoms?: string[];
+  aiChatSummary?: string; // Summary given by the chatbot
+  doctorSummary?: string; // Summary documented by the doctor
+  diagnosis?: string;
+  clinicalNotes?: string;
+  treatmentPlan?: string;
+  doctorName?: string;
+  doctorId?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
+ * MongoDB representation for Super Admin Hospital Applications
+ */
+export interface MongoHospitalApplication extends Omit<HospitalApplication, "id"> {
+  _id?: ObjectId;
+  id: string;
   createdAt: Date;
   updatedAt: Date;
 }

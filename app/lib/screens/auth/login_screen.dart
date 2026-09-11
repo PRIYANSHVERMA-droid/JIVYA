@@ -1,4 +1,4 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
 import "package:clerk_flutter/clerk_flutter.dart";
 import "../../config/clerk_config.dart";
 import "../../services/oauth_service.dart";
@@ -18,7 +18,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  bool _isGoogleSigningIn = false;
+bool _isGoogleSigningIn = false;
   String? _errorMessage;
 
   Future<void> _handleGoogleSignIn(BuildContext context) async {
@@ -217,6 +217,56 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
+
+                        // ABHA ID Login (primary patient method)
+                        SizedBox(
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: _isAbhaSigningIn
+                                ? null
+                                : () => _handleAbhaSignIn(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primarySky,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: _isAbhaSigningIn
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
+                                    ),
+                                  )
+                                : const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.credit_card_rounded,
+                                        size: 20,
+                                        color: Colors.white,
+                                      ),
+                                      SizedBox(width: 12),
+                                      Text(
+                                        "Continue with ABHA ID",
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
 
                         // Dedicated Google SSO Button
                         SizedBox(

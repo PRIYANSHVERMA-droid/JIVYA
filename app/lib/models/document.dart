@@ -12,6 +12,8 @@ class MedicalDocumentModel {
   final DateTime? processedAt;
   final Map<String, dynamic>? extractedData;
   final String? thumbnailPath;
+  final String? gridFsFileId;
+  final String? storageUrl;
 
   const MedicalDocumentModel({
     required this.id,
@@ -26,7 +28,43 @@ class MedicalDocumentModel {
     this.processedAt,
     this.extractedData,
     this.thumbnailPath,
+    this.gridFsFileId,
+    this.storageUrl,
   });
+
+  MedicalDocumentModel copyWith({
+    String? id,
+    String? patientId,
+    String? fileName,
+    String? filePath,
+    String? mimeType,
+    int? fileSize,
+    DocumentType? type,
+    DocumentStatus? status,
+    DateTime? uploadedAt,
+    DateTime? processedAt,
+    Map<String, dynamic>? extractedData,
+    String? thumbnailPath,
+    String? gridFsFileId,
+    String? storageUrl,
+  }) {
+    return MedicalDocumentModel(
+      id: id ?? this.id,
+      patientId: patientId ?? this.patientId,
+      fileName: fileName ?? this.fileName,
+      filePath: filePath ?? this.filePath,
+      mimeType: mimeType ?? this.mimeType,
+      fileSize: fileSize ?? this.fileSize,
+      type: type ?? this.type,
+      status: status ?? this.status,
+      uploadedAt: uploadedAt ?? this.uploadedAt,
+      processedAt: processedAt ?? this.processedAt,
+      extractedData: extractedData ?? this.extractedData,
+      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
+      gridFsFileId: gridFsFileId ?? this.gridFsFileId,
+      storageUrl: storageUrl ?? this.storageUrl,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -41,22 +79,54 @@ class MedicalDocumentModel {
         'processedAt': processedAt?.toIso8601String(),
         'extractedData': extractedData,
         'thumbnailPath': thumbnailPath,
+        'gridFsFileId': gridFsFileId,
+        'storageUrl': storageUrl,
       };
 
-  factory MedicalDocumentModel.fromJson(Map<String, dynamic> json) => MedicalDocumentModel(
-        id: json['id'],
-        patientId: json['patientId'],
-        fileName: json['fileName'],
-        filePath: json['filePath'],
-        mimeType: json['mimeType'],
-        fileSize: json['fileSize'],
-        type: DocumentType.values.byName(json['type']),
-        status: DocumentStatus.values.byName(json['status']),
-        uploadedAt: DateTime.parse(json['uploadedAt']),
-        processedAt: json['processedAt'] != null ? DateTime.parse(json['processedAt']) : null,
-        extractedData: json['extractedData'],
-        thumbnailPath: json['thumbnailPath'],
-      );
+  factory MedicalDocumentModel.fromJson(Map<String, dynamic> json) {
+    // Parse type safely
+    final rawType = json['documentType'] ?? json['type'] ?? 'other';
+    DocumentType resolvedType = DocumentType.other;
+    for (final t in DocumentType.values) {
+      if (t.name.toLowerCase() == rawType.toString().toLowerCase().replaceAll('_', '')) {
+        resolvedType = t;
+        break;
+      }
+    }
+
+    // Parse status safely
+    final rawStatus = json['status'] ?? 'completed';
+    DocumentStatus resolvedStatus = DocumentStatus.completed;
+    for (final s in DocumentStatus.values) {
+      if (s.name.toLowerCase() == rawStatus.toString().toLowerCase().replaceAll('_', '')) {
+        resolvedStatus = s;
+        break;
+      }
+    }
+
+    return MedicalDocumentModel(
+      id: json['id'] ?? '',
+      patientId: json['patientId'] ?? '',
+      fileName: json['name'] ?? json['fileName'] ?? 'Document',
+      filePath: json['storageUrl'] ?? json['filePath'] ?? '',
+      mimeType: json['mimeType'] ?? 'application/pdf',
+      fileSize: json['sizeBytes'] ?? json['fileSize'] ?? 0,
+      type: resolvedType,
+      status: resolvedStatus,
+      uploadedAt: json['uploadedAt'] != null
+          ? (DateTime.tryParse(json['uploadedAt']) ?? DateTime.now())
+          : DateTime.now(),
+      processedAt: json['processedAt'] != null
+          ? DateTime.tryParse(json['processedAt'])
+          : null,
+      extractedData: json['extractedData'] != null && json['extractedData'] is Map
+          ? Map<String, dynamic>.from(json['extractedData'])
+          : null,
+      thumbnailPath: json['thumbnailUrl'] ?? json['thumbnailPath'],
+      gridFsFileId: json['gridFsFileId'],
+      storageUrl: json['storageUrl'],
+    );
+  }
 
   String get formattedSize {
     if (fileSize < 1024) return '$fileSize B';

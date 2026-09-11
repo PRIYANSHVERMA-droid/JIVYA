@@ -46,3 +46,13 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Caches & Python
+.cache/
+.hf-cache/
+*.cache
+cache/
+.venv/
+venv/
+__pycache__/
+*.pyc

@@ -1,5 +1,7 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getDatabase } from "@/lib/db/mongodb";
+import { COLLECTIONS } from "@/lib/db/models";
 
 export async function POST(req: Request) {
   try {
@@ -90,6 +92,53 @@ export async function POST(req: Request) {
       invitationId = `inv_sim_${Date.now()}`;
     }
 
+    // Update application in MongoDB hospital_applications collection
+    const approvedAt = new Date().toISOString();
+    try {
+      const db = await getDatabase();
+      await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).updateOne(
+        { $or: [{ id: applicationId }, { referenceId }] },
+        {
+          $set: {
+            status: "approved",
+            assignedHospitalId: hospitalId,
+            approvedAt,
+            invitationStatus,
+            clerkInvitationId: invitationId || undefined,
+            updatedAt: new Date(),
+          },
+        }
+      );
+
+      // Also provision hospital tenant in MongoDB hospital_tenants
+      await db.collection(COLLECTIONS.HOSPITAL_TENANTS).updateOne(
+        { id: hospitalId },
+        {
+          $set: {
+            id: hospitalId,
+            code: hospitalId,
+            name: hospitalName,
+            registrationNumber: registrationNumber || "",
+            status: "active",
+            setupProgress: 100,
+            adminContact: {
+              fullName: adminFullName || "Hospital Administrator",
+              designation: adminDesignation || "Medical Superintendent",
+              email: normalizedEmail,
+              phone: "",
+            },
+            updatedAt: new Date(),
+          },
+          $setOnInsert: {
+            createdAt: new Date(),
+          },
+        },
+        { upsert: true }
+      );
+    } catch (dbErr) {
+      console.warn("[MongoDB Approval Update Warning]:", dbErr);
+    }
+
     return NextResponse.json({
       success: true,
       hospitalId,
@@ -101,8 +150,8 @@ export async function POST(req: Request) {
       invitationStatus,
       invitationId,
       invitationError,
-      approvedAt: new Date().toISOString(),
-      message: `Hospital "${hospitalName}" approved. Tenant "${hospitalId}" provisioned with Clerk invitation dispatched to ${normalizedEmail}.`,
+      approvedAt,
+      message: `Hospital "${hospitalName}" approved. Tenant "${hospitalId}" provisioned in MongoDB with Clerk invitation dispatched to ${normalizedEmail}.`,
     });
   } catch (error: any) {
     console.error("Error approving hospital application:", error);

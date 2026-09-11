@@ -105,63 +105,71 @@ export async function uploadMedicalDocument(
   onProgress?.({
     fileId: file.name,
     status: "uploading",
-    progress: 0,
-    message: "Uploading your records...",
+    progress: 20,
+    message: "Streaming file to MongoDB GridFS...",
   });
 
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  let newDoc: PatientDocument | undefined;
 
-  onProgress?.({
-    fileId: file.name,
-    status: "processing",
-    progress: 30,
-    message: "Reading your document...",
-  });
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    if (documentType) formData.append("documentType", documentType);
+    formData.append("patientId", "pat-current");
 
-  await new Promise((resolve) => setTimeout(resolve, 1200));
+    const res = await fetch("/api/documents/upload", {
+      method: "POST",
+      body: formData,
+    });
 
-  onProgress?.({
-    fileId: file.name,
-    status: "processing",
-    progress: 60,
-    message: "Organizing medical information...",
-  });
-
-  let dataUrl: string | undefined;
-  if (typeof window !== "undefined" && file.size < 2 * 1024 * 1024) {
-    try {
-      dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    } catch {
-      dataUrl = undefined;
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && data.document) {
+        newDoc = data.document;
+      }
     }
+  } catch (err) {
+    console.warn("[DocumentService] Direct MongoDB upload error, using local fallback:", err);
   }
 
-  const effectiveStorageUrl = dataUrl || (typeof window !== "undefined" ? URL.createObjectURL(file) : "");
-  const effectiveThumbnailUrl = kind === "image" ? effectiveStorageUrl : undefined;
+  if (!newDoc) {
+    // Local fallback if API is unreachable or during offline mode
+    let dataUrl: string | undefined;
+    if (typeof window !== "undefined" && file.size < 2 * 1024 * 1024) {
+      try {
+        dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      } catch {
+        dataUrl = undefined;
+      }
+    }
 
-  const newDoc: PatientDocument = {
-    id: `DOC-${Date.now()}`,
-    name: file.name,
-    kind,
-    mimeType: file.type || (kind === "image" ? "image/jpeg" : "application/pdf"),
-    sizeBytes: file.size,
-    pageCount,
-    documentType: documentType || "other",
-    documentTypeSource: documentType ? "manual" : "auto",
-    status: "ready_for_review",
-    uploadedAt: new Date().toISOString(),
-    documentDate: new Date().toISOString().split("T")[0],
-    patientId: "pat-current",
-    hospitalId: "hosp-001",
-    storageUrl: effectiveStorageUrl,
-    thumbnailUrl: effectiveThumbnailUrl,
-    extractedData: generateBasicExtractedData(file.name, kind, documentType),
-  };
+    const effectiveStorageUrl = dataUrl || (typeof window !== "undefined" ? URL.createObjectURL(file) : "");
+    const effectiveThumbnailUrl = kind === "image" ? effectiveStorageUrl : undefined;
+
+    newDoc = {
+      id: `DOC-${Date.now()}`,
+      name: file.name,
+      kind,
+      mimeType: file.type || (kind === "image" ? "image/jpeg" : "application/pdf"),
+      sizeBytes: file.size,
+      pageCount,
+      documentType: documentType || "other",
+      documentTypeSource: documentType ? "manual" : "auto",
+      status: "ready_for_review",
+      uploadedAt: new Date().toISOString(),
+      documentDate: new Date().toISOString().split("T")[0],
+      patientId: "pat-current",
+      hospitalId: "hosp-001",
+      storageUrl: effectiveStorageUrl,
+      thumbnailUrl: effectiveThumbnailUrl,
+      extractedData: generateBasicExtractedData(file.name, kind, documentType),
+    };
+  }
 
   saveStoredPatientDocument(newDoc);
 
@@ -219,15 +227,50 @@ export async function uploadMultipleDocuments(
   return results;
 }
 
+export async function fetchPatientDocuments(patientId: string = "pat-current"): Promise<PatientDocument[]> {
+  try {
+    const res = await fetch(`/api/documents?patientId=${encodeURIComponent(patientId)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && Array.isArray(data.documents) && data.documents.length > 0) {
+        // Update local storage cache
+        if (typeof window !== "undefined") {
+          localStorage.setItem("jivyya_patient_documents", JSON.stringify(data.documents));
+        }
+        return data.documents;
+      }
+    }
+  } catch (err) {
+    console.warn("[DocumentService] Failed to fetch documents from MongoDB API, using local storage:", err);
+  }
+  return getStoredPatientDocuments();
+}
+
 export function getPatientDocuments(): PatientDocument[] {
   return getStoredPatientDocuments();
 }
 
 export async function getDocumentById(id: string): Promise<PatientDocument | null> {
+  try {
+    const res = await fetch(`/api/documents/${encodeURIComponent(id)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && data.document) {
+        return data.document;
+      }
+    }
+  } catch {
+    // Fall back to local storage
+  }
   return getStoredPatientDocumentById(id);
 }
 
 export async function deleteDocument(id: string): Promise<void> {
+  try {
+    await fetch(`/api/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
+  } catch (err) {
+    console.warn("[DocumentService] Failed to delete from MongoDB API:", err);
+  }
   deleteStoredPatientDocument(id);
 }
 

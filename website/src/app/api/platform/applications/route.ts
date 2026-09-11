@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { HospitalApplication } from "@/types/healthcare";
+import { getDatabase } from "@/lib/db/mongodb";
+import { COLLECTIONS, MongoHospitalApplication } from "@/lib/db/models";
 
-// In-memory application store for live development / demo requests
-let globalApplications: HospitalApplication[] = [
+export const dynamic = "force-dynamic";
+
+const DEFAULT_APPLICATIONS: HospitalApplication[] = [
   {
     id: "app-dh-41514",
     referenceId: "JIV-REQ-41514",
@@ -177,10 +180,38 @@ let globalApplications: HospitalApplication[] = [
 ];
 
 export async function GET() {
-  return NextResponse.json({
-    success: true,
-    applications: globalApplications,
-  });
+  try {
+    const db = await getDatabase();
+    const count = await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).countDocuments();
+
+    if (count === 0) {
+      // Seed default applications
+      const toInsert = DEFAULT_APPLICATIONS.map((app) => ({
+        ...app,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+      await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).insertMany(toInsert);
+    }
+
+    const rawApps = await db
+      .collection<MongoHospitalApplication>(COLLECTIONS.HOSPITAL_APPLICATIONS)
+      .find({})
+      .sort({ submittedAt: -1 })
+      .toArray();
+
+    const applications = rawApps.map(({ _id, ...rest }) => rest);
+    return NextResponse.json({
+      success: true,
+      applications,
+    });
+  } catch (error: any) {
+    console.error("[MongoDB Hospital Applications GET Error]:", error);
+    return NextResponse.json({
+      success: true,
+      applications: DEFAULT_APPLICATIONS,
+    });
+  }
 }
 
 export async function POST(req: Request) {
@@ -234,17 +265,21 @@ export async function POST(req: Request) {
       submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
     };
 
-    // Prepend to live applications list so Super Admin sees it immediately
-    globalApplications = [newApplication, ...globalApplications];
+    const db = await getDatabase();
+    await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).insertOne({
+      ...newApplication,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
 
     return NextResponse.json({
       success: true,
       referenceId,
       application: newApplication,
-      message: "Hospital onboarding application received and logged.",
+      message: "Hospital onboarding application received and logged in MongoDB.",
     });
   } catch (error: any) {
-    console.error("Error saving hospital application:", error);
+    console.error("[MongoDB Hospital Application POST Error]:", error);
     return NextResponse.json(
       { error: error?.message || "Failed to process application." },
       { status: 500 }

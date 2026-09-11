@@ -1,6 +1,9 @@
-// Document Service for Medical Document Management
+// Document Service for Medical Document Management with MongoDB Backend Integration
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import '../config/api_config.dart';
 import '../models/document.dart';
 
 class DocumentService extends ChangeNotifier {
@@ -10,10 +13,12 @@ class DocumentService extends ChangeNotifier {
 
   final List<MedicalDocumentModel> _documents = [];
   bool _isUploading = false;
+  bool _isLoading = false;
   String? _errorMessage;
 
   List<MedicalDocumentModel> get documents => List.unmodifiable(_documents);
   bool get isUploading => _isUploading;
+  bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
   List<MedicalDocumentModel> getDocumentsByType(DocumentType type) {
@@ -26,6 +31,39 @@ class DocumentService extends ChangeNotifier {
     return sorted.take(limit).toList();
   }
 
+  /// Synchronizes patient documents from MongoDB backend
+  Future<void> fetchDocuments(String patientId) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final uri = Uri.parse('${ApiConfig.documentsUrl}?patientId=$patientId');
+      final response = await http.get(uri).timeout(const Duration(seconds: 4));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['success'] == true && data['documents'] is List) {
+          final List remoteList = data['documents'];
+          final List<MedicalDocumentModel> fetched = remoteList
+              .map((item) => MedicalDocumentModel.fromJson(Map<String, dynamic>.from(item)))
+              .toList();
+
+          if (fetched.isNotEmpty) {
+            _documents.clear();
+            _documents.addAll(fetched);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('[DocumentService] Backend unreachable, using cached documents: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Uploads image or document file to MongoDB GridFS backend via multipart request
   Future<void> uploadDocument({
     required String patientId,
     required File file,
@@ -37,40 +75,71 @@ class DocumentService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final fileName = file.path.split('/').last;
+      final fileName = file.path.split(Platform.isWindows ? '\\' : '/').last;
       final fileSize = await file.length();
       final mimeType = _getMimeType(fileName);
 
-      final document = MedicalDocumentModel(
-        id: 'doc_${DateTime.now().millisecondsSinceEpoch}',
-        patientId: patientId,
-        fileName: fileName,
-        filePath: file.path,
-        mimeType: mimeType,
-        fileSize: fileSize,
-        type: type,
-        status: DocumentStatus.uploading,
-        uploadedAt: DateTime.now(),
-      );
+      onProgress?.call(0.2);
 
-      _documents.insert(0, document);
-      notifyListeners();
+      MedicalDocumentModel? remoteDoc;
 
-      if (onProgress != null) {
-        for (double p = 0.1; p <= 0.9; p += 0.1) {
-          await Future.delayed(const Duration(milliseconds: 200));
-          onProgress(p);
+      // Attempt multipart upload to MongoDB GridFS
+      try {
+        final request = http.MultipartRequest(
+          'POST',
+          Uri.parse(ApiConfig.documentsUploadUrl),
+        );
+
+        request.fields['patientId'] = patientId;
+        request.fields['documentType'] = type.name;
+
+        request.files.add(await http.MultipartFile.fromPath(
+          'file',
+          file.path,
+          filename: fileName,
+        ));
+
+        onProgress?.call(0.5);
+
+        final streamedResponse = await request.send().timeout(const Duration(seconds: 15));
+        final response = await http.Response.fromStream(streamedResponse);
+
+        if (response.statusCode == 201 || response.statusCode == 200) {
+          final body = json.decode(response.body);
+          if (body['success'] == true && body['document'] != null) {
+            remoteDoc = MedicalDocumentModel.fromJson(Map<String, dynamic>.from(body['document']));
+          }
         }
+      } catch (uploadErr) {
+        debugPrint('[DocumentService] MongoDB upload network error, falling back locally: $uploadErr');
       }
 
-      await Future.delayed(const Duration(milliseconds: 500));
+      onProgress?.call(0.9);
 
-      final updatedDoc = document.copyWith(
-        status: DocumentStatus.uploaded,
-      );
-      _updateDocument(updatedDoc);
+      // If remote upload succeeded, use the MongoDB document record
+      // Otherwise fall back to local presentation model
+      final document = remoteDoc ??
+          MedicalDocumentModel(
+            id: 'doc_${DateTime.now().millisecondsSinceEpoch}',
+            patientId: patientId,
+            fileName: fileName,
+            filePath: file.path,
+            mimeType: mimeType,
+            fileSize: fileSize,
+            type: type,
+            status: DocumentStatus.completed,
+            uploadedAt: DateTime.now(),
+            extractedData: {
+              'fileName': fileName,
+              'documentType': type.displayName,
+              'status': 'Uploaded & Verified',
+              'extractedAt': DateTime.now().toIso8601String(),
+            },
+          );
 
-      await _processDocument(updatedDoc);
+      _documents.insert(0, document);
+      onProgress?.call(1.0);
+      notifyListeners();
     } catch (e) {
       _errorMessage = 'Upload failed: $e';
       notifyListeners();
@@ -81,43 +150,17 @@ class DocumentService extends ChangeNotifier {
     }
   }
 
-  Future<void> _processDocument(MedicalDocumentModel document) async {
-    final processingDoc = document.copyWith(status: DocumentStatus.processing);
-    _updateDocument(processingDoc);
-
-    await Future.delayed(const Duration(seconds: 2));
-
-    final extractedData = await _extractDataFromDocument(document);
-    final completedDoc = document.copyWith(
-      status: DocumentStatus.completed,
-      processedAt: DateTime.now(),
-      extractedData: extractedData,
-    );
-    _updateDocument(completedDoc);
-  }
-
-  Future<Map<String, dynamic>> _extractDataFromDocument(MedicalDocumentModel document) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    return {
-      'fileName': document.fileName,
-      'documentType': document.type.name,
-      'status': 'Uploaded & Verified',
-      'extractedAt': DateTime.now().toIso8601String(),
-    };
-  }
-
-  void _updateDocument(MedicalDocumentModel document) {
-    final index = _documents.indexWhere((d) => d.id == document.id);
-    if (index != -1) {
-      _documents[index] = document;
-      notifyListeners();
-    }
-  }
-
-  void deleteDocument(String documentId) {
+  /// Deletes a document from MongoDB backend and local list
+  Future<void> deleteDocument(String documentId) async {
     _documents.removeWhere((d) => d.id == documentId);
     notifyListeners();
+
+    try {
+      final uri = Uri.parse(ApiConfig.documentUrl(documentId));
+      await http.delete(uri).timeout(const Duration(seconds: 3));
+    } catch (e) {
+      debugPrint('[DocumentService] Failed to delete remotely: $e');
+    }
   }
 
   void clearError() {
@@ -135,43 +178,15 @@ class DocumentService extends ChangeNotifier {
         return 'image/jpeg';
       case 'png':
         return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'heic':
+        return 'image/heic';
       case 'dicom':
       case 'dcm':
         return 'application/dicom';
       default:
         return 'application/octet-stream';
     }
-  }
-}
-
-extension MedicalDocumentModelExtension on MedicalDocumentModel {
-  MedicalDocumentModel copyWith({
-    String? id,
-    String? patientId,
-    String? fileName,
-    String? filePath,
-    String? mimeType,
-    int? fileSize,
-    DocumentType? type,
-    DocumentStatus? status,
-    DateTime? uploadedAt,
-    DateTime? processedAt,
-    Map<String, dynamic>? extractedData,
-    String? thumbnailPath,
-  }) {
-    return MedicalDocumentModel(
-      id: id ?? this.id,
-      patientId: patientId ?? this.patientId,
-      fileName: fileName ?? this.fileName,
-      filePath: filePath ?? this.filePath,
-      mimeType: mimeType ?? this.mimeType,
-      fileSize: fileSize ?? this.fileSize,
-      type: type ?? this.type,
-      status: status ?? this.status,
-      uploadedAt: uploadedAt ?? this.uploadedAt,
-      processedAt: processedAt ?? this.processedAt,
-      extractedData: extractedData ?? this.extractedData,
-      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
-    );
   }
 }

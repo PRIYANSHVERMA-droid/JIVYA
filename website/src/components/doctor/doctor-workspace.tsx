@@ -167,20 +167,92 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     setDuration("");
   };
 
-  const handleCompleteConsultation = () => {
+  const handleCompleteConsultation = async () => {
     if (!selectedPatient) return;
 
+    const patientId = selectedAppointment?.patientId || selectedPatient.patientId || "pat-current";
+    const appointmentId = selectedAppointment?.id || selectedPatient.appointmentId;
+
+    // 1. Store Doctor's Clinical Summary in MongoDB
+    try {
+      await fetch("/api/data/summaries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientId,
+          appointmentId,
+          source: "doctor",
+          diagnosis: diagnosis || "Consultation Completed",
+          clinicalNotes,
+          doctorSummary: clinicalNotes || `Diagnosis: ${diagnosis}. Consultation concluded by ${doctorName}.`,
+          doctorName,
+          doctorId: "doc-current",
+        }),
+      });
+    } catch (err) {
+      console.warn("[DoctorWorkspace] Failed to store doctor summary in MongoDB:", err);
+    }
+
+    // 2. Store Medical Record in MongoDB
+    try {
+      await fetch("/api/data/records", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientId,
+          doctorId: "doc-current",
+          doctorName,
+          date: new Date().toISOString().split("T")[0],
+          diagnosis: diagnosis || "Consultation Completed",
+          clinicalNotes: clinicalNotes || "Consultation finished.",
+          treatmentPlan: rxList.map((m) => `${m.name} (${m.dosage}, ${m.frequency})`).join("; ") || "Routine follow-up as directed.",
+          department: selectedAppointment?.department || selectedPatient.department || "OPD",
+        }),
+      });
+    } catch (err) {
+      console.warn("[DoctorWorkspace] Failed to store medical record in MongoDB:", err);
+    }
+
+    // 3. Store Prescription in MongoDB & local storage
     if (rxList.length > 0 && selectedAppointment) {
-      saveStoredPrescription({
+      const rxPayload = {
         id: `rx-${Date.now()}`,
-        patientId: selectedAppointment.patientId,
+        patientId,
         doctorId: "doc-current",
         doctorName,
         date: new Date().toISOString().split("T")[0],
         medications: rxList,
         notes: clinicalNotes,
-        status: "active",
-      });
+        status: "active" as const,
+      };
+
+      saveStoredPrescription(rxPayload);
+
+      try {
+        await fetch("/api/data/prescriptions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(rxPayload),
+        });
+      } catch (err) {
+        console.warn("[DoctorWorkspace] Failed to store prescription in MongoDB:", err);
+      }
+    }
+
+    // 4. Update appointment status in MongoDB
+    if (appointmentId) {
+      try {
+        await fetch("/api/data/appointments", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: appointmentId,
+            status: "completed",
+          }),
+        });
+      } catch (err) {
+        console.warn("[DoctorWorkspace] Failed to update appointment status in MongoDB:", err);
+      }
     }
 
     setQueue((prev) =>

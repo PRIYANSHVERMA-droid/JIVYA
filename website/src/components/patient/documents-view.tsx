@@ -15,7 +15,8 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { Modal } from "@/components/ui/modal";
 import { DocumentLibrary } from "@/components/patient/documents/DocumentLibrary";
 import { MedicalDocumentUploader } from "@/components/patient/documents/MedicalDocumentUploader";
-import { getStoredPatientDocuments, deleteStoredPatientDocument } from "@/data/mock";
+import { getStoredPatientDocuments } from "@/data/mock";
+import { fetchPatientDocuments, deleteDocument } from "@/services/documentService";
 import { PatientDocument } from "@/types/healthcare";
 
 interface DocumentsViewProps {
@@ -31,8 +32,16 @@ export function DocumentsView({ patientName }: DocumentsViewProps) {
   const toastTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
   React.useEffect(() => {
+    // Initial quick load from local cache
     setDocuments(getStoredPatientDocuments());
     setIsLoading(false);
+
+    // Asynchronously synchronize with MongoDB
+    fetchPatientDocuments().then((remoteDocs) => {
+      if (remoteDocs && remoteDocs.length > 0) {
+        setDocuments(remoteDocs);
+      }
+    });
   }, []);
 
   React.useEffect(() => {
@@ -53,9 +62,9 @@ export function DocumentsView({ patientName }: DocumentsViewProps) {
     router.push(`/dashboard/patient/documents/${doc.id}`);
   };
 
-  const handleDocumentDelete = (doc: PatientDocument) => {
-    const updated = deleteStoredPatientDocument(doc.id);
-    setDocuments(updated);
+  const handleDocumentDelete = async (doc: PatientDocument) => {
+    await deleteDocument(doc.id);
+    setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
     triggerToast(`"${doc.name}" was removed from your library`);
   };
 

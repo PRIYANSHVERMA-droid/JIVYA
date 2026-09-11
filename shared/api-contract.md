@@ -64,3 +64,59 @@ Standardized RFC 7807 problem details:
   "instance": "/api/v1/doctor/records"
 }
 ```
+
+---
+
+## 4. MongoDB Database & GridFS File Storage Specifications
+
+JIVYYA uses **MongoDB** as its primary document database and **MongoDB GridFS** (`medical_files` bucket) for storing all images (JPEG, PNG, WebP, HEIC) and clinical documents (PDF, DICOM). Both the Next.js Web Portal and the Flutter Mobile App share these endpoints.
+
+### 4.1 Document & Image Upload (GridFS)
+- **Endpoint**: `POST /api/documents/upload`
+- **Content-Type**: `multipart/form-data`
+- **Payload**:
+  - `file`: Binary file (image/pdf, max 25MB)
+  - `patientId`: String (e.g. `pat-current` or Clerk user ID)
+  - `documentType`: String (`prescription`, `lab_report`, `diagnostic_report`, `discharge_summary`, `medical_certificate`, `other`)
+  - `hospitalId`: String (optional, e.g. `hosp-001`)
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "document": {
+      "id": "DOC-1726112345678",
+      "name": "cardiology_ecg_scan.png",
+      "kind": "image",
+      "mimeType": "image/png",
+      "sizeBytes": 204850,
+      "documentType": "diagnostic_report",
+      "status": "ready_for_review",
+      "uploadedAt": "2026-09-12T04:20:00.000Z",
+      "patientId": "pat-current",
+      "storageUrl": "/api/files/66e27b9c9f...",
+      "thumbnailUrl": "/api/files/66e27b9c9f...",
+      "gridFsFileId": "66e27b9c9f..."
+    }
+  }
+  ```
+
+### 4.2 Image & Document Streaming
+- **Endpoint**: `GET /api/files/:id`
+- **Description**: Streams the stored binary image or document directly from MongoDB GridFS.
+- **Headers**:
+  - `Content-Type`: Stored MIME type (`image/jpeg`, `image/png`, `application/pdf`)
+  - `Content-Disposition`: `inline; filename="..."` (enables in-browser rendering and Flutter `Image.network`)
+  - `Cache-Control`: `public, max-age=31536000, immutable`
+
+### 4.3 Document Metadata Management
+- `GET /api/documents?patientId=:id&type=:type&status=:status`: Lists document records from MongoDB.
+- `GET /api/documents/:id`: Returns single document metadata.
+- `DELETE /api/documents/:id`: Atomically deletes document metadata and its corresponding GridFS chunks.
+
+### 4.4 Clinical Data Collections
+- `GET /api/data/appointments` | `POST /api/data/appointments` | `PATCH /api/data/appointments`
+- `GET /api/data/prescriptions` | `POST /api/data/prescriptions`
+- `GET /api/data/records` | `POST /api/data/records`
+- `GET /api/data/reports` | `POST /api/data/reports`
+- `GET /api/data/intake` | `POST /api/data/intake`
+- `POST /api/data/seed`: Verifies/seeds default healthcare collections in MongoDB if empty.

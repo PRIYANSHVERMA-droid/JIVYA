@@ -94,6 +94,24 @@ class ChatConversationModel {
     required this.messages,
   });
 
+  ChatConversationModel copyWith({
+    String? id,
+    String? patientId,
+    String? title,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    List<ChatMessageModel>? messages,
+  }) {
+    return ChatConversationModel(
+      id: id ?? this.id,
+      patientId: patientId ?? this.patientId,
+      title: title ?? this.title,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      messages: messages ?? this.messages,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'patientId': patientId,

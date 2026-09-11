@@ -6,6 +6,7 @@ import 'config/clerk_config.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'services/document_service.dart';
+import 'services/patient_data_service.dart';
 import 'services/intake_service.dart';
 import 'services/assistant_service.dart';
 import 'theme/app_theme.dart';
@@ -31,6 +32,7 @@ class JivyyaApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => DocumentService()),
+        ChangeNotifierProvider(create: (_) => PatientDataService()),
         ChangeNotifierProvider(create: (_) => IntakeService()),
         ChangeNotifierProvider(create: (_) => AssistantService()),
       ],

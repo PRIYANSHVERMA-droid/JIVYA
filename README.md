@@ -127,6 +127,10 @@ NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
 NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
 NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
+
+# MongoDB Configuration
+MONGODB_URI=mongodb://localhost:27017/jivya
+MONGODB_DB_NAME=jivya
 ```
 
 ### 2. Install & Start Development Server
@@ -150,6 +154,9 @@ Edit `app/.env`:
 ```env
 CLERK_PUBLISHABLE_KEY=pk_test_your_actual_publishable_key
 CLERK_SECRET_KEY=sk_test_your_actual_secret_key
+
+# Backend REST & MongoDB API (http://10.0.2.2:3000 for Android emulator)
+API_BASE_URL=http://localhost:3000
 ```
 
 ### 2. Install Packages & Run
@@ -162,6 +169,22 @@ flutter run -d chrome
 # Run on Android Device / Emulator
 flutter run -d android
 ```
+
+---
+
+## 🍃 MongoDB & GridFS Architecture (Images, Data & Documents)
+
+Both the Next.js web portal and the Flutter app use MongoDB as their shared data store:
+- **Binary File Storage (Images & Documents)**: Stored in the MongoDB GridFS `medical_files` bucket (`medical_files.files` and `medical_files.chunks`). Supports files of any size (JPG, PNG, HEIC, PDF) with chunk streaming.
+- **File Upload Endpoint**: `POST /api/documents/upload` (multipart streaming directly to GridFS).
+- **File Retrieval & Image Serving**: `GET /api/files/:id` (streams directly from GridFS with proper MIME type and caching).
+- **Core Clinical Collections**:
+  - `documents`: Document metadata with GridFS pointer and extracted clinical insights.
+  - `appointments`: Patient appointment schedule and status.
+  - `prescriptions`: Active & historic prescriptions with structured medication lists.
+  - `medical_records`: Diagnoses, clinical notes, and treatment plans.
+  - `diagnostic_reports`: Lab results with abnormal flag parameters.
+  - `clinical_intakes`: Digital triage questionnaire submissions.
 
 Alternatively, pass the publishable key directly at compile time:
 ```bash
