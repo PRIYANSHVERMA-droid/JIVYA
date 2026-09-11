@@ -208,7 +208,7 @@ export function EkaM1Widget({
 
       const configPayload = {
         containerId,
-        clientId,
+        clientId: "ext",
         theme: {
           primary: { brand: "#6B5CE0" },
           semantic: { error: "#BD0F0F", warning: "#FCB069", success: "#27B961" },
@@ -219,11 +219,18 @@ export function EkaM1Widget({
         data: {
           clientId,
           env: isProd ? "PROD" : "DEV",
-          flow: "login",
         },
         onSuccess: (profile: any) => {
           console.log("[Eka Care onSuccess]:", profile);
           processAbhaProfile(profile);
+        },
+        onKYCSuccess: (profile: any) => {
+          console.log("[Eka Care onKYCSuccess]:", profile);
+          processAbhaProfile(profile);
+        },
+        onConsentSuccess: (params: any) => {
+          console.log("[Eka Care onConsentSuccess]:", params);
+          processAbhaProfile(params);
         },
         onUserLoginSuccess: (data: any) => {
           console.log("[Eka Care onUserLoginSuccess]:", data);
