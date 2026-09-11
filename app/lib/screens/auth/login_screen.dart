@@ -19,7 +19,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-bool _isGoogleSigningIn = false;
+  bool _isGoogleSigningIn = false;
+  bool _isAbhaSigningIn = false;
   String? _errorMessage;
 
   Future<void> _handleGoogleSignIn(BuildContext context) async {
