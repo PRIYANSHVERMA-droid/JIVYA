@@ -42,21 +42,26 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
   const currentTabFromUrl = searchParams.get("tab") || "applications";
 
   const [activeTab, setActiveTab] = React.useState(currentTabFromUrl);
-  const [applicationsList, setApplicationsList] = React.useState<HospitalApplication[]>(MOCK_HOSPITAL_APPLICATIONS);
-  const [auditLogs, setAuditLogs] = React.useState<AuditLog[]>(MOCK_AUDIT_LOGS);
+  const [applicationsList, setApplicationsList] = React.useState<HospitalApplication[]>([]);
+  const [auditLogs, setAuditLogs] = React.useState<AuditLog[]>([]);
   const [isRefreshingApps, setIsRefreshingApps] = React.useState(false);
 
   const loadApplications = React.useCallback(async () => {
     try {
       setIsRefreshingApps(true);
       const apps = await HospitalOnboardingService.getApplications();
-      if (apps && apps.length > 0) {
-        setApplicationsList(apps);
-      }
+      setApplicationsList(apps || []);
     } finally {
       setIsRefreshingApps(false);
     }
   }, []);
+
+  const handleClearAllApplications = async () => {
+    if (!confirm("Are you sure you want to clear all hospital applications and reset the platform data?")) return;
+    await HospitalOnboardingService.clearAllApplications();
+    setApplicationsList([]);
+    setAuditLogs([]);
+  };
 
   // Sync tab from URL query params
   React.useEffect(() => {
@@ -178,6 +183,20 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
   const approvedApps = applicationsList.filter((a) => a.status === "approved");
   const totalBeds = applicationsList.reduce((sum, a) => sum + (a.facility?.bedsCount || 0), 0);
 
+  const filteredApps = applicationsList.filter((app) => {
+    const q = (appSearchQuery || "").toLowerCase();
+    const matchesSearch =
+      !q ||
+      (app.hospitalName || "").toLowerCase().includes(q) ||
+      (app.referenceId || "").toLowerCase().includes(q) ||
+      (app.adminContact?.email || "").toLowerCase().includes(q) ||
+      (app.adminContact?.fullName || "").toLowerCase().includes(q) ||
+      (app.registrationNumber || "").toLowerCase().includes(q);
+    const matchesStatus =
+      appStatusFilter === "all" || app.status === appStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
   return (
     <div className="space-y-8">
       {/* 1. Platform Admin Header Banner */}
@@ -203,6 +222,15 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={handleClearAllApplications}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-rose-500/20 hover:bg-rose-500/30 active:bg-rose-500/40 text-rose-200 font-bold text-xs transition-all cursor-pointer border border-rose-400/30"
+            title="Clear all application data"
+          >
+            <span>Reset Data</span>
+          </button>
+
           <button
             type="button"
             onClick={loadApplications}
@@ -342,21 +370,24 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {applicationsList
-                .filter((app) => {
-                  const q = (appSearchQuery || "").toLowerCase();
-                  const matchesSearch =
-                    !q ||
-                    (app.hospitalName || "").toLowerCase().includes(q) ||
-                    (app.referenceId || "").toLowerCase().includes(q) ||
-                    (app.adminContact?.email || "").toLowerCase().includes(q) ||
-                    (app.adminContact?.fullName || "").toLowerCase().includes(q) ||
-                    (app.registrationNumber || "").toLowerCase().includes(q);
-                  const matchesStatus =
-                    appStatusFilter === "all" || app.status === appStatusFilter;
-                  return matchesSearch && matchesStatus;
-                })
-                .map((app) => (
+              {filteredApps.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-12 text-slate-500">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Building2 className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        No hospital applications found
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {appSearchQuery || appStatusFilter !== "all"
+                          ? "No applications match the current search filter criteria."
+                          : "New hospital onboarding requests will appear here for review and tenant provisioning."}
+                      </p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredApps.map((app) => (
                   <TableRow key={app.id}>
                     <TableCell>
                       <div>
@@ -431,7 +462,8 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
                       </Button>
                     </TableCell>
                   </TableRow>
-                ))}
+                ))
+              )}
             </TableBody>
           </Table>
         </Card>
@@ -459,25 +491,41 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {approvedApps.map((tenant) => (
-                <TableRow key={tenant.id}>
-                  <TableCell className="font-mono font-bold text-xs text-brand-700">
-                    {tenant.assignedHospitalId || "JIV-HOSP-0142"}
-                  </TableCell>
-                  <TableCell className="font-bold text-slate-900">
-                    {tenant.hospitalName}
-                  </TableCell>
-                  <TableCell className="text-xs text-slate-600">
-                    {tenant.facility?.city}, {tenant.facility?.state}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-slate-600">
-                    {tenant.adminContact?.email}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="success">ACTIVE TENANT</Badge>
+              {approvedApps.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-12 text-slate-500">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Hospital className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        No provisioned hospital tenants yet
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Healthcare facilities will appear here once their onboarding applications are approved.
+                      </p>
+                    </div>
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                approvedApps.map((tenant) => (
+                  <TableRow key={tenant.id}>
+                    <TableCell className="font-mono font-bold text-xs text-brand-700">
+                      {tenant.assignedHospitalId || "JIV-HOSP-0142"}
+                    </TableCell>
+                    <TableCell className="font-bold text-slate-900">
+                      {tenant.hospitalName}
+                    </TableCell>
+                    <TableCell className="text-xs text-slate-600">
+                      {tenant.facility?.city}, {tenant.facility?.state}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-slate-600">
+                      {tenant.adminContact?.email}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="success">ACTIVE TENANT</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </Card>
@@ -506,36 +554,52 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {auditLogs.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="font-mono text-xs text-slate-500">{log.timestamp}</TableCell>
-                  <TableCell className="font-semibold text-slate-900">{log.actorEmail}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        log.actorRole === "super_admin" || log.actorRole === "admin"
-                          ? "admin"
-                          : log.actorRole === "doctor"
-                          ? "doctor"
-                          : "patient"
-                      }
-                    >
-                      {log.actorRole.toUpperCase()}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs font-bold text-slate-700">
-                    {log.action}
-                  </TableCell>
-                  <TableCell className="text-xs text-slate-600 max-w-xs truncate">
-                    {log.target}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={log.status === "success" ? "success" : "warning"}>
-                      {log.status}
-                    </Badge>
+              {auditLogs.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-12 text-slate-500">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Shield className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        No platform audit logs recorded
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Administrative tenant activations, role provisioning, and privilege changes will be logged here.
+                      </p>
+                    </div>
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                auditLogs.map((log) => (
+                  <TableRow key={log.id}>
+                    <TableCell className="font-mono text-xs text-slate-500">{log.timestamp}</TableCell>
+                    <TableCell className="font-semibold text-slate-900">{log.actorEmail}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          log.actorRole === "super_admin" || log.actorRole === "admin"
+                            ? "admin"
+                            : log.actorRole === "doctor"
+                            ? "doctor"
+                            : "patient"
+                        }
+                      >
+                        {log.actorRole.toUpperCase()}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs font-bold text-slate-700">
+                      {log.action}
+                    </TableCell>
+                    <TableCell className="text-xs text-slate-600 max-w-xs truncate">
+                      {log.target}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={log.status === "success" ? "success" : "warning"}>
+                        {log.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </Card>

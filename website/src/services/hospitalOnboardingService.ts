@@ -65,11 +65,30 @@ export const MOCK_HOSPITAL_APPLICATIONS: HospitalApplication[] = [];
 
 const STORAGE_KEY = "jivyya_hospital_applications";
 
+const MOCK_LEGACY_IDS = new Set([
+  "app-dh-41514",
+  "app-01",
+  "app-02",
+  "app-03",
+  "JIV-REQ-41514",
+  "JIV-REQ-84920",
+  "JIV-REQ-51203",
+  "JIV-REQ-19402",
+]);
+
 function getLocalApps(): HospitalApplication[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    const parsed: HospitalApplication[] = JSON.parse(raw);
+    const filtered = parsed.filter(
+      (x) => !MOCK_LEGACY_IDS.has(x.id) && !MOCK_LEGACY_IDS.has(x.referenceId)
+    );
+    if (filtered.length !== parsed.length) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    }
+    return filtered;
   } catch (e) {
     return [];
   }
@@ -204,6 +223,9 @@ export const HospitalOnboardingService = {
     const merged: HospitalApplication[] = [];
 
     for (const item of all) {
+      if (MOCK_LEGACY_IDS.has(item.id) || MOCK_LEGACY_IDS.has(item.referenceId)) {
+        continue;
+      }
       const key = item.referenceId || item.id;
       if (!seen.has(key)) {
         seen.add(key);
@@ -212,6 +234,22 @@ export const HospitalOnboardingService = {
     }
 
     return merged;
+  },
+
+  /**
+   * Clear all hospital applications from local storage and database
+   */
+  async clearAllApplications(): Promise<void> {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+    }
+    try {
+      await fetch("/api/platform/applications?purgeAll=true", { method: "DELETE" });
+    } catch (e) {
+      console.warn("Purge API call error:", e);
+    }
   },
 
   /**
