@@ -136,7 +136,8 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                 <Link href="/doctors" className="block w-full">
                   <button
                     type="button"
-                    className="w-full bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                    className="w-full bg-white font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                    style={{ color: "#0f172a" }}
                   >
                     <Stethoscope className="w-3.5 h-3.5 text-blue-600" />
                     <span>Explore Doctor Desk &rarr;</span>
@@ -166,7 +167,8 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                 <Link href="/patients" className="block w-full">
                   <button
                     type="button"
-                    className="w-full bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                    className="w-full bg-white font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                    style={{ color: "#0f172a" }}
                   >
                     <HeartPulse className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Explore Patient App &rarr;</span>
@@ -196,7 +198,8 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                 <Link href="/hospitals" className="block w-full">
                   <button
                     type="button"
-                    className="w-full bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                    className="w-full bg-white font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                    style={{ color: "#0f172a" }}
                   >
                     <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
                     <span>Explore Admin Console &rarr;</span>
@@ -226,7 +229,8 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
                 <button
                   type="button"
                   onClick={() => setIsBriefModalOpen(true)}
-                  className="w-full bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                  className="w-full bg-white font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group-hover:shadow-md"
+                  style={{ color: "#0f172a" }}
                 >
                   <ClipboardList className="w-3.5 h-3.5 text-indigo-700" />
                   <span>Start 2-Min Checkup &rarr;</span>

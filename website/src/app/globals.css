@@ -516,5 +516,139 @@ input[maxlength="1"] {
   padding-right: 0 !important;
 }
 
+/* =========================================================
+   EKA CARE ABDM WIDGET DYNAMIC THEME ADAPTATION
+   Instantly adapts Eka Care elements to the website's theme
+   ========================================================= */
+
+/* LIGHT MODE (Default website light theme) */
+html:not(.dark) #abdm-signin-slot,
+html:not(.dark) #abdm-signup-slot,
+html:not(.dark) [id*="abdm-"],
+html:not(.dark) [id*="eka-"] {
+  color: #0f172a;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-bg-surface-base,
+html:not(.dark) #abdm-signup-slot .pds2-bg-surface-base,
+html:not(.dark) [id*="abdm-"] .pds2-bg-surface-base {
+  background-color: #ffffff !important;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-bg-surface-subtle,
+html:not(.dark) #abdm-signup-slot .pds2-bg-surface-subtle,
+html:not(.dark) [id*="abdm-"] .pds2-bg-surface-subtle {
+  background-color: #f8fafc !important;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-bg-surface-muted,
+html:not(.dark) #abdm-signup-slot .pds2-bg-surface-muted,
+html:not(.dark) [id*="abdm-"] .pds2-bg-surface-muted {
+  background-color: #f1f5f9 !important;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-text-content-primary,
+html:not(.dark) #abdm-signup-slot .pds2-text-content-primary,
+html:not(.dark) [id*="abdm-"] .pds2-text-content-primary {
+  color: #0f172a !important;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-text-content-secondary,
+html:not(.dark) #abdm-signup-slot .pds2-text-content-secondary,
+html:not(.dark) [id*="abdm-"] .pds2-text-content-secondary {
+  color: #475569 !important;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-text-content-muted,
+html:not(.dark) #abdm-signup-slot .pds2-text-content-muted,
+html:not(.dark) [id*="abdm-"] .pds2-text-content-muted {
+  color: #94a3b8 !important;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-border-surface-muted,
+html:not(.dark) #abdm-signup-slot .pds2-border-surface-muted,
+html:not(.dark) [id*="abdm-"] .pds2-border-surface-muted {
+  border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) #abdm-signin-slot .pds2-border-surface-strong,
+html:not(.dark) #abdm-signup-slot .pds2-border-surface-strong,
+html:not(.dark) [id*="abdm-"] .pds2-border-surface-strong {
+  border-color: #cbd5e1 !important;
+}
+
+html:not(.dark) #abdm-signin-slot input,
+html:not(.dark) #abdm-signup-slot input,
+html:not(.dark) [id*="abdm-"] input {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* DARK MODE (Website dark theme) */
+html.dark #abdm-signin-slot,
+html.dark #abdm-signup-slot,
+html.dark [id*="abdm-"],
+html.dark [id*="eka-"] {
+  color: #f8fafc;
+}
+
+html.dark #abdm-signin-slot .pds2-bg-surface-base,
+html.dark #abdm-signup-slot .pds2-bg-surface-base,
+html.dark [id*="abdm-"] .pds2-bg-surface-base {
+  background-color: #0f172a !important;
+}
+
+html.dark #abdm-signin-slot .pds2-bg-surface-subtle,
+html.dark #abdm-signup-slot .pds2-bg-surface-subtle,
+html.dark [id*="abdm-"] .pds2-bg-surface-subtle {
+  background-color: #1e293b !important;
+}
+
+html.dark #abdm-signin-slot .pds2-bg-surface-muted,
+html.dark #abdm-signup-slot .pds2-bg-surface-muted,
+html.dark [id*="abdm-"] .pds2-bg-surface-muted {
+  background-color: #334155 !important;
+}
+
+html.dark #abdm-signin-slot .pds2-text-content-primary,
+html.dark #abdm-signup-slot .pds2-text-content-primary,
+html.dark [id*="abdm-"] .pds2-text-content-primary {
+  color: #f8fafc !important;
+}
+
+html.dark #abdm-signin-slot .pds2-text-content-secondary,
+html.dark #abdm-signup-slot .pds2-text-content-secondary,
+html.dark [id*="abdm-"] .pds2-text-content-secondary {
+  color: #cbd5e1 !important;
+}
+
+html.dark #abdm-signin-slot .pds2-text-content-muted,
+html.dark #abdm-signup-slot .pds2-text-content-muted,
+html.dark [id*="abdm-"] .pds2-text-content-muted {
+  color: #94a3b8 !important;
+}
+
+html.dark #abdm-signin-slot .pds2-border-surface-muted,
+html.dark #abdm-signup-slot .pds2-border-surface-muted,
+html.dark [id*="abdm-"] .pds2-border-surface-muted {
+  border-color: #334155 !important;
+}
+
+html.dark #abdm-signin-slot .pds2-border-surface-strong,
+html.dark #abdm-signup-slot .pds2-border-surface-strong,
+html.dark [id*="abdm-"] .pds2-border-surface-strong {
+  border-color: #475569 !important;
+}
+
+html.dark #abdm-signin-slot input,
+html.dark #abdm-signup-slot input,
+html.dark [id*="abdm-"] input {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+
 
 
