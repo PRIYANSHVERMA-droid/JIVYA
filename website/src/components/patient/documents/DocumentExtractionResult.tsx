@@ -6,6 +6,7 @@ import { ExtractedMedicalData } from "@/types/healthcare";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/services/documentService";
+import { StructuredMedicalRecordCard } from "./StructuredMedicalRecordCard";
 
 interface DocumentExtractionResultProps {
   data: ExtractedMedicalData;
@@ -28,6 +29,30 @@ export function DocumentExtractionResult({
   onViewFull,
   className = "",
 }: DocumentExtractionResultProps) {
+  if (data.structuredMedicalInfo) {
+    return (
+      <div className={`space-y-4 ${className}`}>
+        <StructuredMedicalRecordCard
+          data={data.structuredMedicalInfo}
+          parameters={data.parameters}
+          documentName={documentName}
+          documentDate={documentDate}
+        />
+        <div className="flex items-center gap-3 pt-2">
+          {onClose && (
+            <Button variant="outline" size="sm" onClick={onClose} className="flex-1">
+              Close
+            </Button>
+          )}
+          {onViewFull && (
+            <Button variant="primary" size="sm" onClick={onViewFull} leftIcon={<FileText className="w-4 h-4" />} className="flex-1">
+              View Full Document
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="p-4 bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 rounded-xl">

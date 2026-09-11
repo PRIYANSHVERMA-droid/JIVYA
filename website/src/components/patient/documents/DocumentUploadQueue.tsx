@@ -7,6 +7,7 @@ import { PatientDocument, QueuedDocumentFile, DOCUMENT_TYPE_LABELS, DocumentType
 import { DocumentPreview } from "./DocumentPreview";
 import { DocumentTypeSelector } from "./DocumentTypeSelector";
 import { DocumentProcessingStatus } from "./DocumentProcessingStatus";
+import { StructuredMedicalRecordCard } from "./StructuredMedicalRecordCard";
 import { formatFileSize, uploadMultipleDocuments, uploadMedicalDocument } from "@/services/documentService";
 
 type QueueState = "preview" | "uploading" | "processing" | "complete" | "error";
@@ -40,6 +41,8 @@ export function DocumentUploadQueue({
   const [uploadProgress, setUploadProgress] = React.useState<Record<string, { status: string; progress: number; message: string }>>({});
   const [completedFiles, setCompletedFiles] = React.useState<QueuedDocumentFile[]>([]);
   const [failedFiles, setFailedFiles] = React.useState<QueuedDocumentFile[]>([]);
+  const [processedDocs, setProcessedDocs] = React.useState<PatientDocument[]>([]);
+  const [selectedDocIndex, setSelectedDocIndex] = React.useState(0);
 
   const documentTypes = Object.entries(DOCUMENT_TYPE_LABELS).map(([value, label]) => ({ value, label }));
 
@@ -63,10 +66,12 @@ export function DocumentUploadQueue({
 
       const successFiles = files.filter((f, i) => results[i].success);
       const failedFilesList = files.filter((f, i) => !results[i].success);
+      const createdDocs = results.flatMap((result) => result.document ? [result.document] : []);
 
       setCompletedFiles(successFiles);
       setFailedFiles(failedFilesList);
-      onUploadComplete?.(results.flatMap((result) => result.document ? [result.document] : []));
+      setProcessedDocs(createdDocs);
+      onUploadComplete?.(createdDocs);
 
       if (failedFilesList.length === 0) {
         setState("complete");
@@ -96,6 +101,9 @@ export function DocumentUploadQueue({
 
     if (result.success) {
       setCompletedFiles((prev) => [...prev, file]);
+      if (result.document) {
+        setProcessedDocs((prev) => [...prev, result.document!]);
+      }
       if (failedFiles.length === 1) {
         setState("complete");
       }
@@ -107,30 +115,68 @@ export function DocumentUploadQueue({
     setUploadProgress({});
     setCompletedFiles([]);
     setFailedFiles([]);
+    setProcessedDocs([]);
+    setSelectedDocIndex(0);
     onCancel();
   };
 
   if (state === "complete") {
+    const activeDoc = processedDocs[selectedDocIndex] || processedDocs[0];
+    const structuredInfo = activeDoc?.extractedData?.structuredMedicalInfo;
+
     return (
-      <div className={className}>
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl animate-in fade-in duration-200">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-            </div>
-            <div>
-              <p className="font-medium text-emerald-800 dark:text-emerald-200">
-                {completedFiles.length} document{completedFiles.length > 1 ? "s" : ""} uploaded successfully
-              </p>
-              <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                Your documents are being processed. You can view them in the Recent Documents section.
-              </p>
+      <div className={`space-y-6 ${className}`}>
+        {/* Document Selector Tabs (if multiple files were uploaded) */}
+        {processedDocs.length > 1 && (
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-border-primary">
+            {processedDocs.map((doc, idx) => (
+              <button
+                key={doc.id}
+                onClick={() => setSelectedDocIndex(idx)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                  selectedDocIndex === idx
+                    ? "bg-emerald-600 text-white"
+                    : "bg-bg-tertiary text-text-secondary hover:bg-bg-tertiary/80"
+                }`}
+              >
+                {doc.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Structured Medical Record Display */}
+        {structuredInfo ? (
+          <StructuredMedicalRecordCard
+            data={structuredInfo}
+            parameters={activeDoc?.extractedData?.parameters}
+            documentName={activeDoc?.name}
+            documentDate={activeDoc?.documentDate}
+          />
+        ) : (
+          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl animate-in fade-in duration-200">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div>
+                <p className="font-medium text-emerald-800 dark:text-emerald-200">
+                  {completedFiles.length} document{completedFiles.length > 1 ? "s" : ""} processed successfully
+                </p>
+                <p className="text-sm text-emerald-700 dark:text-emerald-300">
+                  Your medical documents are structured and saved to your health library.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="flex justify-end gap-3 mt-4">
-          <Button variant="primary" size="md" onClick={handleCancel} leftIcon={<ChevronRight className="w-4 h-4" />}>
-            Done
+        )}
+
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-border-primary">
+          <Button variant="outline" size="md" onClick={handleCancel}>
+            Upload Another Document
+          </Button>
+          <Button variant="primary" size="md" onClick={handleCancel} leftIcon={<CheckCircle2 className="w-4 h-4" />}>
+            Done (Save to Library)
           </Button>
         </div>
       </div>

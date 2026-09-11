@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { PatientDocument, DocumentProcessingStatus, ExtractedMedicalData, DOCUMENT_STATUS_LABELS } from "@/types/healthcare";
 import { formatFileSize } from "@/services/documentService";
 import { EmptyState } from "@/components/ui/empty-state";
+import { StructuredMedicalRecordCard } from "./StructuredMedicalRecordCard";
 
 const getStatusBadgeVariant = (status: DocumentProcessingStatus) => {
   switch (status) {
@@ -158,26 +159,35 @@ export function DocumentViewer({
           {/* Extracted Information */}
           {document.extractedData && (
             <div className="space-y-4">
-              <div className="p-4 bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 rounded-xl">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900/50 flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-5 h-5 text-brand-600" />
+              {document.extractedData.structuredMedicalInfo ? (
+                <StructuredMedicalRecordCard
+                  data={document.extractedData.structuredMedicalInfo}
+                  parameters={document.extractedData.parameters}
+                  documentName={document.name}
+                  documentDate={document.documentDate}
+                />
+              ) : (
+                <>
+                  <div className="p-4 bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 rounded-xl">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900/50 flex items-center justify-center flex-shrink-0">
+                        <FileText className="w-5 h-5 text-brand-600" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-brand-800 dark:text-brand-200">Extracted Information</h3>
+                        <p className="text-sm text-brand-700 dark:text-brand-300 mt-0.5">
+                          JIVYYA has extracted the following information from your document. Please review for accuracy.
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-brand-800 dark:text-brand-200">Extracted Information</h3>
-                    <p className="text-sm text-brand-700 dark:text-brand-300 mt-0.5">
-                      JIVYYA has extracted the following information from your document. Please review for accuracy.
-                    </p>
-                  </div>
-                </div>
-              </div>
 
-              <div className="bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
-                <div className="p-4 border-b border-border-primary bg-bg-tertiary/50">
-                  <h4 className="font-semibold text-text-primary">{document.extractedData.documentTitle}</h4>
-                  <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-text-muted">
-                    {document.documentDate && (
-                      <span className="flex items-center gap-1">
+                  <div className="bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
+                    <div className="p-4 border-b border-border-primary bg-bg-tertiary/50">
+                      <h4 className="font-semibold text-text-primary">{document.extractedData.documentTitle}</h4>
+                      <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-text-muted">
+                        {document.documentDate && (
+                          <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         Document date: {document.documentDate}
                       </span>
@@ -266,8 +276,10 @@ export function DocumentViewer({
                   </div>
                 </div>
               </div>
-            </div>
+            </>
           )}
+        </div>
+      )}
 
           {(!document.extractedData || document.status === "ready_for_review") && document.status !== "processed" && (
             <div className="p-6 bg-bg-secondary border border-border-primary rounded-xl text-center">

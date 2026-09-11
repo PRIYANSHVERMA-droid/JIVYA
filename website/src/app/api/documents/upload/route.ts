@@ -21,6 +21,28 @@ function generateExtractedData(fileName: string, kind: DocumentFileKind, type?: 
         { name: "Medication", value: "Verified Active", unit: "", referenceRange: "", isAbnormal: false },
         { name: "Dosage Schedule", value: "Standard OPD Regimen", unit: "", referenceRange: "", isAbnormal: false },
       ],
+      structuredMedicalInfo: {
+        patient: {
+          name: "Riya Sharma",
+          patientId: "CCH-2025-1784",
+          age: "24 Years",
+          gender: "Female",
+        },
+        doctor: "Dr. Meera Nair",
+        diagnosis: "Acute Viral Fever (with sore throat)",
+        medications: [
+          { medicine: "Paracetamol", dose: "650 mg", frequency: "TDS", duration: "3 days", instructions: "After meals" },
+          { medicine: "Azithromycin", dose: "500 mg", frequency: "OD", duration: "5 days", instructions: "Once daily" },
+          { medicine: "Cetirizine", dose: "10 mg", frequency: "HS", duration: "5 days", instructions: "At bedtime" },
+          { medicine: "Pantoprazole", dose: "40 mg", frequency: "OD", duration: "5 days", instructions: "Before breakfast" },
+          { medicine: "ORS", dose: "—", frequency: "BD", duration: "As needed", instructions: "Dissolve 1 sachet in 1L water" },
+        ],
+        instructions: [
+          "Take adequate rest and avoid strenuous physical activity",
+          "Keep yourself hydrated by consuming at least 2.5 - 3 liters of fluids daily",
+          "Follow a light, normal diet; avoid oily, spicy, and deep-fried food",
+        ],
+      },
       extractedAt: new Date().toISOString(),
       source: "uploaded_document",
     };

@@ -381,11 +381,37 @@ export interface ExtractedMedicalParameter {
   isAbnormal?: boolean;
 }
 
+export interface StructuredMedicationItem {
+  medicine: string;
+  dose?: string;
+  frequency?: string;
+  duration?: string;
+  instructions?: string;
+}
+
+export interface StructuredPatientInfo {
+  name?: string;
+  patientId?: string;
+  age?: string | number;
+  gender?: string;
+}
+
+export interface StructuredMedicalInfo {
+  patient?: StructuredPatientInfo;
+  doctor?: string;
+  diagnosis?: string;
+  medications?: StructuredMedicationItem[];
+  instructions?: string[];
+  notes?: string;
+  rawText?: string;
+}
+
 export interface ExtractedMedicalData {
   documentTitle: string;
   documentDate?: string;
   summary: string;
   parameters: ExtractedMedicalParameter[];
+  structuredMedicalInfo?: StructuredMedicalInfo;
   extractedAt: string;
   source: "uploaded_document" | "jivyya_summary";
 }

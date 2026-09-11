@@ -11,6 +11,7 @@ import {
   deleteStoredPatientDocument,
   getStoredPatientDocumentById,
 } from "@/data/mock";
+import { processDocumentWithOCR } from "./ocrService";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif"];
@@ -171,13 +172,44 @@ export async function uploadMedicalDocument(
     };
   }
 
+  // Invoke OCR extraction (PaddleOCR + Medical Structurer)
+  onProgress?.({
+    fileId: file.name,
+    status: "processing",
+    progress: 70,
+    message: "Extracting clinical details via PaddleOCR...",
+  });
+
+  const ocrResult = await processDocumentWithOCR(file);
+
+  if (newDoc) {
+    const existingExtracted = newDoc.extractedData;
+    const patientName = ocrResult.structuredInfo.patient?.name || "";
+    const doctorName = ocrResult.structuredInfo.doctor || "";
+    const diagnosis = ocrResult.structuredInfo.diagnosis || "";
+
+    newDoc.extractedData = {
+      documentTitle: existingExtracted?.documentTitle || file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " "),
+      documentDate: newDoc.documentDate || new Date().toISOString().split("T")[0],
+      summary: diagnosis
+        ? `${diagnosis}${doctorName ? ` (Prescribed by ${doctorName})` : ""}. ${ocrResult.structuredInfo.medications?.length || 0} medications extracted.`
+        : (existingExtracted?.summary || "Document processed successfully."),
+      parameters: ocrResult.parameters && ocrResult.parameters.length > 0
+        ? ocrResult.parameters
+        : (existingExtracted?.parameters || []),
+      structuredMedicalInfo: ocrResult.structuredInfo,
+      extractedAt: new Date().toISOString(),
+      source: "uploaded_document",
+    };
+  }
+
   saveStoredPatientDocument(newDoc);
 
   onProgress?.({
     fileId: file.name,
     status: "ready_for_review",
     progress: 100,
-    message: "Document ready for review",
+    message: "✓ Document processed",
   });
 
   return { success: true, document: newDoc };
