@@ -506,9 +506,6 @@ input::-webkit-credit-card-auto-fill-button {
   opacity: 0 !important;
 }
 
-#abdm-signin-slot input,
-#abdm-signup-slot input,
-#eka-m1-container input,
 .eka-otp-input,
 input[maxlength="1"] {
   text-align: center !important;
@@ -647,6 +644,35 @@ html.dark [id*="abdm-"] input {
   background-color: #1e293b !important;
   color: #f8fafc !important;
   border-color: #334155 !important;
+}
+
+html.dark #abdm-signin-slot input::placeholder,
+html.dark #abdm-signup-slot input::placeholder {
+  color: #64748b !important;
+}
+
+html.dark #abdm-signin-slot [class*="text-black"],
+html.dark #abdm-signin-slot [class*="text-gray-9"],
+html.dark #abdm-signin-slot [class*="text-gray-8"],
+html.dark #abdm-signin-slot [class*="text-neutral-9"],
+html.dark #abdm-signin-slot [class*="text-neutral-8"],
+html.dark #abdm-signin-slot [class*="text-slate-9"],
+html.dark #abdm-signin-slot [class*="text-slate-8"],
+html.dark #abdm-signup-slot [class*="text-black"],
+html.dark #abdm-signup-slot [class*="text-gray-9"],
+html.dark #abdm-signup-slot [class*="text-gray-8"],
+html.dark #abdm-signup-slot [class*="text-neutral-9"],
+html.dark #abdm-signup-slot [class*="text-neutral-8"],
+html.dark #abdm-signup-slot [class*="text-slate-9"],
+html.dark #abdm-signup-slot [class*="text-slate-8"] {
+  color: #f8fafc !important;
+}
+
+html.dark #abdm-signin-slot button:not([disabled]) span,
+html.dark #abdm-signup-slot button:not([disabled]) span,
+html.dark #abdm-signin-slot [role="tab"] span,
+html.dark #abdm-signup-slot [role="tab"] span {
+  color: #f8fafc !important;
 }
 
 

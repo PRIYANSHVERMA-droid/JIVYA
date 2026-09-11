@@ -324,66 +324,6 @@ export function EkaM1Widget({
     return () => window.removeEventListener("message", messageListener);
   }, [clientId, env, clerk, isDark]);
 
-  // Intercept OTP input events to cleanly handle Chrome SMS autofill and pasting across single-digit inputs
-  useEffect(() => {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-
-    const handlePaste = (e: ClipboardEvent) => {
-      const pasted = (e.clipboardData?.getData("text") || "").replace(/\D/g, "");
-      if (pasted.length >= 4) {
-        e.preventDefault();
-        const inputs = Array.from(container.querySelectorAll<HTMLInputElement>("input"));
-        if (inputs.length >= 6) {
-          const digits = pasted.slice(0, 6).split("");
-          digits.forEach((d, i) => {
-            if (inputs[i]) {
-              inputs[i].value = d;
-              inputs[i].dispatchEvent(new Event("input", { bubbles: true }));
-              inputs[i].dispatchEvent(new Event("change", { bubbles: true }));
-            }
-          });
-          const next = Math.min(digits.length, inputs.length - 1);
-          inputs[next]?.focus();
-        }
-      }
-    };
-
-    const handleInput = (e: Event) => {
-      const target = e.target as HTMLInputElement;
-      if (!target || target.tagName !== "INPUT") return;
-
-      // Prevent Chrome autofill overlays from covering the digit
-      target.setAttribute("autocomplete", "one-time-code");
-
-      const val = target.value.replace(/\D/g, "");
-      if (val.length > 1) {
-        const inputs = Array.from(container.querySelectorAll<HTMLInputElement>("input"));
-        const currentIndex = inputs.indexOf(target);
-        if (currentIndex !== -1) {
-          const digits = val.slice(0, 6 - currentIndex).split("");
-          digits.forEach((d, offset) => {
-            const input = inputs[currentIndex + offset];
-            if (input) {
-              input.value = d;
-              input.dispatchEvent(new Event("input", { bubbles: true }));
-              input.dispatchEvent(new Event("change", { bubbles: true }));
-            }
-          });
-          const next = Math.min(currentIndex + digits.length, inputs.length - 1);
-          inputs[next]?.focus();
-        }
-      }
-    };
-
-    container.addEventListener("paste", handlePaste as EventListener, true);
-    container.addEventListener("input", handleInput, true);
-
-    return () => {
-      container.removeEventListener("paste", handlePaste as EventListener, true);
-      container.removeEventListener("input", handleInput, true);
-    };
-  }, [containerId]);
 
   // Handler for direct Aadhaar / ABHA simulation in development
   const handleSimulatedOtp = (e: React.FormEvent) => {
