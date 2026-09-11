@@ -68,7 +68,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
           {/* Action Buttons */}
           <Reveal direction="up" delay={350} duration={600}>
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Link href={isSignedIn ? "/dashboard" : "/get-started"}>
+              <Link href={isSignedIn ? "/dashboard" : "/sign-in?redirect_url=/dashboard"}>
                 <button
                   type="button"
                   className="px-6 py-3.5 rounded-full bg-[#0091ff] hover:bg-[#0080e6] text-white font-bold text-sm sm:text-base flex items-center gap-2 shadow-lg shadow-sky-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"

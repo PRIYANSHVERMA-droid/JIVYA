@@ -43,20 +43,30 @@ export default function RootLayout({
                   }
 
                   var storedLang = localStorage.getItem('jivyya_lang');
+                  var hostname = window.location.hostname;
+                  var domains = [hostname, '.' + hostname];
+                  var parts = hostname.split('.');
+                  if (parts.length > 2) {
+                    var rootDomain = parts.slice(-2).join('.');
+                    domains.push(rootDomain, '.' + rootDomain);
+                  }
+
                   if (!storedLang || storedLang === 'en') {
-                    var hostname = window.location.hostname;
-                    var domains = [hostname, '.' + hostname];
-                    var parts = hostname.split('.');
-                    if (parts.length > 2) {
-                      var rootDomain = parts.slice(-2).join('.');
-                      domains.push(rootDomain, '.' + rootDomain);
-                    }
                     ['googtrans', 'googtrans_ext'].forEach(function(c) {
-                      domains.forEach(function(d) {
-                        document.cookie = c + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=' + d + '; path=/;';
-                      });
+                      if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+                        domains.forEach(function(d) {
+                          document.cookie = c + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=' + d + '; path=/;';
+                        });
+                      }
                       document.cookie = c + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
                     });
+                  } else {
+                    var val = '/en/' + storedLang;
+                    document.cookie = 'googtrans=' + val + '; path=/;';
+                    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+                      document.cookie = 'googtrans=' + val + '; domain=' + hostname + '; path=/;';
+                      document.cookie = 'googtrans=' + val + '; domain=.' + hostname + '; path=/;';
+                    }
                   }
                 } catch (e) {}
               })();

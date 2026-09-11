@@ -176,11 +176,11 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
         </div>
 
         <Button
-          variant="secondary"
+          variant="white"
           size="md"
           onClick={() => setIntakeModalOpen(true)}
-          leftIcon={<Plus className="w-4 h-4" />}
-          className="bg-white text-slate-900 hover:bg-slate-100 active:bg-slate-200 active:scale-[0.98] font-bold shadow-md shrink-0 transition-all"
+          leftIcon={<Plus className="w-4 h-4 text-brand-600" />}
+          className="!text-slate-900 hover:!bg-slate-100 active:!bg-slate-200 active:scale-[0.98] font-bold shadow-md shrink-0 transition-all cursor-pointer"
         >
           Start Intake &amp; Book Visit
         </Button>

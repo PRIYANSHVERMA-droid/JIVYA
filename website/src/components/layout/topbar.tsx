@@ -5,6 +5,7 @@ import { ThemedUserButton } from "@/components/common/themed-user-button";
 import { Search, Menu, Calendar as CalendarIcon, Clock } from "lucide-react";
 import { NotificationsPopover } from "./notifications-popover";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { LanguageSelector } from "@/components/common/language-selector";
 
 interface TopbarProps {
   userEmail: string;
@@ -57,6 +58,9 @@ export function Topbar({ userEmail, role, onMobileMenuToggle }: TopbarProps) {
         </div>
 
         <NotificationsPopover />
+
+        {/* Language Selector */}
+        <LanguageSelector variant="compact" />
 
         {/* Theme Toggle */}
         <ThemeToggle variant="compact" />

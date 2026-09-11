@@ -134,11 +134,11 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
 
         <div className="flex items-center gap-3">
           <Button
-            variant="secondary"
+            variant="white"
             size="md"
             onClick={() => triggerToast("All active prescriptions compiled for export.")}
-            leftIcon={<Download className="w-4 h-4" />}
-            className="bg-white text-slate-900 hover:bg-slate-100 active:bg-slate-200 active:scale-[0.98] font-bold shadow-md transition-all"
+            leftIcon={<Download className="w-4 h-4 text-brand-600" />}
+            className="!text-slate-900 hover:!bg-slate-100 active:!bg-slate-200 active:scale-[0.98] font-bold shadow-md transition-all cursor-pointer"
           >
             Export All (PDF)
           </Button>

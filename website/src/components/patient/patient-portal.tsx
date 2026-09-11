@@ -213,9 +213,8 @@ React.useEffect(() => {
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           {activeAppointment && (
             <Button
-              variant="outline"
+              variant="glass"
               size="md"
-              className="border-white/25 bg-white/10 text-white hover:bg-white/20"
               onClick={() => setCheckInModalOpen(true)}
               leftIcon={<QrCode className="h-4 w-4" />}
             >
@@ -223,11 +222,11 @@ React.useEffect(() => {
             </Button>
           )}
           <Button
-            variant="primary"
+            variant="white"
             size="md"
             onClick={() => setIntakeModalOpen(true)}
-            leftIcon={<Plus className="h-4 w-4" />}
-            className="bg-white text-brand-700 shadow-sm hover:bg-brand-50"
+            leftIcon={<Plus className="h-4 w-4 text-brand-600" />}
+            className="font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
           >
             Start Health Intake &amp; Book Visit
           </Button>

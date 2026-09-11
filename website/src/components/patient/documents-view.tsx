@@ -116,11 +116,11 @@ export function DocumentsView({ patientName }: DocumentsViewProps) {
         </div>
         <div className="flex items-center gap-3">
           <Button
-            variant="secondary"
+            variant="white"
             size="md"
             onClick={() => setIsUploadModalOpen(true)}
-            leftIcon={<Upload className="w-4 h-4" />}
-            className="bg-white text-emerald-900 hover:bg-emerald-50 border-white/40 shadow-sm"
+            leftIcon={<Upload className="w-4 h-4 text-emerald-700" />}
+            className="!text-emerald-900 hover:!bg-emerald-50 font-bold shadow-sm"
           >
             Upload Document
           </Button>

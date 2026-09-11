@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "@/context/language-context";
 
 declare global {
@@ -23,26 +24,42 @@ function clearGoogleTranslateCookies() {
 
   const cookieNames = ["googtrans", "googtrans_ext"];
   cookieNames.forEach((name) => {
-    domains.forEach((d) => {
-      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${d}; path=/;`;
-    });
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+    if (hostname !== "localhost" && hostname !== "127.0.0.1") {
+      domains.forEach((d) => {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${d}; path=/;`;
+      });
+    }
   });
+}
+
+function applyGoogleTranslateCookie(targetLang: string) {
+  if (typeof window === "undefined") return;
+  const domain = window.location.hostname;
+  const val = `/en/${targetLang}`;
+
+  document.cookie = `googtrans=${val}; path=/;`;
+  if (domain !== "localhost" && domain !== "127.0.0.1") {
+    document.cookie = `googtrans=${val}; domain=${domain}; path=/;`;
+    document.cookie = `googtrans=${val}; domain=.${domain}; path=/;`;
+  }
 }
 
 export function GoogleTranslateBridge() {
   const { language } = useLanguage();
+  const pathname = usePathname();
   const [isLoaded, setIsLoaded] = React.useState(false);
   const prevLangRef = React.useRef<string>(language);
 
-  // Initialize Google Translate
+  // Initialize Google Translate Element
   React.useEffect(() => {
     window.googleTranslateElementInit = () => {
       if (window.google?.translate?.TranslateElement) {
         new window.google.translate.TranslateElement(
           {
             pageLanguage: "en",
-            includedLanguages: "hi,bn,te,mr,ta,gu,kn,ml,pa,or,as,brx,doi,ks,gom,mai,mni,ne,sa,sat,sd,ur",
+            includedLanguages:
+              "hi,bn,te,mr,ta,gu,kn,ml,pa,or,as,brx,doi,ks,gom,mai,mni,ne,sa,sat,sd,ur",
             autoDisplay: false,
           },
           "google_translate_element"
@@ -126,31 +143,39 @@ export function GoogleTranslateBridge() {
       return;
     }
 
-    const triggerTranslation = (targetLang: string) => {
-      const domain = window.location.hostname;
-      const val = `/en/${targetLang}`;
+    applyGoogleTranslateCookie(language);
 
-      document.cookie = `googtrans=${val}; path=/;`;
-      document.cookie = `googtrans=${val}; domain=${domain}; path=/;`;
-      document.cookie = `googtrans=${val}; domain=.${domain}; path=/;`;
-
-      let attempts = 0;
-      const tryCombo = () => {
-        const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
-        if (combo) {
-          combo.value = targetLang;
-          combo.dispatchEvent(new Event("change", { bubbles: true }));
-        } else if (attempts < 10) {
-          attempts++;
-          setTimeout(tryCombo, 250);
-        }
-      };
-
-      tryCombo();
+    let attempts = 0;
+    const tryCombo = () => {
+      const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
+      if (combo) {
+        combo.value = language;
+        combo.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (attempts < 20) {
+        attempts++;
+        setTimeout(tryCombo, 200);
+      }
     };
 
-    triggerTranslation(language);
+    tryCombo();
   }, [language, isLoaded]);
+
+  // When route transitions happen in Next.js SPA, re-trigger translation on newly mounted page content
+  React.useEffect(() => {
+    if (language === "en") return;
+
+    applyGoogleTranslateCookie(language);
+
+    const timer = setTimeout(() => {
+      const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
+      if (combo) {
+        combo.value = language;
+        combo.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [pathname, language]);
 
   return (
     <>
@@ -158,7 +183,7 @@ export function GoogleTranslateBridge() {
       <div id="google_translate_element" style={{ display: "none" }} />
 
       <Script
-        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+        src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
         strategy="afterInteractive"
       />
     </>

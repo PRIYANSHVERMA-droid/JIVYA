@@ -115,7 +115,7 @@ export default async function PatientsProductPage() {
             <div className="mt-6 flex justify-center">
               <Link href="/sign-up">
                 <Button variant="primary" size="lg" className="bg-white text-emerald-900 hover:bg-emerald-50" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Get Started Free
+                  Create Free Account
                 </Button>
               </Link>
             </div>

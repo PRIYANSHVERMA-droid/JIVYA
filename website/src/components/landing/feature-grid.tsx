@@ -54,7 +54,7 @@ export function FeatureGrid() {
       description:
         "Share your symptoms and vitals in everyday language from home. JIVYYA prepares a concise clinical summary for your doctor.",
       cta: "Try Checkup",
-      href: "/get-started",
+      href: "/dashboard/patient/assistant",
     },
     {
       icon: <Pill className="w-6 h-6 text-teal-600 dark:text-teal-400" />,

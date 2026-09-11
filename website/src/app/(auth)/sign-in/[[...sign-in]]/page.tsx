@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, CreditCard, UserCheck, ShieldAlert, Sparkles, Stethoscope } from "lucide-react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { LanguageSelector } from "@/components/common/language-selector";
 import { useTheme } from "@/context/theme-context";
 import { EkaM1Widget } from "@/components/auth/eka-m1-widget";
 
@@ -43,17 +44,20 @@ function SignInContent() {
   }, [isLoaded, isSignedIn, reasonParam, router]);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-bg-primary to-bg-tertiary text-text-primary">
-      <div className="w-full max-w-md mb-6 flex items-center justify-between">
+    <main className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 pt-20 sm:pt-20 bg-gradient-to-b from-bg-primary to-bg-tertiary text-text-primary relative">
+      <header className="w-full flex items-center justify-between px-4 sm:px-8 py-4 absolute top-0 left-0 right-0 z-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-text-primary transition"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to JIVYYA Health</span>
         </Link>
-        <ThemeToggle variant="compact" />
-      </div>
+        <div className="flex items-center gap-2.5">
+          <LanguageSelector variant="compact" />
+          <ThemeToggle variant="compact" />
+        </div>
+      </header>
 
       <div className="mb-6 text-center">
         <Image
