@@ -132,6 +132,7 @@ function SignInContent() {
             </div>
 
             <EkaM1Widget
+              key={`eka-${resolvedTheme}`}
               clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
               env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
               containerId="abdm-signin-slot"

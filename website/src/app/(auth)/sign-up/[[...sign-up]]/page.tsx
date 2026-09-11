@@ -8,9 +8,11 @@ import Link from "next/link";
 import { ArrowLeft, ShieldCheck, CreditCard, Sparkles, Building2, Stethoscope } from "lucide-react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { LanguageSelector } from "@/components/common/language-selector";
+import { useTheme } from "@/context/theme-context";
 import { EkaM1Widget } from "@/components/auth/eka-m1-widget";
 
 export default function SignUpPage() {
+  const { resolvedTheme } = useTheme();
   const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
 
@@ -68,6 +70,7 @@ export default function SignUpPage() {
 
         {/* Eka Care M1 ABHA Widget for Patient Account Creation */}
         <EkaM1Widget
+          key={`eka-${resolvedTheme}`}
           clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
           env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
           containerId="abdm-signup-slot"

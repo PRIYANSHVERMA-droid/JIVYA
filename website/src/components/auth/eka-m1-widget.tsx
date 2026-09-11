@@ -321,8 +321,15 @@ export function EkaM1Widget({
       }
     };
     window.addEventListener("message", messageListener);
-    return () => window.removeEventListener("message", messageListener);
-  }, [clientId, env, clerk, isDark]);
+    return () => {
+      window.removeEventListener("message", messageListener);
+      const container = document.getElementById(containerId);
+      if (container) {
+        container.innerHTML = "";
+      }
+      mountedRef.current = false;
+    };
+  }, [clientId, env, clerk, isDark, containerId]);
 
 
   // Handler for direct Aadhaar / ABHA simulation in development
