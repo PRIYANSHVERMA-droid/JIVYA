@@ -223,6 +223,21 @@ export async function uploadMedicalDocument(
         source: "uploaded_document",
       };
     }
+
+    if (newDoc.id.startsWith("DOC-") && typeof window !== "undefined") {
+      try {
+        await fetch(`/api/documents/${encodeURIComponent(newDoc.id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            extractedData: newDoc.extractedData,
+            status: hasOCRData ? "processed" : "ready_for_review",
+          }),
+        });
+      } catch (persistError) {
+        console.warn("[DocumentService] Failed to persist OCR result:", persistError);
+      }
+    }
   }
 
   saveStoredPatientDocument(newDoc);

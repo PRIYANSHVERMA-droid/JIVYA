@@ -79,3 +79,37 @@ export async function DELETE(
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await context.params;
+    const body = await request.json();
+    const updates: Record<string, unknown> = {};
+
+    if (body.extractedData) updates.extractedData = body.extractedData;
+    if (body.status) updates.status = body.status;
+    updates.updatedAt = new Date();
+
+    if (Object.keys(updates).length === 1) {
+      return NextResponse.json({ success: false, error: "No document updates provided" }, { status: 400 });
+    }
+
+    const db = await getDatabase();
+    const result = await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).updateOne(
+      { id },
+      { $set: updates }
+    );
+
+    if (result.matchedCount === 0) {
+      return NextResponse.json({ success: false, error: "Document not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error("[MongoDB Update Document Error]:", error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
