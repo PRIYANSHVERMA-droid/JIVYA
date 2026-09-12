@@ -134,10 +134,6 @@ export async function POST(request: NextRequest) {
         throw new Error("Assistant returned an invalid response");
       }
       const createdAt = new Date();
-      const db = await getDatabase();
-      const existingConversation = await db
-        .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
-        .findOne({ id: resolvedConversationId });
       const userMessage: AssistantMessage = {
         id: `msg_${Date.now()}`,
         role: "patient",
@@ -151,46 +147,56 @@ export async function POST(request: NextRequest) {
         createdAt: new Date().toISOString(),
         safetySignal: detectSafetySignal(messageText),
       };
-      const updatedSummary = existingConversation?.summary
-        ? `${existingConversation.summary}\n• ${messageText}`
-        : `Pre-Consultation AI Chatbot Summary:\n• ${messageText}`;
+      let updatedSummary = `Pre-Consultation AI Chatbot Summary:\n• ${messageText}`;
 
-      if (existingConversation) {
-        await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
-          { id: resolvedConversationId },
-          {
-            $push: { messages: { $each: [userMessage, assistantMessage] } },
-            $set: { summary: updatedSummary, updatedAt: new Date() },
-          }
-        );
-      } else {
-        await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).insertOne({
-          id: resolvedConversationId,
-          patientId,
-          title: messageText.slice(0, 40) || "Health Consultation Chat",
-          messages: [userMessage, assistantMessage],
-          summary: updatedSummary,
-          createdAt,
-          updatedAt: new Date(),
-        });
-      }
+      try {
+        const db = await getDatabase();
+        const existingConversation = await db
+          .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
+          .findOne({ id: resolvedConversationId });
+        updatedSummary = existingConversation?.summary
+          ? `${existingConversation.summary}\n• ${messageText}`
+          : updatedSummary;
 
-      await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
-        { conversationId: resolvedConversationId },
-        {
-          $set: {
-            id: `cs-${resolvedConversationId}`,
+        if (existingConversation) {
+          await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
+            { id: resolvedConversationId },
+            {
+              $push: { messages: { $each: [userMessage, assistantMessage] } },
+              $set: { summary: updatedSummary, updatedAt: new Date() },
+            }
+          );
+        } else {
+          await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).insertOne({
+            id: resolvedConversationId,
             patientId,
-            conversationId: resolvedConversationId,
-            source: "chatbot",
-            primaryConcern: messageText.slice(0, 100),
-            aiChatSummary: updatedSummary,
+            title: messageText.slice(0, 40) || "Health Consultation Chat",
+            messages: [userMessage, assistantMessage],
+            summary: updatedSummary,
+            createdAt,
             updatedAt: new Date(),
+          });
+        }
+
+        await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
+          { conversationId: resolvedConversationId },
+          {
+            $set: {
+              id: `cs-${resolvedConversationId}`,
+              patientId,
+              conversationId: resolvedConversationId,
+              source: "chatbot",
+              primaryConcern: messageText.slice(0, 100),
+              aiChatSummary: updatedSummary,
+              updatedAt: new Date(),
+            },
+            $setOnInsert: { createdAt },
           },
-          $setOnInsert: { createdAt },
-        },
-        { upsert: true }
-      );
+          { upsert: true }
+        );
+      } catch (persistenceError) {
+        console.error("[JIVYYA Assistant persistence failed]", persistenceError);
+      }
 
       return NextResponse.json(
         {
