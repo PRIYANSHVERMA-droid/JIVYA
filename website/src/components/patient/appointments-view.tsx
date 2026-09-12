@@ -50,7 +50,19 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
 
   React.useEffect(() => {
     setAppointments(getStoredAppointments());
-    setIsLoading(false);
+    fetch("/api/data/appointments")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.appointments) && data.appointments.length > 0) {
+          const localApts = getStoredAppointments();
+          const map = new Map<string, Appointment>();
+          localApts.forEach((a) => map.set(a.id, a));
+          data.appointments.forEach((a: Appointment) => map.set(a.id, a));
+          setAppointments(Array.from(map.values()));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
   }, []);
 
   React.useEffect(() => {
@@ -60,7 +72,7 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
   }, []);
 
   const handleBookingSuccess = (newApt: Appointment) => {
-    setAppointments((prev) => [newApt, ...prev]);
+    setAppointments((prev) => [newApt, ...prev.filter((a) => a.id !== newApt.id)]);
     setIntakeModalOpen(false);
   };
 

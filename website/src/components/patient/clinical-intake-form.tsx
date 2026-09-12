@@ -108,6 +108,100 @@ const SPECIALTIES = [
   { name: "ENT (Ear, Nose, Throat)", dept: "ENT OPD" },
 ];
 
+export interface AvailableDoctor {
+  id: string;
+  name: string;
+  specialty: string;
+  department: string;
+  roomNumber: string;
+  qualification: string;
+  experience: string;
+  rating: string;
+}
+
+export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
+  {
+    id: "doc-rajesh",
+    name: "Dr. Rajesh Sharma, MD",
+    specialty: "General Medicine",
+    department: "General Medicine OPD",
+    roomNumber: "OPD Room 102",
+    qualification: "MD (Internal Medicine)",
+    experience: "14+ Years Exp",
+    rating: "4.9 ★",
+  },
+  {
+    id: "doc-sarah",
+    name: "Dr. Sarah Jenkins, MD",
+    specialty: "Cardiology",
+    department: "Cardiology OPD",
+    roomNumber: "OPD Room 102",
+    qualification: "MD, DM (Cardiology)",
+    experience: "12+ Years Exp",
+    rating: "4.9 ★",
+  },
+  {
+    id: "doc-ananya",
+    name: "Dr. Ananya Rao, MD",
+    specialty: "Pulmonology / Chest",
+    department: "Respiratory OPD",
+    roomNumber: "OPD Room 102",
+    qualification: "MD (Pulmonology)",
+    experience: "10+ Years Exp",
+    rating: "4.8 ★",
+  },
+  {
+    id: "doc-vikram",
+    name: "Dr. Vikram Malhotra, MS",
+    specialty: "Orthopedics",
+    department: "Orthopedic OPD",
+    roomNumber: "OPD Room 102",
+    qualification: "MS (Orthopedics)",
+    experience: "15+ Years Exp",
+    rating: "4.9 ★",
+  },
+  {
+    id: "doc-priya",
+    name: "Dr. Priya Patel, MD",
+    specialty: "Pediatrics",
+    department: "Pediatric OPD",
+    roomNumber: "OPD Room 102",
+    qualification: "MD (Pediatrics)",
+    experience: "9+ Years Exp",
+    rating: "4.8 ★",
+  },
+  {
+    id: "doc-meera",
+    name: "Dr. Meera Nair, MD",
+    specialty: "Dermatology",
+    department: "Skin OPD",
+    roomNumber: "OPD Room 102",
+    qualification: "MD (Dermatology)",
+    experience: "11+ Years Exp",
+    rating: "4.9 ★",
+  },
+];
+
+export function getAiSuggestedDoctor(concern: string, symptoms: string): AvailableDoctor {
+  const combined = `${concern} ${symptoms}`.toLowerCase();
+  if (combined.includes("chest") || combined.includes("heart") || combined.includes("palpitation")) {
+    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Cardiology") || AVAILABLE_DOCTORS[1];
+  }
+  if (combined.includes("breath") || combined.includes("cough") || combined.includes("lung") || combined.includes("asthma")) {
+    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Pulmonology / Chest") || AVAILABLE_DOCTORS[2];
+  }
+  if (combined.includes("bone") || combined.includes("joint") || combined.includes("knee") || combined.includes("back") || combined.includes("fracture")) {
+    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Orthopedics") || AVAILABLE_DOCTORS[3];
+  }
+  if (combined.includes("skin") || combined.includes("rash") || combined.includes("itching") || combined.includes("allergy")) {
+    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Dermatology") || AVAILABLE_DOCTORS[5];
+  }
+  if (combined.includes("child") || combined.includes("baby") || combined.includes("pediatric")) {
+    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Pediatrics") || AVAILABLE_DOCTORS[4];
+  }
+  return AVAILABLE_DOCTORS[0]; // Dr. Rajesh Sharma
+}
+
 export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: ClinicalIntakeFormProps) {
   const [step, setStep] = React.useState<number>(1);
   const totalSteps = 4;
@@ -142,6 +236,10 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
     new Date(Date.now() + 86400000).toISOString().split("T")[0]
   );
   const [preferredTime, setPreferredTime] = React.useState("10:30 AM");
+
+  // Doctor Choice Mode: "ai_suggested" | "custom_choose"
+  const [doctorChoiceMode, setDoctorChoiceMode] = React.useState<"ai_suggested" | "custom_choose">("ai_suggested");
+  const [customDoctorId, setCustomDoctorId] = React.useState<string>(AVAILABLE_DOCTORS[0].id);
 
   const toggleArrayItem = (
     item: string,
@@ -210,16 +308,22 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
     const tokenNumber = Math.floor(Math.random() * 40) + 1;
     const roomNumber = "OPD Room 102";
 
+    const aiDoctor = getAiSuggestedDoctor(chosenConcern, symptomDetails);
+    const selectedDoctor =
+      doctorChoiceMode === "ai_suggested"
+        ? aiDoctor
+        : AVAILABLE_DOCTORS.find((d) => d.id === customDoctorId) || AVAILABLE_DOCTORS[0];
+
     const newAppointment: Appointment = {
       id: `apt-${Date.now()}`,
       patientId: "pat-current",
       patientName,
       patientAge: 32,
       patientGender: "Male",
-      doctorId: "doc-assigned",
-      doctorName: `${specialty} Specialist`,
-      doctorSpecialty: specialty,
-      department: matchedDept,
+      doctorId: selectedDoctor.id,
+      doctorName: selectedDoctor.name,
+      doctorSpecialty: selectedDoctor.specialty,
+      department: selectedDoctor.department,
       date: preferredDate,
       time: preferredTime,
       status: "scheduled",
@@ -229,6 +333,24 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       intakeBrief: intakeData,
     };
 
+    // 1. Post to MongoDB API so doctors in OPD Room 102 receive it live
+    try {
+      fetch("/api/data/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newAppointment),
+      }).catch((e) => console.warn("[Appointments API POST error]:", e));
+
+      fetch("/api/data/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(intakeData),
+      }).catch((e) => console.warn("[Intake API POST error]:", e));
+    } catch (apiErr) {
+      console.warn("MongoDB API sync error:", apiErr);
+    }
+
+    // 2. Save locally for instant client responsiveness
     saveStoredAppointment(newAppointment);
     onSuccess(newAppointment);
   };
@@ -664,22 +786,111 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+            {/* Question 14: Doctor Selection Mode (AI Suggested vs Custom Choose) */}
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Question 14: Target Department
+                  Question 14: Doctor Assignment Preference *
                 </label>
-                <select
-                  value={specialty}
-                  onChange={(e) => setSpecialty(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  {SPECIALTIES.map((s) => (
-                    <option key={s.name} value={s.name}>
-                      {s.name} ({s.dept})
-                    </option>
-                  ))}
-                </select>
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  Assigned to OPD Room 102
+                </span>
               </div>
+
+              {/* Two Choices Selector */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Choice 1: AI Suggested Doctor */}
+                <button
+                  type="button"
+                  onClick={() => setDoctorChoiceMode("ai_suggested")}
+                  className={`p-3.5 rounded-2xl border text-left transition cursor-pointer active:scale-[0.98] ${
+                    doctorChoiceMode === "ai_suggested"
+                      ? "bg-gradient-to-br from-brand-50 to-emerald-50/40 border-brand-500 ring-2 ring-brand-500/20 shadow-sm"
+                      : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700">
+                      <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+                      1. AI Suggested Doctor
+                    </span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider bg-brand-100 text-brand-800 px-2 py-0.5 rounded-md">
+                      Smart Triage
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-900">
+                    {getAiSuggestedDoctor(primaryConcern, symptomDetails).name}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {getAiSuggestedDoctor(primaryConcern, symptomDetails).specialty} • OPD Room 102
+                  </p>
+                  <p className="text-[10px] text-brand-600 font-medium mt-1">
+                    ✓ AI matched automatically based on your symptom narrative
+                  </p>
+                </button>
+
+                {/* Choice 2: Custom Choose Doctor */}
+                <button
+                  type="button"
+                  onClick={() => setDoctorChoiceMode("custom_choose")}
+                  className={`p-3.5 rounded-2xl border text-left transition cursor-pointer active:scale-[0.98] ${
+                    doctorChoiceMode === "custom_choose"
+                      ? "bg-gradient-to-br from-emerald-50 to-teal-50/40 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm"
+                      : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                      <Stethoscope className="w-3.5 h-3.5 text-emerald-600" />
+                      2. Custom Choose Doctor
+                    </span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-200 text-slate-800 px-2 py-0.5 rounded-md">
+                      Manual Pick
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-900">
+                    Select from Hospital Clinicians
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Choose your preferred consultant assigned to OPD Room 102
+                  </p>
+                  <p className="text-[10px] text-emerald-700 font-medium mt-1">
+                    Click to browse all available consultants below
+                  </p>
+                </button>
+              </div>
+
+              {/* If Custom Choose is active, show selectable doctor list */}
+              {doctorChoiceMode === "custom_choose" && (
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2 animate-in fade-in duration-200">
+                  <p className="text-xs font-bold text-slate-700">Select Clinician for OPD Room 102:</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                    {AVAILABLE_DOCTORS.map((doc) => {
+                      const isSelected = customDoctorId === doc.id;
+                      return (
+                        <div
+                          key={doc.id}
+                          onClick={() => setCustomDoctorId(doc.id)}
+                          className={`p-2.5 rounded-xl border cursor-pointer transition text-left active:scale-[0.98] ${
+                            isSelected
+                              ? "bg-emerald-50/90 border-emerald-500 ring-1 ring-emerald-500 text-emerald-950"
+                              : "bg-white hover:bg-slate-100 border-slate-200 text-slate-800"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <p className="text-xs font-bold">{doc.name}</p>
+                              <p className="text-[11px] text-slate-500">{doc.specialty}</p>
+                              <p className="text-[10px] text-emerald-700 font-semibold">{doc.experience} • {doc.roomNumber}</p>
+                            </div>
+                            {isSelected && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="space-y-1.5 pt-1">

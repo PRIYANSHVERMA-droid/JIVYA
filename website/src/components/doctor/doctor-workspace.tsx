@@ -83,35 +83,72 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     }
   };
 
-  React.useEffect(() => {
-    const storedApts = getStoredAppointments();
-    setAppointments(storedApts);
+  const refreshAppointments = React.useCallback(async () => {
+    try {
+      // 1. Fetch remote appointments from MongoDB database
+      const res = await fetch("/api/data/appointments");
+      let allApts: Appointment[] = [];
 
-    // Only active (non-cancelled) appointments enter the waiting queue
-    const activeApts = storedApts.filter((a) => a.status !== "cancelled");
-    const initialQueue: PatientQueueItem[] = activeApts.map((apt, index) => ({
-      id: `q-${apt.id}`,
-      appointmentId: apt.id,
-      patientId: apt.patientId,
-      patientName: apt.patientName,
-      tokenNumber: apt.tokenNumber,
-      estimatedWaitMinutes: index * 15,
-      department: apt.department,
-      doctorName: apt.doctorName,
-      status: index === 0 ? "in_consultation" : "waiting",
-      checkInTime: apt.time,
-      priority: apt.intakeBrief?.triageCategory === "urgent" ? "urgent" : "normal",
-    }));
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.appointments)) {
+          const remoteApts: Appointment[] = data.appointments;
+          const localApts = getStoredAppointments();
+          const map = new Map<string, Appointment>();
+          localApts.forEach((a) => map.set(a.id, a));
+          remoteApts.forEach((a) => map.set(a.id, a));
+          allApts = Array.from(map.values());
+        }
+      }
 
-    setQueue(initialQueue);
-    if (initialQueue.length > 0) {
-      setSelectedPatient(initialQueue[0]);
-      setSelectedAppointment(activeApts[0]);
-    } else {
-      setSelectedPatient(null);
-      setSelectedAppointment(null);
+      if (allApts.length === 0) {
+        allApts = getStoredAppointments();
+      }
+
+      // Sort by date and time
+      allApts.sort((a, b) => (b.id > a.id ? 1 : -1));
+      setAppointments(allApts);
+
+      // Only active (non-cancelled) appointments for OPD Room 102 (or this doctor) enter the waiting queue
+      const activeApts = allApts.filter(
+        (a) =>
+          a.status !== "cancelled" &&
+          (a.roomNumber.includes("102") ||
+           a.doctorName.toLowerCase().includes(doctorName.toLowerCase()) ||
+           doctorName === "Attending Clinician" ||
+           !a.roomNumber)
+      );
+
+      const updatedQueue: PatientQueueItem[] = activeApts.map((apt, index) => ({
+        id: `q-${apt.id}`,
+        appointmentId: apt.id,
+        patientId: apt.patientId,
+        patientName: apt.patientName,
+        tokenNumber: apt.tokenNumber,
+        estimatedWaitMinutes: index * 15,
+        department: apt.department,
+        doctorName: apt.doctorName,
+        status: apt.status === "in_progress" ? "in_consultation" : apt.status === "completed" ? "completed" : index === 0 ? "in_consultation" : "waiting",
+        checkInTime: apt.time,
+        priority: apt.intakeBrief?.triageCategory === "urgent" ? "urgent" : "normal",
+      }));
+
+      setQueue(updatedQueue);
+      if (updatedQueue.length > 0) {
+        setSelectedPatient((prev) => prev || updatedQueue[0]);
+        setSelectedAppointment((prev) => prev || activeApts[0]);
+      }
+    } catch (err) {
+      console.warn("[DoctorWorkspace] Failed to fetch live OPD 102 appointments:", err);
     }
-  }, []);
+  }, [doctorName]);
+
+  React.useEffect(() => {
+    refreshAppointments();
+    // Poll every 4 seconds so new patient bookings in OPD 102 appear live!
+    const pollTimer = setInterval(refreshAppointments, 4000);
+    return () => clearInterval(pollTimer);
+  }, [refreshAppointments]);
 
   // Live queue ticker - simulates wait time updates
   React.useEffect(() => {
