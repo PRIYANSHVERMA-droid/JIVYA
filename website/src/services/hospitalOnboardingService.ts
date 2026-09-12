@@ -179,12 +179,13 @@ export const HospitalOnboardingService = {
     // Save to browser localStorage immediately
     saveLocalApp(newApp);
 
-    // Also dispatch to Next.js API route
+    // Also dispatch to Next.js API route with the full constructed application
+    // so that MongoDB gets the exact same referenceId and id as localStorage
     try {
       await fetch("/api/platform/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(newApp),
       });
     } catch (e) {
       console.warn("API post warning:", e);
@@ -218,7 +219,10 @@ export const HospitalOnboardingService = {
     }
 
     const localApps = getLocalApps();
-    const all = [...localApps, ...serverApps, ...MOCK_HOSPITAL_APPLICATIONS];
+
+    // Server data is the source of truth — prioritize it over local data
+    // Then add any local-only apps that aren't already on the server
+    const all = [...serverApps, ...localApps, ...MOCK_HOSPITAL_APPLICATIONS];
     const seen = new Set<string>();
     const merged: HospitalApplication[] = [];
 
@@ -229,7 +233,46 @@ export const HospitalOnboardingService = {
       const key = item.referenceId || item.id;
       if (!seen.has(key)) {
         seen.add(key);
+        // Also track by id to prevent duplicates with different referenceIds
+        if (item.id) seen.add(item.id);
         merged.push(item);
+      }
+    }
+
+    // Sync any local-only applications to the server so the admin panel
+    // can always see them even from a different browser
+    if (localApps.length > 0 && serverApps.length === 0) {
+      // All local apps are missing from the server — try to sync them
+      for (const localApp of localApps) {
+        if (MOCK_LEGACY_IDS.has(localApp.id) || MOCK_LEGACY_IDS.has(localApp.referenceId)) continue;
+        try {
+          await fetch("/api/platform/applications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(localApp),
+          });
+        } catch (e) {
+          // Sync is best-effort
+        }
+      }
+    } else if (localApps.length > 0) {
+      // Check for local apps that aren't in server data and sync them
+      const serverKeys = new Set(serverApps.map((a) => a.referenceId || a.id));
+      const serverIds = new Set(serverApps.map((a) => a.id));
+      for (const localApp of localApps) {
+        if (MOCK_LEGACY_IDS.has(localApp.id) || MOCK_LEGACY_IDS.has(localApp.referenceId)) continue;
+        const key = localApp.referenceId || localApp.id;
+        if (!serverKeys.has(key) && !serverIds.has(localApp.id)) {
+          try {
+            await fetch("/api/platform/applications", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(localApp),
+            });
+          } catch (e) {
+            // Sync is best-effort
+          }
+        }
       }
     }
 

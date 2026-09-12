@@ -107,9 +107,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const fullName = extracted.fullName || "Priyansh Verma";
+    const fullName = extracted.fullName || "Patient User";
     const [firstName, ...rest] = fullName.split(" ");
-    const lastName = rest.join(" ") || "Patient";
+    const lastName = rest.join(" ") || "Account";
 
     const client = typeof clerkClient === "function" ? await clerkClient() : clerkClient;
 

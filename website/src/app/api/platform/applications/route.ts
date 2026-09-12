@@ -66,64 +66,87 @@ export async function DELETE(req: Request) {
 export async function POST(req: Request) {
   try {
     const data = await req.json();
-    const referenceId = `JIV-REQ-${Math.floor(10000 + Math.random() * 90000)}`;
 
-    const newApplication: HospitalApplication = {
-      id: `app-${Date.now()}`,
-      referenceId,
-      hospitalName: data.hospitalName,
-      legalName: data.legalName,
-      hospitalType: data.hospitalType || "Hospital",
-      registrationNumber: data.registrationNumber || `REG-${Date.now()}`,
-      facility: {
-        address: data.address || "",
-        city: data.city || "",
-        state: data.state || "",
-        pinCode: data.pinCode || "",
-        country: "India",
-        bedsCount: Number(data.bedsCount) || 0,
-        consultationRoomsCount: Number(data.consultationRoomsCount) || 1,
-        hasEmergency247: Boolean(data.hasEmergency247),
-        hasInpatient: Boolean(data.hasInpatient),
-        hasOutpatient: Boolean(data.hasOutpatient),
-        hasDiagnostic: Boolean(data.hasDiagnostic),
-      },
-      departments: [
-        ...(data.selectedDepartments || []),
-        ...(data.customDepartments || []),
-      ],
-      operations: {
-        opdWorkingHours: data.opdWorkingHours || "08:00 AM - 08:00 PM",
-        departmentTimings: data.departmentTimings || "OPD: 09:00 AM - 05:00 PM",
-        avgDailyPatientVolume: data.avgDailyPatientVolume || "200-300 patients/day",
-        expectedDoctorCount: Number(data.expectedDoctorCount) || 10,
-        expectedStaffCount: Number(data.expectedStaffCount) || 20,
-        hasDigitalCheckIn: Boolean(data.hasDigitalCheckIn),
-        hasTokenQueue: Boolean(data.hasTokenQueue),
-        hasDocumentScanning: Boolean(data.hasDocumentScanning),
-        hasAiHistory: Boolean(data.hasAiHistory),
-        hasAbhaIntegration: Boolean(data.hasAbhaIntegration),
-      },
-      adminContact: {
-        fullName: data.adminFullName || "Hospital Administrator",
-        designation: data.adminDesignation || "Medical Superintendent",
-        email: data.adminEmail || "",
-        phone: data.adminPhone || "",
-      },
-      status: "pending_review",
-      submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
-    };
+    // Support both pre-constructed application objects (with id/referenceId)
+    // and raw form data (without id/referenceId)
+    const isPreConstructed = Boolean(data.id && data.referenceId && data.status);
+
+    const referenceId = data.referenceId || `JIV-REQ-${Math.floor(10000 + Math.random() * 90000)}`;
+    const appId = data.id || `app-${Date.now()}`;
+
+    const newApplication: HospitalApplication = isPreConstructed
+      ? {
+          ...data,
+          // Ensure these fields are always present
+          submittedAt: data.submittedAt || new Date().toISOString().replace("T", " ").substring(0, 16),
+        }
+      : {
+          id: appId,
+          referenceId,
+          hospitalName: data.hospitalName,
+          legalName: data.legalName,
+          hospitalType: data.hospitalType || "Hospital",
+          registrationNumber: data.registrationNumber || `REG-${Date.now()}`,
+          facility: {
+            address: data.address || "",
+            city: data.city || "",
+            state: data.state || "",
+            pinCode: data.pinCode || "",
+            country: "India",
+            bedsCount: Number(data.bedsCount) || 0,
+            consultationRoomsCount: Number(data.consultationRoomsCount) || 1,
+            hasEmergency247: Boolean(data.hasEmergency247),
+            hasInpatient: Boolean(data.hasInpatient),
+            hasOutpatient: Boolean(data.hasOutpatient),
+            hasDiagnostic: Boolean(data.hasDiagnostic),
+          },
+          departments: [
+            ...(data.selectedDepartments || []),
+            ...(data.customDepartments || []),
+          ],
+          operations: {
+            opdWorkingHours: data.opdWorkingHours || "08:00 AM - 08:00 PM",
+            departmentTimings: data.departmentTimings || "OPD: 09:00 AM - 05:00 PM",
+            avgDailyPatientVolume: data.avgDailyPatientVolume || "200-300 patients/day",
+            expectedDoctorCount: Number(data.expectedDoctorCount) || 10,
+            expectedStaffCount: Number(data.expectedStaffCount) || 20,
+            hasDigitalCheckIn: Boolean(data.hasDigitalCheckIn),
+            hasTokenQueue: Boolean(data.hasTokenQueue),
+            hasDocumentScanning: Boolean(data.hasDocumentScanning),
+            hasAiHistory: Boolean(data.hasAiHistory),
+            hasAbhaIntegration: Boolean(data.hasAbhaIntegration),
+          },
+          adminContact: {
+            fullName: data.adminFullName || "Hospital Administrator",
+            designation: data.adminDesignation || "Medical Superintendent",
+            email: data.adminEmail || "",
+            phone: data.adminPhone || "",
+          },
+          status: "pending_review",
+          submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
+        };
 
     const db = await getDatabase();
-    await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).insertOne({
-      ...newApplication,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+
+    // Use upsert to prevent duplicate entries when the same application
+    // is saved to both localStorage and MongoDB
+    await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).updateOne(
+      { $or: [{ id: newApplication.id }, { referenceId: newApplication.referenceId }] },
+      {
+        $set: {
+          ...newApplication,
+          updatedAt: new Date(),
+        },
+        $setOnInsert: {
+          createdAt: new Date(),
+        },
+      },
+      { upsert: true }
+    );
 
     return NextResponse.json({
       success: true,
-      referenceId,
+      referenceId: newApplication.referenceId,
       application: newApplication,
       message: "Hospital onboarding application received and logged in MongoDB.",
     });
