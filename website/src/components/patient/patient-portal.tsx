@@ -192,10 +192,10 @@ React.useEffect(() => {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-4 sm:space-y-5">
       {/* Cancellation Notice Banner */}
       {cancelNotice && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between text-xs text-rose-950 animate-in fade-in">
+        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-between text-xs text-rose-950 animate-in fade-in">
           <div className="flex items-center gap-2.5">
             <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span className="font-semibold">{cancelNotice}</span>
@@ -211,49 +211,58 @@ React.useEffect(() => {
       )}
 
       {/* Personal health home */}
-      <div className="jivya-patient-identity relative isolate overflow-hidden p-6 text-white sm:p-8 md:p-10">
-        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#14a99d]/20 blur-3xl" />
-        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#0b302c] blur-3xl" />
-        <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-end">
-        <div>
-          <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#91e2d5] mb-4">
-            <ShieldCheck className="h-4 w-4 text-[#91e2d5]" />
-            {abhaId ? `ABHA ID: ${abhaId}` : "ABHA ID: Not Linked"}
+      <div className="jivya-patient-identity relative isolate overflow-hidden p-4 sm:p-5 rounded-2xl text-white h-auto flex-none shadow-xl">
+        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#14a99d]/20 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#14a99d]/10 blur-3xl pointer-events-none" />
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#14a99d]/20 border border-[#14a99d]/30 text-[10px] font-semibold text-[#38c9ba] mb-2 backdrop-blur-sm">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#38c9ba]" />
+              <span>{abhaId ? `ABHA ID: ${abhaId}` : "ABHA ID: Not Linked"}</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white dark:text-[#ecf3f0]">
+              Good morning, {patientName}.
+            </h1>
+            <p className="mt-1 max-w-lg text-xs text-[#94a8a2] leading-relaxed">
+              Your personal health operating system—every care moment, held in context.
+            </p>
           </div>
-          <h1 className="text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">
-            Good morning,<br />{patientName}.
-          </h1>
-          <p className="mt-4 max-w-md text-sm leading-6 text-[#c1d5cf]">
-            Your personal health operating system—every care moment, held in context.
-          </p>
-        </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3">
-          {activeAppointment && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            {activeAppointment && (
+              <Button
+                variant="glass"
+                size="md"
+                onClick={() => setCheckInModalOpen(true)}
+                leftIcon={<QrCode className="h-4 w-4" />}
+              >
+                Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
+              </Button>
+            )}
             <Button
-              variant="glass"
+              variant="white"
               size="md"
-              onClick={() => setCheckInModalOpen(true)}
-              leftIcon={<QrCode className="h-4 w-4" />}
+              onClick={() => setIntakeModalOpen(true)}
+              leftIcon={<Plus className="h-4 w-4 text-[#14a99d]" />}
+              className="font-bold bg-white text-[#0b302c] hover:bg-[#e6f4f1] transition-all shadow-md cursor-pointer rounded-xl px-3.5 py-2 text-xs"
             >
-              Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
+              Book Appointment
             </Button>
-          )}
-          <Button
-            variant="white"
-            size="md"
-            onClick={() => setIntakeModalOpen(true)}
-            leftIcon={<Plus className="h-4 w-4 text-brand-700" />}
-            className="font-semibold shadow-card hover:shadow-dropdown transition-all cursor-pointer"
-          >
-            Book Appointment
-          </Button>
+          </div>
         </div>
-        </div>
-        <div className="relative mt-10 grid gap-0 border-t border-white/10 pt-0 sm:grid-cols-3">
-          <div className="border-b border-white/10 py-4 sm:border-b-0 sm:border-r sm:pr-5"><p className="text-[9px] uppercase tracking-[0.18em] text-[#8fa69e]">What&apos;s happening</p><p className="mt-2 text-sm font-medium">{activeAppointment ? "You have a visit in progress" : "No active consultation"}</p></div>
-          <div className="border-b border-white/10 py-4 sm:border-b-0 sm:border-r sm:px-5"><p className="text-[9px] uppercase tracking-[0.18em] text-[#8fa69e]">What changed</p><p className="mt-2 text-sm font-medium">{diagnosticReports.length} lab signals on file</p></div>
-          <div className="py-4 sm:pl-5"><p className="text-[9px] uppercase tracking-[0.18em] text-[#8fa69e]">JIVYYA understands</p><p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#91e2d5]">Your health context</p></div>
+        <div className="relative mt-4 grid gap-0 border-t border-white/[0.1] pt-0 sm:grid-cols-3">
+          <div className="border-b border-white/[0.1] py-2.5 sm:border-b-0 sm:border-r sm:pr-4">
+            <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-[#71817c]">What&apos;s happening</p>
+            <p className="mt-0.5 text-xs font-semibold text-[#ecf3f0]">{activeAppointment ? "You have a visit in progress" : "No active consultation"}</p>
+          </div>
+          <div className="border-b border-white/[0.1] py-2.5 sm:border-b-0 sm:border-r sm:px-4">
+            <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-[#71817c]">What changed</p>
+            <p className="mt-0.5 text-xs font-semibold text-[#ecf3f0]">{diagnosticReports.length} lab signals on file</p>
+          </div>
+          <div className="py-2.5 sm:pl-4">
+            <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-[#71817c]">JIVYYA understands</p>
+            <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#38c9ba]">Your health context</p>
+          </div>
         </div>
       </div>
 

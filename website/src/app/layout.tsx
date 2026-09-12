@@ -29,6 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="google" content="notranslate" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -44,29 +45,34 @@ export default function RootLayout({
 
                   var storedLang = localStorage.getItem('jivyya_lang');
                   var hostname = window.location.hostname;
-                  var domains = [hostname, '.' + hostname];
+                  var domains = ['', hostname, '.' + hostname, 'localhost', '.localhost', '127.0.0.1', '.127.0.0.1'];
                   var parts = hostname.split('.');
                   if (parts.length > 2) {
                     var rootDomain = parts.slice(-2).join('.');
                     domains.push(rootDomain, '.' + rootDomain);
                   }
+                  var paths = ['/', '', window.location.pathname];
 
                   if (!storedLang || storedLang === 'en') {
+                    localStorage.setItem('jivyya_lang', 'en');
                     ['googtrans', 'googtrans_ext'].forEach(function(c) {
-                      if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+                      paths.forEach(function(p) {
                         domains.forEach(function(d) {
-                          document.cookie = c + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=' + d + '; path=/;';
+                          var domainAttr = d ? '; domain=' + d : '';
+                          var pathAttr = p ? '; path=' + p : '';
+                          document.cookie = c + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC' + domainAttr + pathAttr + ';';
                         });
-                      }
-                      document.cookie = c + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                      });
                     });
                   } else {
                     var val = '/en/' + storedLang;
-                    document.cookie = 'googtrans=' + val + '; path=/;';
-                    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-                      document.cookie = 'googtrans=' + val + '; domain=' + hostname + '; path=/;';
-                      document.cookie = 'googtrans=' + val + '; domain=.' + hostname + '; path=/;';
-                    }
+                    paths.forEach(function(p) {
+                      domains.forEach(function(d) {
+                        var domainAttr = d ? '; domain=' + d : '';
+                        var pathAttr = p ? '; path=' + p : '';
+                        document.cookie = 'googtrans=' + val + domainAttr + pathAttr + ';';
+                      });
+                    });
                   }
                 } catch (e) {}
               })();

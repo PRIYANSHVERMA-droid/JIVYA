@@ -15,34 +15,39 @@ declare global {
 function clearGoogleTranslateCookies() {
   if (typeof window === "undefined") return;
   const hostname = window.location.hostname;
-  const domains = [hostname, "." + hostname];
+  const domains = ["", hostname, "." + hostname, "localhost", ".localhost", "127.0.0.1", ".127.0.0.1"];
   const parts = hostname.split(".");
   if (parts.length > 2) {
     const rootDomain = parts.slice(-2).join(".");
     domains.push(rootDomain, "." + rootDomain);
   }
 
+  const paths = ["/", "", window.location.pathname];
   const cookieNames = ["googtrans", "googtrans_ext"];
   cookieNames.forEach((name) => {
-    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-    if (hostname !== "localhost" && hostname !== "127.0.0.1") {
+    paths.forEach((p) => {
       domains.forEach((d) => {
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${d}; path=/;`;
+        const domainAttr = d ? `; domain=${d}` : "";
+        const pathAttr = p ? `; path=${p}` : "";
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC${domainAttr}${pathAttr};`;
       });
-    }
+    });
   });
 }
 
 function applyGoogleTranslateCookie(targetLang: string) {
   if (typeof window === "undefined") return;
-  const domain = window.location.hostname;
+  const hostname = window.location.hostname;
+  const domains = ["", hostname, "." + hostname];
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    domains.push("localhost", ".localhost", "127.0.0.1", ".127.0.0.1");
+  }
   const val = `/en/${targetLang}`;
 
-  document.cookie = `googtrans=${val}; path=/;`;
-  if (domain !== "localhost" && domain !== "127.0.0.1") {
-    document.cookie = `googtrans=${val}; domain=${domain}; path=/;`;
-    document.cookie = `googtrans=${val}; domain=.${domain}; path=/;`;
-  }
+  domains.forEach((d) => {
+    const domainAttr = d ? `; domain=${d}` : "";
+    document.cookie = `googtrans=${val}${domainAttr}; path=/;`;
+  });
 }
 
 export function GoogleTranslateBridge() {
@@ -127,30 +132,51 @@ export function GoogleTranslateBridge() {
 
     if (language === "en") {
       clearGoogleTranslateCookies();
-      document.documentElement.classList.remove("translated-ltr", "translated-rtl");
-      document.body.classList.remove("translated-ltr", "translated-rtl");
 
-      // If user switched from a translated language back to English, reload to reset DOM cleanly
-      if (prevLang && prevLang !== "en") {
+      const isTranslated =
+        document.documentElement.classList.contains("translated-ltr") ||
+        document.documentElement.classList.contains("translated-rtl") ||
+        document.cookie.includes("googtrans=");
+
+      const resetDOMIfTranslated = () => {
+        document.documentElement.classList.remove("translated-ltr", "translated-rtl");
+        document.body.classList.remove("translated-ltr", "translated-rtl");
         const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
-        if (combo) {
+        if (combo && combo.value !== "") {
           combo.value = "";
           combo.dispatchEvent(new Event("change", { bubbles: true }));
         }
+      };
+
+      resetDOMIfTranslated();
+      const timer1 = setTimeout(resetDOMIfTranslated, 300);
+      const timer2 = setTimeout(resetDOMIfTranslated, 800);
+
+      // If page was translated by browser/stale cookie, reload once with wiped cookies for clean DOM
+      if ((prevLang && prevLang !== "en") || (isTranslated && !sessionStorage.getItem("jivyya_cleaned_lang_v2"))) {
+        sessionStorage.setItem("jivyya_cleaned_lang_v2", "true");
         window.location.reload();
         return;
       }
-      return;
+
+      return () => {
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+      };
     }
 
+    // Non-English language selected
+    sessionStorage.removeItem("jivyya_cleaned_lang_v2");
     applyGoogleTranslateCookie(language);
 
     let attempts = 0;
     const tryCombo = () => {
       const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
       if (combo) {
-        combo.value = language;
-        combo.dispatchEvent(new Event("change", { bubbles: true }));
+        if (combo.value !== language) {
+          combo.value = language;
+          combo.dispatchEvent(new Event("change", { bubbles: true }));
+        }
       } else if (attempts < 20) {
         attempts++;
         setTimeout(tryCombo, 200);

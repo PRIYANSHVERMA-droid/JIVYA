@@ -64,58 +64,58 @@
 }
 
 .dark {
-  /* JIVYYA Dark Atmosphere: Obsidian (#07110F), Deep Petrol (#0B302C), Graphite (#17201D), Soft Mint (#91E2D5) */
-  --color-bg-primary: #07110f;
-  --color-bg-secondary: #0b302c;
-  --color-bg-tertiary: #17201d;
-  --color-bg-elevated: #1a2a26;
-  --color-text-primary: #f5f1e8;
-  --color-text-secondary: #c1d5cf;
+  /* JIVYYA Dark Atmosphere: Obsidian (#090E0C), Dark Charcoal Cards (#111A17), Slate Surfaces (#17221F), Soft Mint Accent (#38C9BA) */
+  --color-bg-primary: #090e0c;
+  --color-bg-secondary: #111a17;
+  --color-bg-tertiary: #17221f;
+  --color-bg-elevated: #202e2a;
+  --color-text-primary: #ecf3f0;
+  --color-text-secondary: #94a8a2;
   --color-text-muted: #71817c;
-  --color-border-primary: #1a3530;
-  --color-border-secondary: #264a44;
-  --color-border-focus: #14a99d;
+  --color-border-primary: rgba(255, 255, 255, 0.08);
+  --color-border-secondary: rgba(255, 255, 255, 0.12);
+  --color-border-focus: #38c9ba;
 
-  --color-brand-50: #071f1d;
-  --color-brand-100: #0b302c;
-  --color-brand-200: #103733;
-  --color-brand-300: #123f3b;
-  --color-brand-400: #28645e;
+  --color-brand-50: #0d1a16;
+  --color-brand-100: #111a17;
+  --color-brand-200: #17221f;
+  --color-brand-300: #202e2a;
+  --color-brand-400: #2a3d38;
   --color-brand-500: #14a99d;
-  --color-brand-600: #91e2d5;
-  --color-brand-700: #bfd5ce;
-  --color-brand-800: #dce9e4;
-  --color-brand-900: #eff5f2;
+  --color-brand-600: #38c9ba;
+  --color-brand-700: #7ae3d8;
+  --color-brand-800: #bbf2eb;
+  --color-brand-900: #e6f9f7;
   --color-brand-950: #f5fcfa;
 
-  --color-clinical-50: #071f1d;
-  --color-clinical-100: #0b302c;
-  --color-clinical-200: #103733;
-  --color-clinical-300: #123f3b;
+  --color-clinical-50: #0d1a16;
+  --color-clinical-100: #111a17;
+  --color-clinical-200: #17221f;
+  --color-clinical-300: #202e2a;
   --color-clinical-400: #14a99d;
-  --color-clinical-500: #91e2d5;
-  --color-clinical-600: #bfd5ce;
-  --color-clinical-700: #dce9e4;
-  --color-clinical-800: #eff5f2;
+  --color-clinical-500: #38c9ba;
+  --color-clinical-600: #7ae3d8;
+  --color-clinical-700: #bbf2eb;
+  --color-clinical-800: #e6f9f7;
   --color-clinical-900: #f5fcfa;
 
   /* Role colors - Dark theme */
-  --color-role-doctor: #91e2d5;
-  --color-role-doctor-light: #0b302c;
-  --color-role-admin: #91e2d5;
-  --color-role-admin-light: #0b302c;
-  --color-role-patient: #91e2d5;
-  --color-role-patient-light: #0b302c;
+  --color-role-doctor: #38c9ba;
+  --color-role-doctor-light: #111a17;
+  --color-role-admin: #38c9ba;
+  --color-role-admin-light: #111a17;
+  --color-role-patient: #38c9ba;
+  --color-role-patient-light: #111a17;
 
   /* Semantic colors - Dark theme */
-  --color-success: #14a99d;
-  --color-success-light: #071f1d;
+  --color-success: #38c9ba;
+  --color-success-light: #0d1a16;
   --color-warning: #f59e0b;
   --color-warning-light: #451a03;
   --color-danger: #ef4444;
   --color-danger-light: #450a0a;
-  --color-info: #91e2d5;
-  --color-info-light: #0b302c;
+  --color-info: #38c9ba;
+  --color-info-light: #111a17;
 
   /* Shadows - Dark theme */
   --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
@@ -236,9 +236,11 @@ body {
 }
 .jivya-patient-identity {
   border: 1px solid rgba(145, 226, 213, 0.22);
-  border-radius: 12px;
+  border-radius: 16px;
   background: linear-gradient(120deg, #07110f 0%, #0b302c 58%, #07110f 100%);
   box-shadow: 0 20px 50px rgba(7, 17, 15, 0.2);
+  height: auto !important;
+  min-height: 0 !important;
 }
 .jivya-patient-identity::before {
   content: "";
@@ -275,16 +277,23 @@ body {
 .from-blue-50\/60, .from-purple-50\/60 { --tw-gradient-from: rgb(239 245 242 / .72) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(239 245 242 / 0) var(--tw-gradient-to-position) !important; }
 .via-purple-900, .via-indigo-700, .via-teal-700 { --tw-gradient-via-position: ; --tw-gradient-to: rgb(11 48 44 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), #0b302c var(--tw-gradient-via-position), var(--tw-gradient-to) !important; }
 
-.dark .jivya-workspace { background: #07110f; }
-.dark .jivya-sidebar { background: #0b302c; box-shadow: none; }
-.dark .jivya-topbar { background: rgba(7, 17, 15, 0.88); }
-.dark .jivya-timeline-line { background: linear-gradient(to bottom, #91e2d5, #1a3530); }
-.dark .jivya-product-banner { background: linear-gradient(115deg, #07110f 0%, #0b302c 62%, #07110f 100%); box-shadow: none; }
-.dark .jivya-intelligence-heading { background: linear-gradient(90deg, rgba(11, 48, 44, 0.6), transparent); }
-.dark .jivya-patient-identity { box-shadow: none; }
-.dark .jivya-workspace input:not([type="checkbox"]):not([type="radio"]), .dark .jivya-workspace textarea, .dark .jivya-workspace select { border-color: #1a3530; background: #0b302c; color: #f5f1e8; }
-.dark .jivya-workspace table thead { background: #17201d; }
-.dark .jivya-workspace table tr:hover { background: #17201d; }
+.dark .jivya-workspace { background: #090e0c; }
+.dark .jivya-sidebar { background: #111a17; border-right: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
+.dark .jivya-topbar { background: rgba(17, 26, 23, 0.92); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.dark .jivya-timeline-line { background: linear-gradient(to bottom, #38c9ba, rgba(255, 255, 255, 0.08)); }
+.dark .jivya-product-banner { background: linear-gradient(135deg, #111a17 0%, #17221f 62%, #090e0c 100%); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
+.dark .jivya-intelligence-heading { background: linear-gradient(90deg, rgba(23, 34, 31, 0.8), transparent); }
+.dark .jivya-patient-identity {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #111a17 0%, #17221f 50%, #0d1512 100%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  height: auto !important;
+  min-height: 0 !important;
+}
+.dark .jivya-workspace input:not([type="checkbox"]):not([type="radio"]), .dark .jivya-workspace textarea, .dark .jivya-workspace select { border-color: rgba(255, 255, 255, 0.1); background: #111a17; color: #ecf3f0; }
+.dark .jivya-workspace table thead { background: #17221f; color: #94a8a2; }
+.dark .jivya-workspace table tr:hover { background: #17221f; }
 
 /* Landing pages use the cohesive JIVYYA palette in dark mode. */
 .dark #features { background: #07110f; }

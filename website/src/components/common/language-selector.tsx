@@ -92,30 +92,30 @@ export function LanguageSelector({ variant = "compact", className = "" }: Langua
       {modalOpen && (
         <div
           translate="no"
-          className="notranslate fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
+          className="notranslate fixed inset-0 z-[100] flex items-center justify-center p-4 my-auto animate-in fade-in duration-200"
         >
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity"
             onClick={() => setModalOpen(false)}
           />
 
           {/* Dialog Container */}
           <div
-            className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 sm:p-6 z-10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[85vh] notranslate"
+            className="relative w-full max-w-xl bg-white dark:bg-[#111a17] rounded-3xl border border-black/[0.08] dark:border-white/[0.1] shadow-2xl p-5 sm:p-6 z-10 my-auto flex flex-col max-h-[80vh] notranslate overflow-hidden"
             translate="no"
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center border border-brand-200/60 dark:border-brand-800/60">
+                <div className="w-9 h-9 rounded-xl bg-[#14a99d]/10 dark:bg-[#38c9ba]/15 text-[#14a99d] dark:text-[#38c9ba] flex items-center justify-center border border-[#14a99d]/20 dark:border-[#38c9ba]/20">
                   <Globe className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
+                  <h3 className="font-extrabold text-sm sm:text-base text-[#0b302c] dark:text-[#ecf3f0]">
                     Select Indian Language &bull; भाषा चुनें
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-[#53615d] dark:text-[#94a8a2]">
                     Instant multilingual translation across portals, consultations, and records
                   </p>
                 </div>
@@ -123,7 +123,7 @@ export function LanguageSelector({ variant = "compact", className = "" }: Langua
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-[#53615d] dark:text-[#ecf3f0] flex items-center justify-center transition cursor-pointer"
                 aria-label="Close language selector"
               >
                 <X className="w-4 h-4" />
@@ -131,15 +131,15 @@ export function LanguageSelector({ variant = "compact", className = "" }: Langua
             </div>
 
             {/* Language Search */}
-            <div className="pt-4 pb-2">
+            <div className="pt-3.5 pb-2">
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71817c] dark:text-[#94a8a2]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search languages (e.g., Hindi, Tamil, বাংলা)..."
-                  className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-black/[0.02] dark:bg-[#17221f] border border-black/[0.06] dark:border-white/[0.08] text-[#0b302c] dark:text-[#ecf3f0] placeholder-[#71817c] dark:placeholder-[#94a8a2]/70 focus:outline-none focus:ring-2 focus:ring-[#14a99d] dark:focus:ring-[#38c9ba]"
                   autoFocus
                 />
               </div>
@@ -159,19 +159,19 @@ export function LanguageSelector({ variant = "compact", className = "" }: Langua
                     }}
                     className={`p-3 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between select-none ${
                       isSelected
-                        ? "bg-brand-50 dark:bg-brand-950/40 border-brand-300 dark:border-brand-700 ring-2 ring-brand-500/20 text-brand-950 dark:text-brand-100"
-                        : "bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100/90 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                        ? "bg-[#14a99d]/10 dark:bg-[#38c9ba]/15 border-[#14a99d] dark:border-[#38c9ba] ring-2 ring-[#14a99d]/20 text-[#0b302c] dark:text-[#ecf3f0]"
+                        : "bg-black/[0.02] dark:bg-[#17221f]/70 hover:bg-black/[0.05] dark:hover:bg-[#17221f] border-black/[0.06] dark:border-white/[0.08] text-[#0b302c] dark:text-[#ecf3f0]"
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="font-extrabold text-sm">{lang.nativeName}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-[#14a99d] dark:text-[#38c9ba]" />}
                     </div>
                     <div className="mt-1">
-                      <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                      <span className="text-[11px] text-[#53615d] dark:text-[#94a8a2] font-medium">
                         {lang.name}
                       </span>
-                      <span className="text-[9px] text-slate-400 dark:text-slate-500 block font-mono">
+                      <span className="text-[9px] text-[#71817c] dark:text-[#71817c] block font-mono">
                         {lang.region}
                       </span>
                     </div>
@@ -180,19 +180,19 @@ export function LanguageSelector({ variant = "compact", className = "" }: Langua
               })}
 
               {filteredLanguages.length === 0 && (
-                <div className="col-span-full py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                <div className="col-span-full py-8 text-center text-xs text-[#71817c] dark:text-[#94a8a2]">
                   No languages found matching &ldquo;{searchQuery}&rdquo;
                 </div>
               )}
             </div>
 
             {/* Modal Footer */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+            <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[11px] text-[#71817c] dark:text-[#94a8a2]">
               <span>All 22 Eighth Schedule Indian languages supported</span>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
+                className="font-bold text-[#14a99d] dark:text-[#38c9ba] hover:underline cursor-pointer"
               >
                 Close
               </button>
