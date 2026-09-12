@@ -192,7 +192,8 @@ export async function uploadMedicalDocument(
        ocrResult.structuredInfo.doctor ||
        ocrResult.structuredInfo.patient?.name ||
        (ocrResult.structuredInfo.medications && ocrResult.structuredInfo.medications.length > 0) ||
-       (ocrResult.parameters && ocrResult.parameters.length > 0));
+      (ocrResult.parameters && ocrResult.parameters.length > 0) ||
+      Boolean(ocrResult.structuredInfo.rawText?.trim()));
 
     if (hasOCRData) {
       const patientName = ocrResult.structuredInfo.patient?.name || "";
@@ -204,6 +205,8 @@ export async function uploadMedicalDocument(
         documentDate: newDoc.documentDate || new Date().toISOString().split("T")[0],
         summary: diagnosis
           ? `${diagnosis}${doctorName ? ` (Prescribed by ${doctorName})` : ""}. ${ocrResult.structuredInfo.medications?.length || 0} medications extracted.`
+          : ocrResult.structuredInfo.rawText
+          ? "Text extracted from the image. Review the raw OCR output below for the detected content."
           : (existingExtracted?.summary || "Document processed successfully."),
         parameters: ocrResult.parameters && ocrResult.parameters.length > 0
           ? ocrResult.parameters
@@ -347,20 +350,59 @@ export async function processDocument(id: string): Promise<PatientDocument | nul
   const doc = getStoredPatientDocumentById(id);
   if (!doc) return null;
 
-  const processingDoc: PatientDocument = {
-    ...doc,
-    status: "processing",
-  };
-  saveStoredPatientDocument(processingDoc);
+  let extractedData = doc.extractedData;
+  let status: DocumentProcessingStatus = "ready_for_review";
 
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  if (doc.storageUrl && doc.kind === "image") {
+    try {
+      const response = await fetch(doc.storageUrl);
+      if (!response.ok) throw new Error("Document image could not be loaded.");
+      const blob = await response.blob();
+      const file = new File([blob], doc.name, { type: doc.mimeType || blob.type || "image/jpeg" });
+      const ocrResult = await processDocumentWithOCR(file);
+      const hasText = Boolean(ocrResult.structuredInfo.rawText?.trim());
+      const hasStructuredData = Boolean(
+        ocrResult.structuredInfo.doctor ||
+        ocrResult.structuredInfo.diagnosis ||
+        ocrResult.structuredInfo.medications?.length ||
+        ocrResult.parameters?.length
+      );
+
+      if (ocrResult.success && (hasText || hasStructuredData)) {
+        extractedData = {
+          documentTitle: doc.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " "),
+          documentDate: doc.documentDate,
+          summary: hasStructuredData
+            ? "Clinical information extracted from the document. Review the values below for accuracy."
+            : "Text extracted from the image. Review the raw OCR output below for the detected content.",
+          parameters: ocrResult.parameters || [],
+          structuredMedicalInfo: ocrResult.structuredInfo,
+          extractedAt: new Date().toISOString(),
+          source: "uploaded_document",
+        };
+        status = "processed";
+      }
+    } catch (error) {
+      console.warn("[DocumentService] Reprocess OCR failed:", error);
+    }
+  }
 
   const processedDoc: PatientDocument = {
     ...doc,
-    status: "processed",
-    extractedData: generateBasicExtractedData(doc.name, doc.kind, doc.documentType),
+    status,
+    extractedData,
   };
   saveStoredPatientDocument(processedDoc);
+
+  try {
+    await fetch(`/api/documents/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ extractedData, status }),
+    });
+  } catch (error) {
+    console.warn("[DocumentService] Failed to persist reprocessed document:", error);
+  }
 
   return processedDoc;
 }

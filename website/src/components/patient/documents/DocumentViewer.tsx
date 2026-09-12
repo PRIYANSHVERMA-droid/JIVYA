@@ -301,9 +301,9 @@ export function DocumentViewer({
                 {document.status === "ready_for_review" && "Click to view extracted information"}
                 {document.status === "failed" && document.errorMessage || "Something went wrong. You can try reprocessing."}
               </p>
-              {document.status === "failed" && onReprocess && (
+              {(document.status === "failed" || document.status === "ready_for_review") && onReprocess && (
                 <Button variant="primary" size="md" onClick={onReprocess} className="mt-4" leftIcon={<Loader2 className="w-4 h-4" />}>
-                  Reprocess
+                  {document.status === "ready_for_review" ? "Run OCR extraction" : "Reprocess"}
                 </Button>
               )}
             </div>

@@ -4,6 +4,7 @@ import {
   StructuredPatientInfo,
   ExtractedMedicalParameter,
 } from "@/types/healthcare";
+import { createWorker } from "tesseract.js";
 
 export interface OCRProcessingResult {
   success: boolean;
@@ -13,6 +14,35 @@ export interface OCRProcessingResult {
   source?: string;
   error?: string;
   rawJson?: any;
+}
+
+async function processImageInBrowser(file: File): Promise<OCRProcessingResult> {
+  if (!file.type.startsWith("image/")) {
+    return {
+      success: false,
+      structuredInfo: {},
+      parameters: [],
+      source: "browser_ocr_unavailable",
+      error: "Browser OCR supports image files only.",
+    };
+  }
+
+  const worker = await createWorker("eng");
+  try {
+    const result = await worker.recognize(file);
+    const text = result.data.text.trim();
+    if (!text) throw new Error("No text was detected in the image.");
+
+    return {
+      success: true,
+      structuredInfo: { rawText: text },
+      parameters: [],
+      source: "browser_tesseract_ocr",
+      rawJson: { raw_text: text },
+    };
+  } finally {
+    await worker.terminate();
+  }
 }
 
 /**
@@ -208,6 +238,14 @@ export async function processDocumentWithOCR(file: File): Promise<OCRProcessingR
     }
   } catch (directErr) {
     console.warn("[OCR Service] Direct backend fetch failed:", directErr);
+  }
+
+  if (typeof window !== "undefined" && file.type.startsWith("image/")) {
+    try {
+      return await processImageInBrowser(file);
+    } catch (browserError) {
+      console.warn("[OCR Service] Browser OCR failed:", browserError);
+    }
   }
 
   // OCR backend unavailable — return empty result so each document keeps its own metadata
