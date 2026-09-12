@@ -352,6 +352,7 @@ export async function processDocument(id: string): Promise<PatientDocument | nul
 
   let extractedData = doc.extractedData;
   let status: DocumentProcessingStatus = "ready_for_review";
+  let extractionCompleted = false;
 
   if (doc.storageUrl && doc.kind === "image") {
     try {
@@ -381,6 +382,7 @@ export async function processDocument(id: string): Promise<PatientDocument | nul
           source: "uploaded_document",
         };
         status = "processed";
+        extractionCompleted = true;
       }
     } catch (error) {
       console.warn("[DocumentService] Reprocess OCR failed:", error);
@@ -404,6 +406,8 @@ export async function processDocument(id: string): Promise<PatientDocument | nul
     console.warn("[DocumentService] Failed to persist reprocessed document:", error);
   }
 
+
+  if (!extractionCompleted) return null;
   return processedDoc;
 }
 

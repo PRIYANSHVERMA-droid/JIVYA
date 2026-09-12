@@ -200,7 +200,7 @@ export async function processDocumentWithOCR(file: File): Promise<OCRProcessingR
 
     if (res.ok) {
       const json = await res.json();
-      if (json.success && json.data) {
+      if (json.success && json.data && json.source !== "ocr_unavailable") {
         const { structuredInfo, parameters } = normalizeOCRResponse(json.data);
         return {
           success: true,

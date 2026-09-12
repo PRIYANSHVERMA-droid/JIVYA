@@ -75,7 +75,10 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
         onReprocess={() => {
           if (!document) return;
           void processDocument(document.id).then((processedDocument) => {
-            if (!processedDocument) return;
+            if (!processedDocument) {
+              alert("No readable text was found. Please use a clearer image or configure the OCR service.");
+              return;
+            }
             setDocument(processedDocument);
             alert("Document reprocessing completed. Review the extracted information below.");
           });
