@@ -69,6 +69,7 @@ export function JivyyaAssistant({
   const endRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const mediaRecorderRef = React.useRef<MediaRecorder | null>(null);
+  const speechRecognitionRef = React.useRef<any>(null);
   const audioChunksRef = React.useRef<Blob[]>([]);
 
   const isFullScreen = !isDesktop && !fullPage;
@@ -142,7 +143,39 @@ export function JivyyaAssistant({
 
   const toggleRecording = async () => {
     if (recording) {
+      speechRecognitionRef.current?.stop();
       mediaRecorderRef.current?.stop();
+      return;
+    }
+
+    const SpeechRecognition = (window as Window & {
+      webkitSpeechRecognition?: new () => any;
+    }).webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      speechRecognitionRef.current = recognition;
+      recognition.lang = currentLangOption.code === "en" ? "en-IN" : currentLangOption.code;
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.onresult = (event: any) => {
+        const transcript = Array.from(event.results as ArrayLike<{ 0: { transcript: string } }>)
+          .map((result: any) => result[0].transcript)
+          .join(" ")
+          .trim();
+        if (transcript) setInput((current) => (current ? `${current} ${transcript}` : transcript));
+      };
+      recognition.onerror = (event: any) => {
+        setError(event.error === "not-allowed" ? "Microphone permission is required." : "Voice input could not be understood.");
+      };
+      recognition.onend = () => {
+        speechRecognitionRef.current = null;
+        setRecording(false);
+        inputRef.current?.focus();
+      };
+      recognition.start();
+      setError(undefined);
+      setRecording(true);
       return;
     }
 
