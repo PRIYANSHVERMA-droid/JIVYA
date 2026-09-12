@@ -358,8 +358,12 @@ export async function POST(request: NextRequest) {
     );
   } catch (error: any) {
     console.error("[MongoDB Assistant Messages POST Error]:", error);
+    const errorMessage = String(error?.message || "");
+    const safeMessage = /ssl|tls|socket|fetch failed|network/i.test(errorMessage)
+      ? "JIVYYA Assistant is temporarily unavailable. Please try again in a moment."
+      : errorMessage || "Failed to process assistant message";
     return NextResponse.json(
-      { error: error.message || "Failed to process assistant message" },
+      { error: safeMessage },
       { status: 500 }
     );
   }
