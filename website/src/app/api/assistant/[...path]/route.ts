@@ -2,9 +2,11 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
+
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://suggests-mortgages-visible-screen.trycloudflare.com";
+
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
-  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL;
-  if (!baseUrl) return NextResponse.json({ error: "JIVYYA Assistant is temporarily unavailable." }, { status: 503 });
+  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
   const { getToken } = await auth();
   const token = await getToken();
   if (!token) return NextResponse.json({ error: "Sign in to use JIVYYA Assistant." }, { status: 401 });

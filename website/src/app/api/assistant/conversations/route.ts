@@ -5,9 +5,10 @@ import { COLLECTIONS, MongoConversation } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://suggests-mortgages-visible-screen.trycloudflare.com";
+
 async function callExternalConversationStart(patientId: string) {
-  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL;
-  if (!baseUrl) return null;
+  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
 
   const url = new URL("/conversation/start", `${baseUrl.replace(/\/$/, "")}/`);
   const response = await fetch(url, {
