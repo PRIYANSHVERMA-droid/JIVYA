@@ -29,11 +29,11 @@ export function Topbar({ userEmail, role, onMobileMenuToggle }: TopbarProps) {
   }, []);
 
   return (
-    <header className="h-16 px-4 lg:px-8 bg-bg-secondary border-b border-border-primary flex items-center justify-between sticky top-0 z-20">
+    <header className="jivya-topbar h-16 px-4 lg:px-8 bg-bg-secondary border-b border-border-primary flex items-center justify-between sticky top-0 z-20">
       <div className="flex items-center gap-3">
         <button
           onClick={onMobileMenuToggle}
-          className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-text-muted hover:text-text-primary hover:bg-bg-tertiary active:bg-bg-primary active:scale-95 transition-all"
+          className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-bg-tertiary active:bg-bg-primary active:scale-95 transition-all"
           aria-label="Toggle mobile menu"
         >
           <Menu className="w-5 h-5" />
@@ -45,7 +45,7 @@ export function Topbar({ userEmail, role, onMobileMenuToggle }: TopbarProps) {
           <input
             type="text"
             placeholder="Search patients, token IDs, medical records (e.g. #14, #1042)..."
-            className="w-full pl-10 pr-4 py-2 bg-bg-tertiary hover:bg-bg-tertiary active:bg-bg-secondary focus:bg-bg-secondary text-xs text-text-primary placeholder-text-muted rounded-xl border border-border-primary focus:outline-none focus:ring-2 focus:ring-border-focus transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-bg-tertiary hover:bg-bg-tertiary active:bg-bg-secondary focus:bg-bg-secondary text-xs text-text-primary placeholder-text-muted rounded-md border border-border-primary focus:outline-none focus:ring-2 focus:ring-border-focus transition-all"
           />
         </div>
       </div>

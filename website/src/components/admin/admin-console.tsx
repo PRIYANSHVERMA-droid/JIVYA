@@ -188,10 +188,10 @@ export function AdminConsole({ adminName }: { adminName: string }) {
   return (
     <div className="space-y-8">
       {/* 1. Tenant Context & Hospital Header */}
-      <div className="p-6 sm:p-8 bg-gradient-to-r from-violet-900 via-purple-900 to-indigo-950 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="jivya-product-banner p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/30 border border-violet-400/30 text-violet-100 text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 border border-white/20 bg-white/10 text-[#91e2d5] text-xs font-bold uppercase tracking-wider">
               <Building2 className="w-3.5 h-3.5" />
               <span>{hospital.code}</span>
             </div>
@@ -204,7 +204,7 @@ export function AdminConsole({ adminName }: { adminName: string }) {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             {hospital.name}
           </h1>
-          <p className="text-violet-200 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+          <p className="text-[#c1d5cf] text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
             Logged in as <strong className="text-white">{adminName}</strong> ({hospital.adminContact.designation}). All data, queues, and clinician profiles are strictly isolated to this facility.
           </p>
         </div>

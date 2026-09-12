@@ -24,10 +24,10 @@ export function StatCard({
   iconColor = "text-brand-600",
 }: StatCardProps) {
   return (
-    <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-dropdown active:scale-[0.99] active:shadow-subtle transition-all duration-200">
+    <div className="p-5 bg-bg-secondary rounded-lg border border-border-primary shadow-card hover:shadow-dropdown active:scale-[0.99] active:shadow-subtle transition-all duration-200">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</span>
-        <div className={`w-10 h-10 rounded-xl ${iconBgColor} ${iconColor} flex items-center justify-center`}>
+        <div className={`w-10 h-10 rounded-lg ${iconBgColor} ${iconColor} flex items-center justify-center`}>
           {icon}
         </div>
       </div>

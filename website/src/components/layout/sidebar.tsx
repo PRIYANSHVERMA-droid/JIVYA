@@ -99,7 +99,7 @@ const patientNavItems: NavItem[] = [
 
   return (
     <aside
-      className={`fixed top-0 left-0 bottom-0 z-30 flex flex-col bg-bg-secondary border-r border-border-primary transition-all duration-200 ${
+      className={`jivya-sidebar fixed top-0 left-0 bottom-0 z-30 flex flex-col bg-bg-secondary border-r border-border-primary transition-all duration-200 ${
         isOpen ? "w-64" : "w-20"
       }`}
     >
@@ -126,7 +126,7 @@ const patientNavItems: NavItem[] = [
         </Link>
         <button
           onClick={onToggle}
-          className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-text-muted hover:text-text-primary hover:bg-bg-tertiary active:bg-bg-primary active:scale-95 transition-all cursor-pointer"
+          className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-bg-tertiary active:bg-bg-primary active:scale-95 transition-all cursor-pointer"
           aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
           {isOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -156,7 +156,7 @@ const patientNavItems: NavItem[] = [
             <Link
               key={item.label}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-all group active:scale-[0.98] ${
+              className={`flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium transition-all group active:scale-[0.98] ${
                 isActive
                   ? "bg-brand-500/10 text-brand-600 dark:text-brand-400 font-semibold active:bg-brand-500/20"
                   : "text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary hover:text-text-primary"

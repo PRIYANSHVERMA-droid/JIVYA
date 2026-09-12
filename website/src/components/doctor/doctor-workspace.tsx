@@ -326,15 +326,15 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="p-6 sm:p-8 bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-800 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="jivya-product-banner p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/30 border border-blue-400/30 text-blue-100 text-xs font-semibold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3 py-1 text-[#91e2d5] text-xs font-semibold uppercase tracking-wider mb-3">
             <CheckCircle2 className="w-3.5 h-3.5" /> Clinical Session Active &bull; OPD Room 102
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Welcome, {doctorName}
           </h1>
-          <p className="text-blue-100 text-xs sm:text-sm mt-1 max-w-xl">
+          <p className="text-[#c1d5cf] text-xs sm:text-sm mt-1 max-w-xl">
             Real-time outpatient consultation desk. Review pre-consultation patient assessments before consultations to streamline care delivery.
           </p>
         </div>
@@ -854,5 +854,4 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     </div>
   );
 }
-
 

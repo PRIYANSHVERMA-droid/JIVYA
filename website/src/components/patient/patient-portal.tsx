@@ -17,6 +17,8 @@ import {
   XCircle,
   ArrowRight,
   ExternalLink,
+  Brain,
+  Sparkles,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -208,22 +210,25 @@ React.useEffect(() => {
         </div>
       )}
 
-      {/* Patient Identity Card */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-clinical-700 p-5 text-white shadow-card sm:p-6 md:flex-row md:items-center">
+      {/* Personal health home */}
+      <div className="jivya-patient-identity relative isolate overflow-hidden p-6 text-white sm:p-8 md:p-10">
+        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#14a99d]/20 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#0b302c] blur-3xl" />
+        <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-brand-100">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-            {abhaId ? `ABHA ID: ${abhaId} • ${isAbhaVerified ? "KYC Verified (ABDM)" : "Linked"}` : "ABHA ID: Not Linked"}
+          <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#91e2d5] mb-4">
+            <ShieldCheck className="h-4 w-4 text-[#91e2d5]" />
+            {abhaId ? `ABHA ID: ${abhaId}` : "ABHA ID: Not Linked"}
           </div>
-          <h1 className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">
-            Hello, {patientName}
+          <h1 className="text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">
+            Good morning,<br />{patientName}.
           </h1>
-          <p className="mt-1 max-w-xl text-sm text-brand-100">
-            Complete your health assessment, view appointments, and manage your medical records.
+          <p className="mt-4 max-w-md text-sm leading-6 text-[#c1d5cf]">
+            Your personal health operating system—every care moment, held in context.
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
           {activeAppointment && (
             <Button
               variant="glass"
@@ -231,35 +236,44 @@ React.useEffect(() => {
               onClick={() => setCheckInModalOpen(true)}
               leftIcon={<QrCode className="h-4 w-4" />}
             >
-              Digital Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
+              Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
             </Button>
           )}
           <Button
             variant="white"
             size="md"
             onClick={() => setIntakeModalOpen(true)}
-            leftIcon={<Plus className="h-4 w-4 text-brand-600" />}
-            className="font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+            leftIcon={<Plus className="h-4 w-4 text-brand-700" />}
+            className="font-semibold shadow-card hover:shadow-dropdown transition-all cursor-pointer"
           >
-            Start Health Intake &amp; Book Visit
+            Book Appointment
           </Button>
+        </div>
+        </div>
+        <div className="relative mt-10 grid gap-0 border-t border-white/10 pt-0 sm:grid-cols-3">
+          <div className="border-b border-white/10 py-4 sm:border-b-0 sm:border-r sm:pr-5"><p className="text-[9px] uppercase tracking-[0.18em] text-[#8fa69e]">What&apos;s happening</p><p className="mt-2 text-sm font-medium">{activeAppointment ? "You have a visit in progress" : "No active consultation"}</p></div>
+          <div className="border-b border-white/10 py-4 sm:border-b-0 sm:border-r sm:px-5"><p className="text-[9px] uppercase tracking-[0.18em] text-[#8fa69e]">What changed</p><p className="mt-2 text-sm font-medium">{diagnosticReports.length} lab signals on file</p></div>
+          <div className="py-4 sm:pl-5"><p className="text-[9px] uppercase tracking-[0.18em] text-[#8fa69e]">JIVYYA understands</p><p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#91e2d5]">Your health context</p></div>
         </div>
       </div>
 
       {/* Active Consultation Status Alert */}
       {activeAppointment ? (
-        <div className="p-4 sm:p-5 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
-              <Odometer value={activeAppointment.tokenNumber} className="font-mono" />
+        <div className="p-5 bg-bg-secondary border-l-4 border-clinical-600 rounded-lg shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center font-bold text-sm shrink-0 border border-border-primary">
+              <Odometer value={activeAppointment.tokenNumber} className="font-mono text-brand-700 dark:text-brand-300" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="text-sm font-bold text-sky-950 dark:text-sky-100">Upcoming Consultation</h4>
-                <Badge variant="info">{activeAppointment.status.toUpperCase()}</Badge>
+                <h4 className="text-sm font-bold text-text-primary">Next Appointment</h4>
+                <Badge variant="info">{activeAppointment.status === "in_progress" ? "IN PROGRESS" : "SCHEDULED"}</Badge>
               </div>
-              <p className="text-xs text-sky-800 dark:text-sky-200 mt-0.5">
-                {activeAppointment.doctorName} &bull; {activeAppointment.roomNumber} &bull; Date: {activeAppointment.date} at {activeAppointment.time}
+              <p className="text-xs text-text-secondary mt-1">
+                <strong>{activeAppointment.doctorName}</strong> • {activeAppointment.department || "General Medicine"}
+              </p>
+              <p className="text-xs text-text-secondary">
+                {activeAppointment.date} at {activeAppointment.time} • Room {activeAppointment.roomNumber}
               </p>
             </div>
           </div>
@@ -268,30 +282,28 @@ React.useEffect(() => {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-sky-300 text-sky-900 bg-white dark:bg-slate-900 dark:text-sky-200 dark:border-sky-800"
                 onClick={() => setSelectedIntakeApt(activeAppointment)}
                 leftIcon={<Eye className="w-3.5 h-3.5" />}
               >
-                View Intake Brief
+                View Brief
               </Button>
             )}
             <Button
               variant="outline"
               size="sm"
-              className="border-sky-300 text-sky-900 bg-white dark:bg-slate-900 dark:text-sky-200 dark:border-sky-800"
               onClick={() => setCheckInModalOpen(true)}
               leftIcon={<QrCode className="w-3.5 h-3.5" />}
             >
-              Token QR
+              QR Code
             </Button>
             <Button
               variant="outline"
               size="sm"
-              className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 bg-white dark:bg-slate-900 dark:text-rose-400"
+              className="border-danger text-danger hover:bg-danger/5"
               onClick={() => setCancelModalApt(activeAppointment)}
-              leftIcon={<XCircle className="w-3.5 h-3.5 text-rose-600" />}
+              leftIcon={<XCircle className="w-3.5 h-3.5" />}
             >
-              Cancel Visit
+              Cancel
             </Button>
           </div>
         </div>
@@ -319,54 +331,71 @@ React.useEffect(() => {
         </div>
       )}
 
-      {/* KPI Stats Cards - with direct click to dedicated pages */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        <Link href="/dashboard/patient/prescriptions" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+      {/* Health pulse: visual context first, counts second */}
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="relative overflow-hidden rounded-[1.5rem] border border-clinical-200/70 bg-gradient-to-br from-clinical-50 via-bg-secondary to-white p-6">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clinical-700">JIVYYA intelligence</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-text-primary">Your health thread is active.</h2>
+              <p className="mt-2 max-w-md text-sm leading-6 text-text-secondary">New information becomes useful when it connects to what came before—and what you should do next.</p>
+            </div>
+            <div className="rounded-2xl bg-clinical-600 p-3 text-white shadow-lg shadow-clinical-600/20"><Brain className="h-5 w-5" /></div>
+          </div>
+          <div className="mt-7 flex items-center gap-3 text-xs text-text-secondary">
+            <span className="h-2 w-2 rounded-full bg-clinical-500 shadow-[0_0_12px_rgba(15,159,154,0.8)]" />
+            <span>Latest signal connected to your timeline</span>
+            <ArrowRight className="h-3.5 w-3.5 text-clinical-600" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+        <Link href="/dashboard/patient/prescriptions" className="group block transition-transform hover:shadow-card">
           <StatCard
             title="Active Prescriptions"
             value={prescriptions.length.toString()}
-            subtitle={prescriptions.length === 0 ? "No active medications" : "Open prescriptions page →"}
-            icon={<Pill className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />}
-            iconBgColor="bg-emerald-50 dark:bg-emerald-950/40"
+            subtitle={prescriptions.length === 0 ? "None" : "View →"}
+            icon={<Pill className="w-5 h-5 text-clinical-600" />}
+            iconBgColor="bg-clinical-50 dark:bg-clinical-950/40"
           />
         </Link>
-        <Link href="/dashboard/patient/appointments" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+        <Link href="/dashboard/patient/appointments" className="group block transition-transform hover:shadow-card">
           <StatCard
             title="Scheduled Visits"
             value={scheduledVisitsCount.toString()}
-            subtitle={scheduledVisitsCount === 0 ? "No visits scheduled" : "Open appointments page →"}
-            icon={<Calendar className="w-5 h-5 text-sky-600 group-hover:scale-110 transition-transform" />}
-            iconBgColor="bg-sky-50 dark:bg-sky-950/40"
+            subtitle={scheduledVisitsCount === 0 ? "None" : "View →"}
+            icon={<Calendar className="w-5 h-5 text-brand-700" />}
+            iconBgColor="bg-brand-50 dark:bg-brand-950/40"
           />
         </Link>
-        <Link href="/dashboard/patient/reports" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+        <Link href="/dashboard/patient/reports" className="group block transition-transform hover:shadow-card">
           <StatCard
-            title="Diagnostic Tests"
+            title="Lab Reports"
             value={diagnosticReports.length.toString()}
-            subtitle={diagnosticReports.length === 0 ? "No lab orders" : "Open reports page →"}
-            icon={<FileText className="w-5 h-5 text-teal-600 group-hover:scale-110 transition-transform" />}
-            iconBgColor="bg-teal-50 dark:bg-teal-950/40"
+            subtitle={diagnosticReports.length === 0 ? "None" : "View →"}
+            icon={<FileText className="w-5 h-5 text-clinical-600" />}
+            iconBgColor="bg-clinical-50 dark:bg-clinical-950/40"
           />
         </Link>
-        <Link href="/dashboard/patient/security" className="group block transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+        <Link href="/dashboard/patient/security" className="group block transition-transform hover:shadow-card">
           <StatCard
             title="ABHA Health ID"
             value={isAbhaVerified ? "Verified" : abhaId ? "Linked" : "Not Linked"}
-            subtitle={abhaAddress || "Not linked"}
-            icon={<ShieldCheck className="w-5 h-5 text-indigo-600 group-hover:scale-110 transition-transform" />}
-            iconBgColor="bg-indigo-50 dark:bg-indigo-950/40"
+            subtitle={isAbhaVerified ? "Connected" : "Setup →"}
+            icon={<ShieldCheck className="w-5 h-5 text-success" />}
+            iconBgColor="bg-success/10 dark:bg-success/5"
           />
         </Link>
+        </div>
       </div>
 
-      {/* MEDICAL DOCUMENT UPLOAD SECTION */}
-      <Card className="border-border-primary bg-bg-secondary shadow-card">
-        <CardHeader className="pb-4">
+      {/* Medical Records Upload Section */}
+      <Card className="border-border-primary bg-bg-secondary shadow-card rounded-lg">
+        <CardHeader className="pb-4 border-b border-border-primary">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-text-primary">Add your medical records</h2>
-              <p className="mt-0.5 text-sm text-text-secondary max-w-2xl">
-                Upload prescriptions, lab reports, scans, or discharge summaries. JIVYYA will organize them for your healthcare journey.
+              <h2 className="text-base font-bold text-text-primary">Medical Records</h2>
+              <p className="mt-1 text-sm text-text-secondary max-w-2xl">
+                Upload and organize your prescriptions, lab reports, medical documents, and health records.
               </p>
             </div>
           </div>
@@ -393,9 +422,9 @@ React.useEffect(() => {
           {/* Header for Recent Activity */}
           <div className="flex items-center justify-between pb-2 border-b border-border-primary">
             <div>
-              <h2 className="text-lg font-bold text-text-primary">Recent Health Activity</h2>
-              <p className="text-xs text-text-muted">
-                Displaying most recent updates across your clinical profile. Click any section to see full activity.
+              <h2 className="text-lg font-bold text-text-primary">Health Timeline</h2>
+              <p className="text-sm text-text-secondary">
+                Recent activity and medical events
               </p>
             </div>
             <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
@@ -404,32 +433,32 @@ React.useEffect(() => {
           </div>
 
           {/* FEATURE 1: Most Recent Appointment */}
-          <Card className="border-border-primary bg-bg-secondary overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between p-5 border-b border-border-primary bg-bg-tertiary/20">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center">
+          <Card className="border-border-primary bg-bg-secondary overflow-hidden rounded-lg">
+            <CardHeader className="flex flex-row items-center justify-between p-5 border-b border-border-primary bg-bg-tertiary">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 flex items-center justify-center">
                   <Calendar className="w-4 h-4" />
                 </div>
                 <div>
-                  <CardTitle className="text-sm font-bold">Most Recent Appointment</CardTitle>
-                  <CardDescription className="text-xs">Latest scheduled or past consultation</CardDescription>
+                  <CardTitle className="text-sm font-bold text-text-primary">Next Appointment</CardTitle>
+                  <CardDescription className="text-xs text-text-secondary">Upcoming or recent consultation</CardDescription>
                 </div>
               </div>
               <Link
                 href="/dashboard/patient/appointments"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:text-sky-700 hover:underline cursor-pointer group"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 cursor-pointer group"
               >
-                <span>See Full Activity</span>
+                <span>View All</span>
                 <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </CardHeader>
             <CardContent className="p-5">
               {mostRecentAppointment ? (
-                <div className="p-4 rounded-xl border border-sky-100 dark:border-sky-900/50 bg-sky-50/40 dark:bg-sky-950/20 space-y-3">
+                <div className="p-4 rounded-lg border border-border-primary bg-bg-tertiary space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-text-primary">
+                        <span className="text-sm font-bold text-text-primary">
                           {mostRecentAppointment.doctorName}
                         </span>
                         <Badge
@@ -442,19 +471,19 @@ React.useEffect(() => {
                               : "error"
                           }
                         >
-                          {mostRecentAppointment.status.toUpperCase()}
+                          {mostRecentAppointment.status === "in_progress" ? "IN PROGRESS" : mostRecentAppointment.status.toUpperCase()}
                         </Badge>
                       </div>
-                      <p className="text-xs text-text-secondary mt-0.5">
-                        {mostRecentAppointment.department} &bull; {mostRecentAppointment.roomNumber}
+                      <p className="text-xs text-text-secondary mt-1">
+                        {mostRecentAppointment.department || "General Medicine"} • Room {mostRecentAppointment.roomNumber}
                       </p>
                     </div>
 
                     <div className="text-right">
-                      <span className="font-mono text-xs font-bold text-brand-600 block">
+                      <span className="font-mono text-sm font-bold text-brand-700 dark:text-brand-300 block">
                         Token #{mostRecentAppointment.tokenNumber}
                       </span>
-                      <span className="text-[11px] text-text-muted">
+                      <span className="text-xs text-text-muted">
                         {mostRecentAppointment.date} at {mostRecentAppointment.time}
                       </span>
                     </div>
@@ -465,24 +494,24 @@ React.useEffect(() => {
                     {mostRecentAppointment.reason}
                   </p>
 
-                  <div className="pt-2 border-t border-sky-100 dark:border-sky-900/50 flex items-center justify-between">
+                  <div className="pt-2 border-t border-border-primary flex items-center justify-between">
                     {mostRecentAppointment.intakeBrief ? (
                       <button
                         type="button"
                         onClick={() => setSelectedIntakeApt(mostRecentAppointment)}
-                        className="text-brand-600 font-bold hover:underline text-xs flex items-center gap-1 cursor-pointer"
+                        className="text-brand-700 dark:text-brand-400 font-semibold hover:text-brand-800 dark:hover:text-brand-300 text-xs flex items-center gap-1 cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5" /> View Clinical Brief
+                        <Eye className="w-3.5 h-3.5" /> View Brief
                       </button>
                     ) : (
-                      <span className="text-[11px] text-text-muted">Routine clinical visit</span>
+                      <span className="text-xs text-text-muted">Consultation scheduled</span>
                     )}
 
                     <Link
                       href="/dashboard/patient/appointments"
-                      className="text-xs font-bold text-brand-600 hover:underline flex items-center gap-1"
+                      className="text-xs font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 flex items-center gap-1"
                     >
-                      <span>Manage all {appointments.length} appointments</span>
+                      <span>All appointments</span>
                       <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
@@ -490,9 +519,9 @@ React.useEffect(() => {
               ) : (
                 <EmptyState
                   icon={Calendar}
-                  title="No Appointments on Record"
-                  description="You have not booked any consultations yet. Start a pre-consultation assessment to schedule a visit."
-                  actionLabel="Start Pre-Consultation Assessment"
+                  title="No Appointments"
+                  description="Schedule a consultation to get started."
+                  actionLabel="Book Appointment"
                   onAction={() => setIntakeModalOpen(true)}
                 />
               )}
@@ -1000,8 +1029,6 @@ React.useEffect(() => {
     </div>
   );
 }
-
-
 
 
 

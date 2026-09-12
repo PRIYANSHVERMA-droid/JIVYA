@@ -1,186 +1,57 @@
-import * as React from "react";
-import {
-  TrendingUp,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  ShieldCheck,
-  Zap,
-  Activity,
-  Sparkles,
-  ArrowRight,
-} from "lucide-react";
+"use client";
+
+import { Activity, ArrowUpRight, ClipboardCheck, HeartPulse, UsersRound } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 
-import { CountUp } from "@/components/ui/count-up";
+const moments = [
+  { day: "01", label: "Before the visit", title: "A short intake turns into a clear clinical brief.", icon: ClipboardCheck },
+  { day: "02", label: "During care", title: "The right history arrives with the right clinician.", icon: UsersRound },
+  { day: "03", label: "Afterwards", title: "Prescriptions and next steps stay connected.", icon: HeartPulse },
+];
 
 export function PitchImpactSection() {
-  const metrics = [
-    {
-      numericValue: 65,
-      suffix: "%",
-      displayValue: "65%",
-      label: "Reduction in OPD Wait Times",
-      description: "From 45+ min average physical lines to <10 min scheduled arrival with live mobile queue tokens.",
-      icon: <Clock className="w-5 h-5 text-brand-600 dark:text-brand-400" />,
-      color: "bg-brand-50 text-brand-700 border-brand-200",
-      animate: true,
-    },
-    {
-      numericValue: 100,
-      suffix: "%",
-      displayValue: "100%",
-      label: "Prescription Legibility",
-      description: "Structured dosage, frequency, and duration eliminating handwriting errors and dispensing misinterpretations.",
-      icon: <Zap className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
-      color: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      animate: true,
-    },
-    {
-      numericValue: 10,
-      prefix: "< ",
-      suffix: "s",
-      displayValue: "< 10s",
-      label: "Contactless Check-In",
-      description: "Instant QR token issuance on arrival, automatically syncing OPD room displays and doctor queue rosters.",
-      icon: <Activity className="w-5 h-5 text-blue-600 dark:text-blue-400" />,
-      color: "bg-blue-50 text-blue-700 border-blue-200",
-      animate: true,
-    },
-    {
-      numericValue: null,
-      displayValue: "Zero",
-      label: "Data Silos Across Hospital",
-      description: "Patients, clinicians, and facility supervisors operate on one synchronized, role-guarded database.",
-      icon: <ShieldCheck className="w-5 h-5 text-violet-600 dark:text-violet-400" />,
-      color: "bg-violet-50 text-violet-700 border-violet-200",
-      animate: false,
-    },
-  ];
-
-  const comparisons = [
-    {
-      legacyTitle: "Legacy Hospital Systems",
-      legacyItems: [
-        "Unpredictable 45–90 min OPD waiting room congestion",
-        "Handwritten paper prescriptions prone to pharmacy errors",
-        "Fragmented patient records lost across multiple clinic visits",
-        "Siloed desktop software with zero patient mobile connectivity",
-        "Lack of real-time facility throughput and audit visibility",
-      ],
-      jivyyaTitle: "The JIVYYA Connected Ecosystem",
-      jivyyaItems: [
-        "Live mobile token countdown with arrival forecasting",
-        "Digital structured Rx instantly available on patient app",
-        "Longitudinal medical histories accessible during consultation",
-        "Cross-platform Flutter patient app & Next.js clinical desk",
-        "Real-time department occupancy analytics & RBAC security logs",
-      ],
-    },
-  ];
-
   return (
-    <section className="py-20 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-800 relative overflow-hidden">
-      {/* Subtle Background Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-72 bg-brand-500/5 dark:bg-brand-500/10 blur-3xl pointer-events-none rounded-full" />
+    <section className="overflow-hidden bg-[#faf8f5] dark:bg-[#0b302c] py-24 sm:py-32 text-[#0b302c] dark:text-[#f5f1e8] border-t border-[#dde3df]/70 dark:border-white/10 relative transition-colors">
+      <div className="absolute -left-48 top-0 h-[36rem] w-[36rem] rounded-full bg-[#14a99d]/5 dark:bg-[#07110f]/60 blur-[100px] pointer-events-none" />
+      <div className="absolute -right-48 bottom-0 h-[36rem] w-[36rem] rounded-full bg-[#14a99d]/10 blur-[120px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
+      <div className="relative mx-auto max-w-7xl px-6 sm:px-10 lg:px-16">
         <Reveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 dark:bg-brand-500/20 border border-brand-200 dark:border-brand-500/30 text-brand-700 dark:text-brand-300 text-xs font-semibold uppercase tracking-wider mb-4 shadow-subtle">
-              <Sparkles className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-              <span>Measurable Healthcare Impact</span>
+          <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#14a99d] dark:text-[#91e2d5]">05 · Continuous Care Loop</p>
+              <h2 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-[-0.04em] text-[#0b302c] dark:text-[#f5f1e8]">Care does not end when the visit does.</h2>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Transforming Hospital Operations &amp; Patient Experience
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-4 leading-relaxed">
-              We engineered JIVYYA to eliminate the largest friction points in outpatient healthcare: long waiting lines, prescription ambiguity, and disjointed care teams.
+            <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#53615d] dark:text-[#c1d5cf]">JIVYYA keeps the clinical thread moving across the moments that make up a patient&apos;s health—not just the moment when a form is completed.</p>
+          </div>
+        </Reveal>
+
+        <div className="relative mt-16 grid gap-5 md:grid-cols-3">
+          <div className="absolute left-[16%] right-[16%] top-12 hidden h-px bg-gradient-to-r from-transparent via-[#14a99d]/40 to-transparent md:block" />
+          {moments.map(({ day, label, title, icon: Icon }, index) => (
+            <Reveal key={label} direction="up" delay={index * 100}>
+              <article className="relative z-10 rounded-2xl border border-[#dde3df] dark:border-white/10 bg-white/80 dark:bg-[#07110f]/60 p-7 backdrop-blur-md sm:p-8 shadow-[0_4px_20px_rgba(7,17,15,0.03)] dark:shadow-[0_20px_48px_rgba(7,17,15,0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-[#14a99d]/40">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs tracking-[.2em] text-[#14a99d] dark:text-[#91e2d5] font-semibold">{day}</span>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14a99d]/10 dark:bg-white/10 text-[#14a99d] dark:text-[#91e2d5]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                </div>
+                <p className="mt-10 text-[10px] font-bold uppercase tracking-[.18em] text-[#71817c]">{label}</p>
+                <h3 className="mt-2 text-lg sm:text-xl font-semibold leading-snug tracking-[-.02em] text-[#0b302c] dark:text-[#f5f1e8]">{title}</h3>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal direction="up" delay={180}>
+          <div className="mt-14 flex flex-col justify-between gap-6 border-t border-[#dde3df] dark:border-white/10 pt-7 sm:flex-row sm:items-center">
+            <p className="flex items-center gap-2 text-sm text-[#53615d] dark:text-[#c1d5cf]">
+              <Activity className="h-4 w-4 text-[#14a99d] dark:text-[#91e2d5]" />
+              Built for patients, clinicians, and care operations.
             </p>
-          </div>
-        </Reveal>
-
-        {/* 4 Core Impact Metrics */}
-        <Reveal direction="up" delay={100}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-            {metrics.map((m, idx) => (
-              <div
-                key={idx}
-                className="p-6 bg-white dark:bg-slate-800/80 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-card hover:border-slate-300 dark:hover:border-slate-600 transition-all"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight">
-                    {m.animate && typeof m.numericValue === "number" ? (
-                      <CountUp end={m.numericValue} prefix={m.prefix} suffix={m.suffix} duration={1200} />
-                    ) : (
-                      m.displayValue
-                    )}
-                  </span>
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/80 border border-slate-200/60 dark:border-transparent flex items-center justify-center">
-                    {m.icon}
-                  </div>
-                </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2">{m.label}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{m.description}</p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-
-        {/* Legacy vs JIVYYA Comparison Card */}
-        <Reveal direction="up" delay={200}>
-          <div className="bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-card dark:shadow-2xl">
-            <div className="p-6 sm:p-8 border-b border-slate-200 dark:border-slate-700/80 text-center bg-slate-50/60 dark:bg-slate-800/50">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Why Healthcare Providers Choose JIVYYA</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                A side-by-side comparison of traditional clinic workflows versus the JIVYYA operating system.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-700/80">
-              {/* Legacy Column */}
-              <div className="p-6 sm:p-8 bg-rose-50/20 dark:bg-slate-900/40">
-                <div className="flex items-center gap-2 mb-6">
-                  <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                    <XCircle className="w-4 h-4" />
-                  </div>
-                  <h4 className="font-bold text-slate-700 dark:text-slate-300 text-sm tracking-wide uppercase">
-                    Traditional Hospital Systems
-                  </h4>
-                </div>
-
-                <ul className="space-y-4 text-xs text-slate-600 dark:text-slate-400">
-                  {comparisons[0].legacyItems.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* JIVYYA Column */}
-              <div className="p-6 sm:p-8 bg-emerald-50/20 dark:bg-brand-950/20">
-                <div className="flex items-center gap-2 mb-6">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                  <h4 className="font-bold text-emerald-700 dark:text-emerald-400 text-sm tracking-wide uppercase">
-                    The JIVYYA Ecosystem
-                  </h4>
-                </div>
-
-                <ul className="space-y-4 text-xs text-slate-700 dark:text-slate-200">
-                  {comparisons[0].jivyyaItems.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                      <span className="leading-relaxed font-medium">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            <a href="/hospitals" className="inline-flex items-center gap-2 text-sm font-semibold text-[#14a99d] dark:text-[#91e2d5] hover:underline transition">
+              For care teams <ArrowUpRight className="h-4 w-4" />
+            </a>
           </div>
         </Reveal>
       </div>

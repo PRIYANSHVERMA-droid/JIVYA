@@ -7,7 +7,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`bg-bg-secondary rounded-2xl border border-border-primary shadow-card overflow-hidden ${className}`}
+      className={`bg-bg-secondary rounded-lg border border-border-primary shadow-card overflow-hidden ${className}`}
       {...props}
     >
       {children}

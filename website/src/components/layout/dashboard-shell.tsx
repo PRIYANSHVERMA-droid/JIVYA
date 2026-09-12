@@ -15,7 +15,7 @@ export function DashboardShell({ role, userEmail, children }: DashboardShellProp
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary flex">
+    <div className="jivya-workspace min-h-screen bg-bg-primary text-text-primary flex">
       {/* Desktop Persistent Sidebar */}
       <div className="hidden lg:block">
         <React.Suspense fallback={<aside className="w-64 fixed top-0 left-0 bottom-0 bg-bg-secondary border-r border-border-primary" />}>
