@@ -210,59 +210,57 @@ React.useEffect(() => {
         </div>
       )}
 
-      {/* Personal health home */}
-      <div className="jivya-patient-identity relative isolate overflow-hidden p-4 sm:p-5 rounded-2xl text-white h-auto flex-none shadow-xl">
-        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#14a99d]/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#14a99d]/10 blur-3xl pointer-events-none" />
-        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#14a99d]/20 border border-[#14a99d]/30 text-[10px] font-semibold text-[#38c9ba] mb-2 backdrop-blur-sm">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#38c9ba]" />
-              <span>{abhaId ? `ABHA ID: ${abhaId}` : "ABHA ID: Not Linked"}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white dark:text-[#ecf3f0]">
-              Good morning, {patientName}.
-            </h1>
-            <p className="mt-1 max-w-lg text-xs text-[#94a8a2] leading-relaxed">
-              Your personal health operating system—every care moment, held in context.
-            </p>
+      {/* Personal health home header */}
+      <div className="relative pt-1 pb-1 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#14a99d]/15 border border-[#14a99d]/30 text-[10px] font-bold text-[#14a99d] dark:text-[#38c9ba] mb-1.5 backdrop-blur-sm">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#14a99d] dark:text-[#38c9ba]" />
+            <span>{abhaId ? `ABHA ID: ${abhaId}` : "ABHA ID: Not Linked"}</span>
           </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-            {activeAppointment && (
-              <Button
-                variant="glass"
-                size="md"
-                onClick={() => setCheckInModalOpen(true)}
-                leftIcon={<QrCode className="h-4 w-4" />}
-              >
-                Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
-              </Button>
-            )}
-            <Button
-              variant="white"
-              size="md"
-              onClick={() => setIntakeModalOpen(true)}
-              leftIcon={<Plus className="h-4 w-4 text-[#14a99d]" />}
-              className="font-bold bg-white text-[#0b302c] hover:bg-[#e6f4f1] transition-all shadow-md cursor-pointer rounded-xl px-3.5 py-2 text-xs"
-            >
-              Book Appointment
-            </Button>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-[#ecf3f0]">
+            Good morning, {patientName}.
+          </h1>
+          <p className="mt-0.5 max-w-lg text-xs font-medium text-slate-600 dark:text-[#94a8a2] leading-relaxed">
+            Your personal health operating system—every care moment, held in context.
+          </p>
         </div>
-        <div className="relative mt-4 grid gap-0 border-t border-white/[0.1] pt-0 sm:grid-cols-3">
-          <div className="border-b border-white/[0.1] py-2.5 sm:border-b-0 sm:border-r sm:pr-4">
-            <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-[#71817c]">What&apos;s happening</p>
-            <p className="mt-0.5 text-xs font-semibold text-[#ecf3f0]">{activeAppointment ? "You have a visit in progress" : "No active consultation"}</p>
-          </div>
-          <div className="border-b border-white/[0.1] py-2.5 sm:border-b-0 sm:border-r sm:px-4">
-            <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-[#71817c]">What changed</p>
-            <p className="mt-0.5 text-xs font-semibold text-[#ecf3f0]">{diagnosticReports.length} lab signals on file</p>
-          </div>
-          <div className="py-2.5 sm:pl-4">
-            <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-[#71817c]">JIVYYA understands</p>
-            <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#38c9ba]">Your health context</p>
-          </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          {activeAppointment && (
+            <Button
+              variant="glass"
+              size="md"
+              onClick={() => setCheckInModalOpen(true)}
+              leftIcon={<QrCode className="h-4 w-4" />}
+            >
+              Token <Odometer value={activeAppointment.tokenNumber} className="font-mono text-white" />
+            </Button>
+          )}
+          <Button
+            variant="white"
+            size="md"
+            onClick={() => setIntakeModalOpen(true)}
+            leftIcon={<Plus className="h-4 w-4 text-white" />}
+            className="font-bold bg-[#14a99d] hover:bg-[#0f8b81] text-white transition-all shadow-md cursor-pointer rounded-xl px-4 py-2 text-xs border border-[#14a99d]/30"
+          >
+            Book Appointment
+          </Button>
+        </div>
+      </div>
+
+      {/* Quick Stats Row */}
+      <div className="grid gap-2.5 pt-1 sm:grid-cols-3">
+        <div className="p-3 rounded-2xl bg-white/50 dark:bg-[#111a17]/50 border border-slate-200/50 dark:border-white/[0.08] backdrop-blur-md shadow-sm">
+          <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-slate-500 dark:text-[#71817c]">What&apos;s happening</p>
+          <p className="mt-0.5 text-xs font-semibold text-slate-900 dark:text-[#ecf3f0]">{activeAppointment ? "You have a visit in progress" : "No active consultation"}</p>
+        </div>
+        <div className="p-3 rounded-2xl bg-white/50 dark:bg-[#111a17]/50 border border-slate-200/50 dark:border-white/[0.08] backdrop-blur-md shadow-sm">
+          <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-slate-500 dark:text-[#71817c]">What changed</p>
+          <p className="mt-0.5 text-xs font-semibold text-slate-900 dark:text-[#ecf3f0]">{diagnosticReports.length} lab signals on file</p>
+        </div>
+        <div className="p-3 rounded-2xl bg-white/50 dark:bg-[#111a17]/50 border border-slate-200/50 dark:border-white/[0.08] backdrop-blur-md shadow-sm">
+          <p className="text-[9px] uppercase font-bold tracking-[0.18em] text-slate-500 dark:text-[#71817c]">JIVYYA understands</p>
+          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#14a99d] dark:text-[#38c9ba]">Your health context</p>
         </div>
       </div>
 
