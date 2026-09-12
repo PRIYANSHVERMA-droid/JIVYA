@@ -6,6 +6,7 @@ import { DocumentViewer } from "@/components/patient/documents/DocumentViewer";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { getStoredPatientDocumentById, deleteStoredPatientDocument, saveStoredPatientDocument } from "@/data/mock";
 import { PatientDocument } from "@/types/healthcare";
+import { getDocumentById, processDocument } from "@/services/documentService";
 
 interface DocumentDetailViewProps {
   documentId: string;
@@ -17,9 +18,16 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    const doc = getStoredPatientDocumentById(documentId);
-    setDocument(doc);
-    setIsLoading(false);
+    let cancelled = false;
+    getDocumentById(documentId).then((serverDocument) => {
+      if (cancelled) return;
+      if (serverDocument) saveStoredPatientDocument(serverDocument);
+      setDocument(serverDocument || getStoredPatientDocumentById(documentId));
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [documentId]);
 
   if (isLoading) {
@@ -65,7 +73,12 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
           }
         }}
         onReprocess={() => {
-          alert("Document reprocessing initiated. The document is being analyzed.");
+          if (!document) return;
+          void processDocument(document.id).then((processedDocument) => {
+            if (!processedDocument) return;
+            setDocument(processedDocument);
+            alert("Document reprocessing completed. Review the extracted information below.");
+          });
         }}
       />
     </div>
