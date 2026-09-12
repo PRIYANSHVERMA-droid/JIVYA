@@ -262,14 +262,14 @@ export function HospitalOnboardingWizard() {
             </div>
           </div>
 
-          <div className="text-left bg-violet-50/60 rounded-2xl border border-violet-100 p-6 mb-8">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-violet-900 mb-4 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-violet-600" />
+          <div className="text-left bg-[#14a99d]/10 dark:bg-[#17221f] rounded-2xl border border-[#14a99d]/20 dark:border-white/[0.08] p-6 mb-8">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0b302c] dark:text-[#ecf3f0] mb-4 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#14a99d] dark:text-[#38c9ba]" />
               What Happens Next (Institutional Provisioning)
             </h3>
-            <ol className="space-y-3 text-xs text-slate-700">
+            <ol className="space-y-3 text-xs text-slate-700 dark:text-[#94a8a2]">
               <li className="flex items-start gap-3">
-                <span className="w-5 h-5 rounded-full bg-violet-200 text-violet-800 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
+                <span className="w-5 h-5 rounded-full bg-[#14a99d]/20 text-[#14a99d] dark:text-[#38c9ba] font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
                   1
                 </span>
                 <span>
@@ -277,7 +277,7 @@ export function HospitalOnboardingWizard() {
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-5 h-5 rounded-full bg-violet-200 text-violet-800 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
+                <span className="w-5 h-5 rounded-full bg-[#14a99d]/20 text-[#14a99d] dark:text-[#38c9ba] font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
                   2
                 </span>
                 <span>
@@ -285,7 +285,7 @@ export function HospitalOnboardingWizard() {
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-5 h-5 rounded-full bg-violet-200 text-violet-800 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
+                <span className="w-5 h-5 rounded-full bg-[#14a99d]/20 text-[#14a99d] dark:text-[#38c9ba] font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
                   3
                 </span>
                 <span>
@@ -293,7 +293,7 @@ export function HospitalOnboardingWizard() {
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-5 h-5 rounded-full bg-violet-200 text-violet-800 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
+                <span className="w-5 h-5 rounded-full bg-[#14a99d]/20 text-[#14a99d] dark:text-[#38c9ba] font-bold flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
                   4
                 </span>
                 <span>

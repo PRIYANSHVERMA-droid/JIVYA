@@ -56,7 +56,7 @@ export default function GetStartedPage() {
           {/* Choice 2: Doctor */}
           <div className="bg-bg-secondary rounded-3xl border border-border-primary shadow-card p-8 flex flex-col justify-between hover:shadow-dropdown transition-all group">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-6 group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#14a99d]/10 dark:bg-[#38c9ba]/15 text-[#14a99d] dark:text-[#38c9ba] flex items-center justify-center mb-6 group-hover:scale-105 transition-transform border border-[#14a99d]/20">
                 <Stethoscope className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-bold text-text-primary">I&apos;m a Doctor / Clinician</h3>
@@ -77,7 +77,7 @@ export default function GetStartedPage() {
           {/* Choice 3: Hospital Admin */}
           <div className="bg-bg-secondary rounded-3xl border border-border-primary shadow-card p-8 flex flex-col justify-between hover:shadow-dropdown transition-all group">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-6 group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#14a99d]/10 dark:bg-[#38c9ba]/15 text-[#14a99d] dark:text-[#38c9ba] flex items-center justify-center mb-6 group-hover:scale-105 transition-transform border border-[#14a99d]/20">
                 <Building2 className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-bold text-text-primary">I&apos;m a Hospital / Clinic</h3>

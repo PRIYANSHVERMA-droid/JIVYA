@@ -91,10 +91,10 @@ const patientNavItems: NavItem[] = [
       : patientNavItems;
 
   const roleMeta = {
-    doctor: { label: "Doctor Portal", badge: "Doctor", badgeVariant: "doctor" as const, color: "text-blue-600" },
-    admin: { label: "Hospital Admin", badge: "Hospital Admin", badgeVariant: "admin" as const, color: "text-violet-600" },
-    super_admin: { label: "Platform Admin", badge: "Super Admin", badgeVariant: "admin" as const, color: "text-indigo-600" },
-    patient: { label: "Patient Care", badge: "Patient", badgeVariant: "patient" as const, color: "text-emerald-600" },
+    doctor: { label: "Doctor Portal", badge: "Doctor", badgeVariant: "doctor" as const, color: "text-[#14a99d] dark:text-[#38c9ba]" },
+    admin: { label: "Hospital Admin", badge: "Hospital Admin", badgeVariant: "admin" as const, color: "text-[#14a99d] dark:text-[#38c9ba]" },
+    super_admin: { label: "Platform Admin", badge: "Super Admin", badgeVariant: "admin" as const, color: "text-[#14a99d] dark:text-[#38c9ba]" },
+    patient: { label: "Patient Care", badge: "Patient", badgeVariant: "patient" as const, color: "text-[#14a99d] dark:text-[#38c9ba]" },
   }[role];
 
   return (

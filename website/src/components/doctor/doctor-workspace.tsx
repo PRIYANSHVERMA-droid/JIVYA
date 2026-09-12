@@ -360,29 +360,29 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
           title="Today's Patients"
           value={appointments.filter((a) => a.status !== "cancelled").length.toString()}
           subtitle={appointments.length === 0 ? "No patient bookings today" : `${activeQueueCount} currently active`}
-          icon={<Users className="w-5 h-5 text-blue-600" />}
-          iconBgColor="bg-blue-50"
+          icon={<Users className="w-5 h-5 text-[#14a99d] dark:text-[#38c9ba]" />}
+          iconBgColor="bg-[#14a99d]/10"
         />
         <StatCard
           title="Active Waiting Queue"
           value={activeQueueCount.toString()}
           subtitle={activeQueueCount === 0 ? "Queue currently clear" : "Waiting for consultation"}
-          icon={<Clock className="w-5 h-5 text-emerald-600" />}
-          iconBgColor="bg-emerald-50"
+          icon={<Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}
+          iconBgColor="bg-emerald-50 dark:bg-emerald-950/40"
         />
         <StatCard
           title="Completed Consults"
           value={completedTodayCount.toString()}
           subtitle="Finalized with digital Rx"
-          icon={<CheckCircle2 className="w-5 h-5 text-teal-600" />}
-          iconBgColor="bg-teal-50"
+          icon={<CheckCircle2 className="w-5 h-5 text-[#14a99d] dark:text-[#38c9ba]" />}
+          iconBgColor="bg-[#14a99d]/10"
         />
         <StatCard
           title="Pre-Consult Briefs"
           value={appointments.filter((a) => a.intakeBrief && a.status !== "cancelled").length.toString()}
           subtitle="Intake summaries submitted"
-          icon={<ClipboardList className="w-5 h-5 text-indigo-600" />}
-          iconBgColor="bg-indigo-50"
+          icon={<ClipboardList className="w-5 h-5 text-[#14a99d] dark:text-[#38c9ba]" />}
+          iconBgColor="bg-[#14a99d]/10"
         />
       </div>
 
@@ -418,14 +418,14 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
               <CardContent className="space-y-4">
                 {selectedPatient ? (
                   <>
-                    <div className="p-4 bg-blue-50/60 rounded-xl border border-blue-100">
+                    <div className="p-4 bg-[#14a99d]/10 dark:bg-[#17221f] rounded-xl border border-[#14a99d]/20 dark:border-white/[0.08]">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-bold text-slate-900 text-base">{selectedPatient.patientName}</h4>
-                        <span className="text-xs font-semibold text-blue-700 bg-white px-2 py-0.5 rounded-md border border-blue-200">
+                        <h4 className="font-bold text-slate-900 dark:text-[#ecf3f0] text-base">{selectedPatient.patientName}</h4>
+                        <span className="text-xs font-semibold text-[#14a99d] dark:text-[#38c9ba] bg-white dark:bg-[#111a17] px-2 py-0.5 rounded-md border border-[#14a99d]/30">
                           {selectedPatient.priority.toUpperCase()}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 mt-1">
+                      <p className="text-xs text-slate-600 dark:text-[#94a8a2] mt-1">
                         Appointment Slot: {selectedPatient.checkInTime} &bull; {selectedPatient.department}
                       </p>
                     </div>
