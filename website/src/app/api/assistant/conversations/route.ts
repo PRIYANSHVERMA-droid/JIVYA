@@ -5,7 +5,7 @@ import { COLLECTIONS, MongoConversation } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://suggests-mortgages-visible-screen.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://diff-mixed-belts-gathered.trycloudflare.com/docs";
 
 async function callExternalConversationStart(patientId: string) {
   const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
@@ -65,20 +65,27 @@ export async function POST(request: NextRequest) {
     });
 
     if (externalResult) {
-      return NextResponse.json(
-        {
-          id: externalResult.session_id,
-          patientId,
-          title: body.title || "Health Consultation Chat",
-          messages: [],
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          sessionId: externalResult.session_id,
-          assistantMessage: externalResult.assistant_message,
-          status: externalResult.status,
-        },
-        { status: 201 }
+      const createdAt = new Date();
+      const conversation: MongoConversation = {
+        id: externalResult.session_id || `conv_${Date.now()}`,
+        patientId,
+        title: body.title || "Health Consultation Chat",
+        messages: [],
+        createdAt,
+        updatedAt: createdAt,
+      };
+      const db = await getDatabase();
+      await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
+        { id: conversation.id },
+        { $setOnInsert: conversation },
+        { upsert: true }
       );
+      return NextResponse.json({
+        ...conversation,
+        sessionId: externalResult.session_id,
+        assistantMessage: externalResult.assistant_message,
+        status: externalResult.status,
+      }, { status: 201 });
     }
 
     const conversationId = body.id || `conv_${Date.now()}`;

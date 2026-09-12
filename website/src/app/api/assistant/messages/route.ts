@@ -12,7 +12,7 @@ import { PatientDocument } from "@/types/healthcare";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://suggests-mortgages-visible-screen.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://diff-mixed-belts-gathered.trycloudflare.com/docs";
 
 async function callExternalAssistantMessage(sessionId: string | undefined, patientId: string, message: string) {
   const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
@@ -147,17 +147,70 @@ export async function POST(request: NextRequest) {
     if (externalResult) {
       const resolvedConversationId = externalResult.session_id || conversationId || `conv_${Date.now()}`;
       const assistantReply = externalResult.assistant_message || "I’ve noted your message and am ready to help with your next step.";
+      const createdAt = new Date();
+      const db = await getDatabase();
+      const existingConversation = await db
+        .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
+        .findOne({ id: resolvedConversationId });
+      const userMessage: AssistantMessage = {
+        id: `msg_${Date.now()}`,
+        role: "patient",
+        content: messageText,
+        createdAt: createdAt.toISOString(),
+      };
+      const assistantMessage: AssistantMessage = {
+        id: `msg_${Date.now() + 1}`,
+        role: "assistant",
+        content: assistantReply,
+        createdAt: new Date().toISOString(),
+        safetySignal: detectSafetySignal(messageText),
+      };
+      const updatedSummary = existingConversation?.summary
+        ? `${existingConversation.summary}\n• ${messageText}`
+        : `Pre-Consultation AI Chatbot Summary:\n• ${messageText}`;
+
+      if (existingConversation) {
+        await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
+          { id: resolvedConversationId },
+          {
+            $push: { messages: { $each: [userMessage, assistantMessage] } },
+            $set: { summary: updatedSummary, updatedAt: new Date() },
+          }
+        );
+      } else {
+        await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).insertOne({
+          id: resolvedConversationId,
+          patientId,
+          title: messageText.slice(0, 40) || "Health Consultation Chat",
+          messages: [userMessage, assistantMessage],
+          summary: updatedSummary,
+          createdAt,
+          updatedAt: new Date(),
+        });
+      }
+
+      await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
+        { conversationId: resolvedConversationId },
+        {
+          $set: {
+            id: `cs-${resolvedConversationId}`,
+            patientId,
+            conversationId: resolvedConversationId,
+            source: "chatbot",
+            primaryConcern: messageText.slice(0, 100),
+            aiChatSummary: updatedSummary,
+            updatedAt: new Date(),
+          },
+          $setOnInsert: { createdAt },
+        },
+        { upsert: true }
+      );
 
       return NextResponse.json(
         {
           conversationId: resolvedConversationId,
-          message: {
-            id: `msg_${Date.now()}`,
-            role: "assistant",
-            content: assistantReply,
-            createdAt: new Date().toISOString(),
-          },
-          summary: assistantReply,
+          message: assistantMessage,
+          summary: updatedSummary,
         },
         { status: 200 }
       );
