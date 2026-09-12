@@ -14,6 +14,7 @@ import {
 import { AssistantMessage } from "@/types/assistant";
 
 export const COLLECTIONS = {
+  PATIENTS: "patients",
   DOCUMENTS: "documents",
   APPOINTMENTS: "appointments",
   PRESCRIPTIONS: "prescriptions",

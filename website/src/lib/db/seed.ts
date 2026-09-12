@@ -4,11 +4,95 @@ import { COLLECTIONS } from "./models";
 export async function seedInitialDataIfEmpty() {
   try {
     const db = await getDatabase();
+    const now = new Date();
+
+    // Keep a stable demo patient so all seeded clinical data has a real profile.
+    await db.collection(COLLECTIONS.PATIENTS).updateOne(
+      { id: "pat-current" },
+      {
+        $setOnInsert: {
+          id: "pat-current",
+          firstName: "Aarav",
+          lastName: "Mehta",
+          fullName: "Aarav Mehta",
+          dateOfBirth: "1993-04-18",
+          age: 32,
+          gender: "Male",
+          email: "aarav.mehta@example.com",
+          phone: "+91 98765 43210",
+          bloodGroup: "O+",
+          allergies: ["No known drug allergies"],
+          chronicConditions: ["Primary essential hypertension"],
+          emergencyContact: {
+            name: "Priya Mehta",
+            relationship: "Spouse",
+            phone: "+91 98765 43211",
+          },
+          hospitalId: "hosp-jivya-care",
+          createdAt: now,
+          updatedAt: now,
+        },
+      },
+      { upsert: true }
+    );
+
+    await db.collection(COLLECTIONS.HOSPITAL_TENANTS).updateOne(
+      { id: "hosp-jivya-care" },
+      {
+        $setOnInsert: {
+          id: "hosp-jivya-care",
+          code: "JIV-HOSP-0001",
+          name: "JIVYYA Care Hospital",
+          legalName: "JIVYYA Care Health Services Private Limited",
+          type: "Multi-specialty Hospital",
+          registrationNumber: "JIV-REG-2026-0001",
+          facility: {
+            address: "42 Health Avenue",
+            city: "Bengaluru",
+            state: "Karnataka",
+            pinCode: "560001",
+            country: "India",
+            bedsCount: 120,
+            consultationRoomsCount: 18,
+            hasEmergency247: true,
+            hasInpatient: true,
+            hasOutpatient: true,
+            hasDiagnostic: true,
+          },
+          departments: [
+            { id: "dept-cardiology", hospitalId: "hosp-jivya-care", name: "Cardiology", code: "CARD", status: "active" },
+            { id: "dept-medicine", hospitalId: "hosp-jivya-care", name: "General Medicine", code: "MED", status: "active" },
+            { id: "dept-pathology", hospitalId: "hosp-jivya-care", name: "Pathology", code: "PATH", status: "active" },
+          ],
+          operations: {
+            opdWorkingHours: "08:00 AM - 08:00 PM",
+            departmentTimings: "Monday - Saturday",
+            avgDailyPatientVolume: "250-300",
+            expectedDoctorCount: 35,
+            expectedStaffCount: 90,
+            hasDigitalCheckIn: true,
+            hasTokenQueue: true,
+            hasDocumentScanning: true,
+            hasAiHistory: true,
+            hasAbhaIntegration: true,
+          },
+          adminContact: {
+            fullName: "Neha Kapoor",
+            designation: "Hospital Administrator",
+            email: "admin@jivyyacare.example.com",
+            phone: "+91 98765 40000",
+          },
+          status: "active",
+          setupProgress: 100,
+          createdAt: now.toISOString(),
+        },
+      },
+      { upsert: true }
+    );
 
     // Check appointments
     const appointmentsCount = await db.collection(COLLECTIONS.APPOINTMENTS).countDocuments();
     if (appointmentsCount === 0) {
-      const now = new Date();
       await db.collection(COLLECTIONS.APPOINTMENTS).insertMany([
         {
           id: "apt-101",
