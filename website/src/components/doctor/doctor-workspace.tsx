@@ -52,6 +52,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   const [selectedPatient, setSelectedPatient] = React.useState<PatientQueueItem | null>(null);
   const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
   const [viewIntakeModal, setViewIntakeModal] = React.useState<Appointment | null>(null);
+  const [chatClinicalSummary, setChatClinicalSummary] = React.useState<string>();
 
   // Rx Builder State
   const [diagnosis, setDiagnosis] = React.useState("");
@@ -142,6 +143,27 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     const pollTimer = setInterval(refreshAppointments, 4000);
     return () => clearInterval(pollTimer);
   }, [refreshAppointments]);
+
+  React.useEffect(() => {
+    let active = true;
+    setChatClinicalSummary(undefined);
+    if (!selectedPatient?.patientId) return;
+
+    fetch(`/api/assistant/summary?patientId=${encodeURIComponent(selectedPatient.patientId)}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (!active) return;
+        const latest = payload?.summaries?.[0];
+        setChatClinicalSummary(latest?.aiChatSummary || payload?.summary?.aiChatSummary);
+      })
+      .catch(() => {
+        if (active) setChatClinicalSummary(undefined);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedPatient?.patientId]);
 
   // Live queue ticker - simulates wait time updates
   React.useEffect(() => {
@@ -464,6 +486,18 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                     ) : (
                       <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">
                         No pre-consultation intake submitted for this patient.
+                      </div>
+                    )}
+
+                    {chatClinicalSummary && (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+                        <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-amber-950">
+                          <FileText className="h-3.5 w-3.5 text-amber-700" />
+                          Chat Clinical History Summary
+                        </div>
+                        <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-slate-700">
+                          {chatClinicalSummary}
+                        </pre>
                       </div>
                     )}
                   </>
