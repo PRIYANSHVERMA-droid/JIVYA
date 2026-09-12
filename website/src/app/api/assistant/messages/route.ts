@@ -12,7 +12,17 @@ import { PatientDocument } from "@/types/healthcare";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://diff-mixed-belts-gathered.trycloudflare.com/docs";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://diff-mixed-belts-gathered.trycloudflare.com";
+
+async function getExternalAssistantHeaders() {
+  const { getToken } = await auth().catch(() => ({ getToken: async () => null }));
+  const token = await getToken();
+
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
 
 async function callExternalAssistantMessage(sessionId: string | undefined, patientId: string, message: string) {
   const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
@@ -20,7 +30,7 @@ async function callExternalAssistantMessage(sessionId: string | undefined, patie
   const url = new URL(sessionId ? `/conversation/${encodeURIComponent(sessionId)}/message` : "/conversation/start", `${baseUrl.replace(/\/$/, "")}/`);
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await getExternalAssistantHeaders(),
     body: JSON.stringify(sessionId ? { message } : { patient_id: patientId || "demo-patient" }),
     cache: "no-store",
   });
