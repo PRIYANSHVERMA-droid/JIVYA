@@ -262,7 +262,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
   const hasRedFlags = selectedRedFlags.some((x) => x !== "None of these emergency symptoms");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const chosenConcern =
@@ -333,21 +333,21 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       intakeBrief: intakeData,
     };
 
-    // 1. Post to MongoDB API so doctors in OPD Room 102 receive it live
+    // 1. Post to MongoDB / Memory API so doctors in OPD Room 102 receive it live
     try {
-      fetch("/api/data/appointments", {
+      await fetch("/api/data/appointments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newAppointment),
-      }).catch((e) => console.warn("[Appointments API POST error]:", e));
+      });
 
-      fetch("/api/data/intake", {
+      await fetch("/api/data/intake", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(intakeData),
-      }).catch((e) => console.warn("[Intake API POST error]:", e));
+      });
     } catch (apiErr) {
-      console.warn("MongoDB API sync error:", apiErr);
+      console.warn("API sync error:", apiErr);
     }
 
     // 2. Save locally for instant client responsiveness

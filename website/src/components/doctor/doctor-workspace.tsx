@@ -109,15 +109,8 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       allApts.sort((a, b) => (b.id > a.id ? 1 : -1));
       setAppointments(allApts);
 
-      // Only active (non-cancelled) appointments for OPD Room 102 (or this doctor) enter the waiting queue
-      const activeApts = allApts.filter(
-        (a) =>
-          a.status !== "cancelled" &&
-          (a.roomNumber.includes("102") ||
-           a.doctorName.toLowerCase().includes(doctorName.toLowerCase()) ||
-           doctorName === "Attending Clinician" ||
-           !a.roomNumber)
-      );
+      // All active (non-cancelled) appointments enter the waiting queue for the attending physician
+      const activeApts = allApts.filter((a) => a.status !== "cancelled");
 
       const updatedQueue: PatientQueueItem[] = activeApts.map((apt, index) => ({
         id: `q-${apt.id}`,
