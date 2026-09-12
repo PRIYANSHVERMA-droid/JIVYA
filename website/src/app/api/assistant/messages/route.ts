@@ -9,7 +9,6 @@ import {
 } from "@/lib/db/models";
 import { AssistantMessage, AssistantAction, AssistantSafetySignal } from "@/types/assistant";
 import { PatientDocument } from "@/types/healthcare";
-import { buildClinicalSummaryFromMessages } from "@/lib/clinical-summary";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +21,7 @@ async function callExternalAssistantMessage(sessionId: string | undefined, patie
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(sessionId ? { message } : { patient_id: patientId || "demo-patient", message }),
+    body: JSON.stringify(sessionId ? { message } : { patient_id: patientId || "demo-patient" }),
     cache: "no-store",
   });
 
@@ -145,7 +144,24 @@ export async function POST(request: NextRequest) {
       return null;
     });
 
-    if (externalResult) conversationId = externalResult.session_id || conversationId;
+    if (externalResult) {
+      const resolvedConversationId = externalResult.session_id || conversationId || `conv_${Date.now()}`;
+      const assistantReply = externalResult.assistant_message || "I’ve noted your message and am ready to help with your next step.";
+
+      return NextResponse.json(
+        {
+          conversationId: resolvedConversationId,
+          message: {
+            id: `msg_${Date.now()}`,
+            role: "assistant",
+            content: assistantReply,
+            createdAt: new Date().toISOString(),
+          },
+          summary: assistantReply,
+        },
+        { status: 200 }
+      );
+    }
 
     const db = await getDatabase();
 
@@ -184,12 +200,7 @@ export async function POST(request: NextRequest) {
       documents: attachedDocs.length > 0 ? attachedDocs : undefined,
     };
 
-    const fallbackResponse = externalResult
-      ? undefined
-      : generateChatResponse(messageText, action, attachedDocs);
-    const reply = externalResult?.assistant_message || fallbackResponse?.reply || "I’ve noted your message and am ready to help with your next step.";
-    const actions = fallbackResponse?.actions;
-    const summaryFragment = fallbackResponse?.summaryFragment;
+    const { reply, actions, summaryFragment } = generateChatResponse(messageText, action, attachedDocs);
     const safetySignal = detectSafetySignal(messageText);
 
     const assistantMessage: AssistantMessage = {
@@ -201,8 +212,9 @@ export async function POST(request: NextRequest) {
       safetySignal,
     };
 
-    const allMessages = [...conversation.messages, userMessage, assistantMessage];
-    const updatedSummary = buildClinicalSummaryFromMessages(allMessages);
+    const updatedSummary = conversation.summary
+      ? `${conversation.summary}\n• ${summaryFragment || messageText}`
+      : `Pre-Consultation AI Chatbot Summary:\n• ${summaryFragment || messageText}`;
 
     await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
       { id: conversationId },
