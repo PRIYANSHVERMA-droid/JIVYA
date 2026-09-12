@@ -47,7 +47,8 @@ export function StructuredMedicalRecordCard({
     data.doctor ||
     data.diagnosis ||
     medications.length > 0 ||
-    parameters.length > 0
+    parameters.length > 0 ||
+    data.rawText?.trim()
   );
 
   return (
@@ -99,6 +100,20 @@ export function StructuredMedicalRecordCard({
       ) : (
         /* Main Clinical Card */
         <div className="bg-white dark:bg-bg-secondary border border-slate-200 dark:border-border-primary rounded-2xl p-6 shadow-card space-y-6">
+          {data.rawText && !hasPatient && !data.doctor && !data.diagnosis && medications.length === 0 && parameters.length === 0 && (
+            <div>
+              <div className="flex items-center gap-2 pb-2.5 border-b border-slate-200 dark:border-border-primary">
+                <FileText className="w-4 h-4 text-emerald-600" />
+                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Extracted Text
+                </h4>
+              </div>
+              <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700 dark:bg-bg-tertiary dark:text-slate-300">
+                {data.rawText}
+              </pre>
+            </div>
+          )}
+
           {/* Section: Patient Information */}
           {hasPatient && (
             <div>
