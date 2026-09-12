@@ -123,6 +123,15 @@ export function DocumentUploadQueue({
   if (state === "complete") {
     const activeDoc = processedDocs[selectedDocIndex] || processedDocs[0];
     const structuredInfo = activeDoc?.extractedData?.structuredMedicalInfo;
+    const hasMeaningfulData = Boolean(
+      structuredInfo && (
+        structuredInfo.patient?.name ||
+        structuredInfo.doctor ||
+        structuredInfo.diagnosis ||
+        (structuredInfo.medications && structuredInfo.medications.length > 0) ||
+        (activeDoc?.extractedData?.parameters && activeDoc.extractedData.parameters.length > 0)
+      )
+    );
 
     return (
       <div className={`space-y-6 ${className}`}>
@@ -146,7 +155,7 @@ export function DocumentUploadQueue({
         )}
 
         {/* Structured Medical Record Display */}
-        {structuredInfo ? (
+        {hasMeaningfulData && structuredInfo ? (
           <StructuredMedicalRecordCard
             data={structuredInfo}
             parameters={activeDoc?.extractedData?.parameters}
@@ -161,10 +170,10 @@ export function DocumentUploadQueue({
               </div>
               <div>
                 <p className="font-medium text-emerald-800 dark:text-emerald-200">
-                  {completedFiles.length} document{completedFiles.length > 1 ? "s" : ""} processed successfully
+                  {completedFiles.length} document{completedFiles.length > 1 ? "s" : ""} uploaded successfully
                 </p>
                 <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                  Your medical documents are structured and saved to your health library.
+                  Saved to your health library with encrypted storage and verified file metadata.
                 </p>
               </div>
             </div>

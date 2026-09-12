@@ -210,36 +210,18 @@ export async function processDocumentWithOCR(file: File): Promise<OCRProcessingR
     console.warn("[OCR Service] Direct backend fetch failed:", directErr);
   }
 
-  // Graceful local simulation fallback matching the user demo
-  const sampleStructured: StructuredMedicalInfo = {
-    patient: {
-      name: "Riya Sharma",
-      patientId: "CCH-2025-1784",
-      age: "24 Years",
-      gender: "Female",
-    },
-    doctor: "Dr. Meera Nair",
-    diagnosis: "Acute Viral Fever (with sore throat)",
-    medications: [
-      { medicine: "Paracetamol", dose: "650 mg", frequency: "TDS", duration: "3 days" },
-      { medicine: "Azithromycin", dose: "500 mg", frequency: "OD", duration: "5 days" },
-      { medicine: "Cetirizine", dose: "10 mg", frequency: "HS", duration: "5 days" },
-      { medicine: "Pantoprazole", dose: "40 mg", frequency: "OD", duration: "5 days" },
-      { medicine: "ORS", dose: "—", frequency: "BD", duration: "As needed" },
-    ],
-    instructions: [
-      "Take adequate rest and maintain comfortable room temperature",
-      "Keep yourself hydrated by consuming water, coconut water, or warm soups",
-      "Follow a normal, easily digestible diet (avoid oily or spicy food)",
-      "Consult immediately if high fever persists beyond 48 hours or breathing discomfort occurs",
-    ],
-  };
+  // OCR backend unavailable — return empty result so each document keeps its own metadata
+  console.warn(
+    "[OCR Service] All OCR backends unreachable. Returning empty extraction result. " +
+    "Start the FastAPI OCR server to enable real document processing."
+  );
 
   return {
-    success: true,
-    structuredInfo: sampleStructured,
-    isSimulated: true,
-    source: "local_simulation",
-    rawJson: sampleStructured,
+    success: false,
+    structuredInfo: {},
+    parameters: [],
+    isSimulated: false,
+    source: "ocr_unavailable",
+    error: "OCR backend is not running. Please start the FastAPI server to extract medical data from documents.",
   };
 }

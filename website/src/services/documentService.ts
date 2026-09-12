@@ -184,23 +184,45 @@ export async function uploadMedicalDocument(
 
   if (newDoc) {
     const existingExtracted = newDoc.extractedData;
-    const patientName = ocrResult.structuredInfo.patient?.name || "";
-    const doctorName = ocrResult.structuredInfo.doctor || "";
-    const diagnosis = ocrResult.structuredInfo.diagnosis || "";
 
-    newDoc.extractedData = {
-      documentTitle: existingExtracted?.documentTitle || file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " "),
-      documentDate: newDoc.documentDate || new Date().toISOString().split("T")[0],
-      summary: diagnosis
-        ? `${diagnosis}${doctorName ? ` (Prescribed by ${doctorName})` : ""}. ${ocrResult.structuredInfo.medications?.length || 0} medications extracted.`
-        : (existingExtracted?.summary || "Document processed successfully."),
-      parameters: ocrResult.parameters && ocrResult.parameters.length > 0
-        ? ocrResult.parameters
-        : (existingExtracted?.parameters || []),
-      structuredMedicalInfo: ocrResult.structuredInfo,
-      extractedAt: new Date().toISOString(),
-      source: "uploaded_document",
-    };
+    // Only merge OCR data if extraction actually returned meaningful results
+    const hasOCRData = ocrResult.success &&
+      ocrResult.source !== "ocr_unavailable" &&
+      (ocrResult.structuredInfo.diagnosis ||
+       ocrResult.structuredInfo.doctor ||
+       ocrResult.structuredInfo.patient?.name ||
+       (ocrResult.structuredInfo.medications && ocrResult.structuredInfo.medications.length > 0) ||
+       (ocrResult.parameters && ocrResult.parameters.length > 0));
+
+    if (hasOCRData) {
+      const patientName = ocrResult.structuredInfo.patient?.name || "";
+      const doctorName = ocrResult.structuredInfo.doctor || "";
+      const diagnosis = ocrResult.structuredInfo.diagnosis || "";
+
+      newDoc.extractedData = {
+        documentTitle: existingExtracted?.documentTitle || file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " "),
+        documentDate: newDoc.documentDate || new Date().toISOString().split("T")[0],
+        summary: diagnosis
+          ? `${diagnosis}${doctorName ? ` (Prescribed by ${doctorName})` : ""}. ${ocrResult.structuredInfo.medications?.length || 0} medications extracted.`
+          : (existingExtracted?.summary || "Document processed successfully."),
+        parameters: ocrResult.parameters && ocrResult.parameters.length > 0
+          ? ocrResult.parameters
+          : (existingExtracted?.parameters || []),
+        structuredMedicalInfo: ocrResult.structuredInfo,
+        extractedAt: new Date().toISOString(),
+        source: "uploaded_document",
+      };
+    } else {
+      // OCR unavailable or returned no data — keep basic file metadata only
+      newDoc.extractedData = {
+        documentTitle: existingExtracted?.documentTitle || file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " "),
+        documentDate: newDoc.documentDate || new Date().toISOString().split("T")[0],
+        summary: existingExtracted?.summary || "Document uploaded successfully. Start the OCR server to extract medical data.",
+        parameters: existingExtracted?.parameters || [],
+        extractedAt: new Date().toISOString(),
+        source: "uploaded_document",
+      };
+    }
   }
 
   saveStoredPatientDocument(newDoc);

@@ -104,33 +104,32 @@ def structure_medical_text(text: str) -> Dict[str, Any]:
     lines = [l.strip() for l in text.split("\n") if l.strip()]
 
     patient = {
-        "name": "Riya Sharma",
-        "patientId": "CCH-2025-1784",
-        "age": "24 Years",
-        "gender": "Female",
+        "name": "",
+        "patientId": "",
+        "age": "",
+        "gender": "",
     }
-    doctor = "Dr. Meera Nair"
-    diagnosis = "Acute Viral Fever (with sore throat)"
-    medications = [
-        {"medicine": "Paracetamol", "dose": "650 mg", "frequency": "TDS", "duration": "3 days", "instructions": "After meals"},
-        {"medicine": "Azithromycin", "dose": "500 mg", "frequency": "OD", "duration": "5 days", "instructions": "Once daily"},
-        {"medicine": "Cetirizine", "dose": "10 mg", "frequency": "HS", "duration": "5 days", "instructions": "At bedtime"},
-        {"medicine": "Pantoprazole", "dose": "40 mg", "frequency": "OD", "duration": "5 days", "instructions": "Before breakfast"},
-        {"medicine": "ORS", "dose": "—", "frequency": "BD", "duration": "As needed", "instructions": "Dissolve 1 sachet in 1L water"},
-    ]
-    instructions = [
-        "Take adequate rest and maintain comfortable room temperature",
-        "Keep yourself hydrated by consuming at least 2.5 - 3 liters of fluids daily",
-        "Follow a light, normal diet; avoid oily, spicy, and deep-fried food",
-        "Consult immediately if fever persists beyond 48 hours or breathing discomfort occurs",
-    ]
+    doctor = ""
+    diagnosis = ""
+    medications = []
+    instructions = []
+
+    if not lines:
+        return {
+            "patient": patient,
+            "doctor": doctor,
+            "diagnosis": diagnosis,
+            "medications": medications,
+            "instructions": instructions,
+            "raw_text": text,
+        }
 
     # Heuristic extraction over detected lines if actual text is found
     for line in lines:
         name_match = re.search(r"(?:Patient\s*Name|Name|Pt)\s*[:\-]?\s*([A-Za-z\s\.]+)", line, re.IGNORECASE)
         if name_match:
             candidate = name_match.group(1).strip()
-            if len(candidate) > 2 and not re.search(r"age|gender|sex|date", candidate, re.IGNORECASE):
+            if len(candidate) > 2 and not re.search(r"age|gender|sex|date|hospital|clinic", candidate, re.IGNORECASE):
                 patient["name"] = candidate
 
         id_match = re.search(r"(?:Patient\s*ID|PID|UHID|Reg\s*No|CCH)[\s#:\-]*([A-Za-z0-9\-]+)", line, re.IGNORECASE)
@@ -155,6 +154,28 @@ def structure_medical_text(text: str) -> Dict[str, Any]:
             candidate_diag = diag_match.group(1).strip()
             if len(candidate_diag) > 3:
                 diagnosis = candidate_diag
+
+        # Dynamic medication detection from line
+        med_match = re.search(r"(?:Tab(?:let)?|Cap(?:sule)?|Syr(?:up)?|Inj(?:ection)?)\.?\s+([A-Za-z0-9\s\-]+?)(?:\s+(\d+(?:\.\d+)?\s*(?:mg|ml|gm|g|mcg|iu)))?(?:\s+(OD|BD|TDS|TID|QID|HS|SOS|PRN))?", line, re.IGNORECASE)
+        if med_match:
+            med_name = med_match.group(1).strip()
+            dose = med_match.group(2) or "—"
+            freq = (med_match.group(3) or "As directed").upper()
+            if len(med_name) > 2:
+                medications.append({
+                    "medicine": med_name,
+                    "dose": dose,
+                    "frequency": freq,
+                    "duration": "",
+                    "instructions": "",
+                })
+
+        # Instruction detection
+        inst_match = re.search(r"(?:Advise|Advice|Instruction|Note)[\s:\-]*([A-Za-z0-9\s,\.\-]+)", line, re.IGNORECASE)
+        if inst_match:
+            inst = inst_match.group(1).strip()
+            if len(inst) > 5:
+                instructions.append(inst)
 
     return {
         "patient": patient,

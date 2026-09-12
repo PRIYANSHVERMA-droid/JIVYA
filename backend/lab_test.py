@@ -39,7 +39,7 @@ TASK_END   = "</s>"
 MODEL_ID    = "naver-clova-ix/donut-base"
 OUTPUT_DIR  = "./lab-extractor"
 
-IMG_H, IMG_W = (384, 384) if IS_MAC else (960, 1280)
+IMG_H, IMG_W = (384, 384) if IS_MAC else (768, 1024)
 MAX_LEN      = 512
 
 N_SYNTH_ROWS = 5000
@@ -241,6 +241,14 @@ processor.image_processor.do_align_long_axis = False
 
 model = VisionEncoderDecoderModel.from_pretrained(MODEL_ID)
 
+# Explicitly place the model on the selected device.
+model = model.to(DEVICE)
+print(f"[INFO] Model device: {next(model.parameters()).device}")
+
+# Reduce VRAM usage during training. This is especially useful on an 8 GB GPU.
+if DEVICE == "cuda":
+    model.gradient_checkpointing_enable()
+
 # Add tokens + resize DECODER ONLY (encoder is Swin, has no vocab)
 added = processor.tokenizer.add_tokens(SPECIAL_TOKENS, special_tokens=True)
 print(f"[INFO] Added {added} tokens -> new vocab = {len(processor.tokenizer)}")
@@ -329,8 +337,10 @@ def collate(batch):
 # =====================================================================
 # 13. TRAINING ARGS
 # =====================================================================
-BATCH_SIZE = 1 if IS_MAC else 2
-GRAD_ACCUM = 16 if IS_MAC else 8
+# RTX 5050 has 8 GB VRAM: keep the per-device batch small and use
+# gradient accumulation to maintain a larger effective batch size.
+BATCH_SIZE = 1
+GRAD_ACCUM = 16
 
 args = Seq2SeqTrainingArguments(
     output_dir=OUTPUT_DIR,
@@ -352,7 +362,8 @@ args = Seq2SeqTrainingArguments(
     metric_for_best_model="exact_match",
     greater_is_better=True,
     report_to="none",
-    dataloader_pin_memory=False,
+    dataloader_pin_memory=torch.cuda.is_available(),
+    # Windows-safe: avoid spawning workers because setup is at module level.
     dataloader_num_workers=0,
 )
 

@@ -41,6 +41,15 @@ export function StructuredMedicalRecordCard({
   const medications = data.medications || [];
   const instructions = data.instructions || [];
 
+  const hasPatient = Boolean(patient.name || patient.patientId || patient.age || patient.gender);
+  const hasClinicalContent = Boolean(
+    hasPatient ||
+    data.doctor ||
+    data.diagnosis ||
+    medications.length > 0 ||
+    parameters.length > 0
+  );
+
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Top Status Header Box */}
@@ -78,18 +87,29 @@ export function StructuredMedicalRecordCard({
         </div>
       </div>
 
-      {/* Main Clinical Card */}
-      <div className="bg-white dark:bg-bg-secondary border border-slate-200 dark:border-border-primary rounded-2xl p-6 shadow-card space-y-6">
-        {/* Section: Patient Information */}
-        <div>
-          <div className="flex items-center gap-2 pb-2.5 border-b border-slate-200 dark:border-border-primary">
-            <User className="w-4 h-4 text-emerald-600" />
-            <h4 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Patient Information
-            </h4>
-          </div>
+      {!hasClinicalContent ? (
+        <div className="bg-white dark:bg-bg-secondary border border-slate-200 dark:border-border-primary rounded-2xl p-6 shadow-card text-center space-y-2">
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Document Archived Successfully
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            This file has been securely encrypted and stored in your health locker. No clinical prescription or diagnostic test values were detected in this image.
+          </p>
+        </div>
+      ) : (
+        /* Main Clinical Card */
+        <div className="bg-white dark:bg-bg-secondary border border-slate-200 dark:border-border-primary rounded-2xl p-6 shadow-card space-y-6">
+          {/* Section: Patient Information */}
+          {hasPatient && (
+            <div>
+              <div className="flex items-center gap-2 pb-2.5 border-b border-slate-200 dark:border-border-primary">
+                <User className="w-4 h-4 text-emerald-600" />
+                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Patient Information
+                </h4>
+              </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3.5">
             <div className="bg-slate-50 dark:bg-bg-tertiary/60 p-3 rounded-xl border border-slate-100 dark:border-border-primary/50">
               <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
                 Name
@@ -127,6 +147,7 @@ export function StructuredMedicalRecordCard({
             </div>
           </div>
         </div>
+      )}
 
         {/* Section: Doctor */}
         {data.doctor && (
@@ -302,6 +323,7 @@ export function StructuredMedicalRecordCard({
           </div>
         )}
       </div>
+    )}
 
       {/* Safety Notice */}
       <div className="p-3.5 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 rounded-xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
