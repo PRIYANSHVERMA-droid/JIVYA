@@ -1,8 +1,18 @@
 
 # ---- env vars BEFORE importing torch ----
 import os
+
+workspace_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+cache_root = os.path.join(workspace_root, ".cache")
+os.makedirs(cache_root, exist_ok=True)
 os.environ["PYTORCH_MPS_HIGH_WATERMARK_RATIO"] = "0.0"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+os.environ["HF_HOME"] = os.path.join(cache_root, "huggingface")
+os.environ["HF_DATASETS_CACHE"] = os.path.join(cache_root, "datasets")
+os.environ["TRANSFORMERS_CACHE"] = os.path.join(cache_root, "transformers")
+os.environ["TMPDIR"] = os.path.join(cache_root, "tmp")
+for path in [os.environ["HF_HOME"], os.environ["HF_DATASETS_CACHE"], os.environ["TRANSFORMERS_CACHE"], os.environ["TMPDIR"]]:
+    os.makedirs(path, exist_ok=True)
 
 import io
 import re
@@ -42,7 +52,7 @@ OUTPUT_DIR  = "./lab-extractor"
 IMG_H, IMG_W = (384, 384) if IS_MAC else (768, 1024)
 MAX_LEN      = 512
 
-N_SYNTH_ROWS = 5000
+N_SYNTH_ROWS = int(os.getenv("JIVYA_LAB_SYNTH_ROWS", "1200"))
 USE_CLINOCR  = False     # off — only 32 train rows, adds noise not signal
 
 SPECIAL_TOKENS = [TASK_START, TASK_END]

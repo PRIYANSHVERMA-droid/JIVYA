@@ -5,6 +5,26 @@ import { COLLECTIONS, MongoConversation } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
+async function callExternalConversationStart(patientId: string) {
+  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL;
+  if (!baseUrl) return null;
+
+  const url = new URL("/conversation/start", `${baseUrl.replace(/\/$/, "")}/`);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ patient_id: patientId || "demo-patient" }),
+    cache: "no-store",
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(payload?.detail || payload?.error || "Assistant API unavailable");
+  }
+
+  return payload;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { userId } = await auth().catch(() => ({ userId: null }));
@@ -37,6 +57,29 @@ export async function POST(request: NextRequest) {
     }
 
     const patientId = body.patientId || userId || "pat-current";
+
+    const externalResult = await callExternalConversationStart(patientId).catch((error) => {
+      console.warn("[Assistant Conversations External Fallback]:", error.message);
+      return null;
+    });
+
+    if (externalResult) {
+      return NextResponse.json(
+        {
+          id: externalResult.session_id,
+          patientId,
+          title: body.title || "Health Consultation Chat",
+          messages: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          sessionId: externalResult.session_id,
+          assistantMessage: externalResult.assistant_message,
+          status: externalResult.status,
+        },
+        { status: 201 }
+      );
+    }
+
     const conversationId = body.id || `conv_${Date.now()}`;
     const title = body.title || "Health Consultation Chat";
 

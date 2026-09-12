@@ -12,6 +12,26 @@ import { PatientDocument } from "@/types/healthcare";
 
 export const dynamic = "force-dynamic";
 
+async function callExternalAssistantMessage(sessionId: string | undefined, patientId: string, message: string) {
+  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL;
+  if (!baseUrl) return null;
+
+  const url = new URL(sessionId ? `/conversation/${encodeURIComponent(sessionId)}/message` : "/conversation/start", `${baseUrl.replace(/\/$/, "")}/`);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(sessionId ? { message } : { patient_id: patientId || "demo-patient" }),
+    cache: "no-store",
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(payload?.detail || payload?.error || "Assistant API unavailable");
+  }
+
+  return payload;
+}
+
 function detectSafetySignal(text: string): AssistantSafetySignal | undefined {
   const lower = text.toLowerCase();
   const emergencyKeywords = [
@@ -103,20 +123,47 @@ export async function POST(request: NextRequest) {
     const {
       content,
       documentIds = [],
-      language = "en",
       action,
     } = body;
 
+    const messageText = (content || action || "").trim();
     const patientId = body.patientId || userId || "pat-current";
     let conversationId = body.conversationId;
 
-    if (!content && !action) {
+    if (!messageText) {
       return NextResponse.json({ error: "Message content or action is required" }, { status: 400 });
+    }
+
+    const externalResult = await callExternalAssistantMessage(
+      conversationId,
+      patientId,
+      messageText
+    ).catch((error) => {
+      console.warn("[Assistant Messages External Fallback]:", error.message);
+      return null;
+    });
+
+    if (externalResult) {
+      const resolvedConversationId = externalResult.session_id || conversationId || `conv_${Date.now()}`;
+      const assistantReply = externalResult.assistant_message || "I’ve noted your message and am ready to help with your next step.";
+
+      return NextResponse.json(
+        {
+          conversationId: resolvedConversationId,
+          message: {
+            id: `msg_${Date.now()}`,
+            role: "assistant",
+            content: assistantReply,
+            createdAt: new Date().toISOString(),
+          },
+          summary: assistantReply,
+        },
+        { status: 200 }
+      );
     }
 
     const db = await getDatabase();
 
-    // 1. Fetch referenced documents if any
     let attachedDocs: PatientDocument[] = [];
     if (Array.isArray(documentIds) && documentIds.length > 0) {
       const rawDocs = await db
@@ -126,12 +173,9 @@ export async function POST(request: NextRequest) {
       attachedDocs = rawDocs.map(({ _id, ...rest }) => rest as PatientDocument);
     }
 
-    // 2. Locate or initialize conversation in MongoDB
     let conversation: MongoConversation | null = null;
     if (conversationId) {
-      conversation = await db
-        .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
-        .findOne({ id: conversationId });
+      conversation = await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).findOne({ id: conversationId });
     }
 
     if (!conversation) {
@@ -139,7 +183,7 @@ export async function POST(request: NextRequest) {
       conversation = {
         id: conversationId,
         patientId,
-        title: content.slice(0, 40) || "Health Consultation Chat",
+        title: messageText.slice(0, 40) || "Health Consultation Chat",
         messages: [],
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -147,18 +191,16 @@ export async function POST(request: NextRequest) {
       await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).insertOne(conversation);
     }
 
-    // 3. Construct Patient Message
     const userMessage: AssistantMessage = {
       id: `msg_${Date.now()}`,
       role: "patient",
-      content: content || action || "",
+      content: messageText,
       createdAt: new Date().toISOString(),
       documents: attachedDocs.length > 0 ? attachedDocs : undefined,
     };
 
-    // 4. Generate Assistant Response & Safety Signal
-    const { reply, actions, summaryFragment } = generateChatResponse(content || action || "", action, attachedDocs);
-    const safetySignal = detectSafetySignal(content || "");
+    const { reply, actions, summaryFragment } = generateChatResponse(messageText, action, attachedDocs);
+    const safetySignal = detectSafetySignal(messageText);
 
     const assistantMessage: AssistantMessage = {
       id: `msg_${Date.now() + 1}`,
@@ -169,12 +211,10 @@ export async function POST(request: NextRequest) {
       safetySignal,
     };
 
-    // 5. Update Chatbot Clinical Summary
     const updatedSummary = conversation.summary
-      ? `${conversation.summary}\n• ${summaryFragment || content}`
-      : `Pre-Consultation AI Chatbot Summary:\n• ${summaryFragment || content}`;
+      ? `${conversation.summary}\n• ${summaryFragment || messageText}`
+      : `Pre-Consultation AI Chatbot Summary:\n• ${summaryFragment || messageText}`;
 
-    // 6. Save updated conversation into MongoDB
     await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
       { id: conversationId },
       {
@@ -186,14 +226,13 @@ export async function POST(request: NextRequest) {
       }
     );
 
-    // 7. Store / Upsert the Chatbot Clinical Summary into MongoDB clinical_summaries collection
     const summaryId = `cs-${conversationId}`;
     const clinicalSummaryRecord: MongoClinicalSummary = {
       id: summaryId,
       patientId,
       conversationId,
       source: "chatbot",
-      primaryConcern: content.slice(0, 100),
+      primaryConcern: messageText.slice(0, 100),
       aiChatSummary: updatedSummary,
       createdAt: conversation.createdAt || new Date(),
       updatedAt: new Date(),

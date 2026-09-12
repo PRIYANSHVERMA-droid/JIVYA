@@ -163,24 +163,24 @@ export function JivyyaAssistant({
       role={isFullScreen ? "dialog" : undefined}
       aria-modal={isFullScreen ? true : undefined}
       aria-label="JIVYYA Assistant"
-      className={`flex flex-col overflow-hidden border border-border-primary bg-bg-elevated shadow-card ${
+      className={`flex flex-col overflow-hidden border border-[#d9c7a1] bg-[radial-gradient(circle_at_top,_#fffdf8_0%,_#f7f0e4_32%,_#f4f5f7_100%)] shadow-[0_30px_80px_rgba(15,23,42,0.14)] ${
         fullPage
-          ? "h-[calc(100dvh-12rem)] min-h-[560px] rounded-2xl"
+          ? "h-[calc(100dvh-12rem)] min-h-[560px] rounded-[28px]"
           : isFullScreen
           ? "fixed inset-0 z-50 h-[100dvh] min-h-0 rounded-none"
-          : "h-full min-h-[420px] rounded-2xl"
+          : "h-full min-h-[420px] rounded-[26px]"
       } ${className}`}
     >
       {/* Header */}
-      <header className="shrink-0 border-b border-border-primary px-4 pb-3 pt-3 pt-safe sm:pt-3">
+      <header className="shrink-0 border-b border-[#e7dcc1] bg-gradient-to-r from-[#fffaf0] via-[#fbf5eb] to-[#f5f7f9] px-4 pb-3 pt-3 pt-safe sm:pt-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f0e3c6] to-[#d9b76b] text-[#1f2937] shadow-sm ring-1 ring-[#e7d4a0]">
               <Sparkles className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-sm font-bold text-text-primary">
+                <h2 className="truncate text-sm font-bold tracking-[0.08em] text-slate-900 uppercase">
                   JIVYYA Assistant
                 </h2>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
@@ -195,7 +195,7 @@ export function JivyyaAssistant({
             {!fullPage && (
               <Link
                 href="/dashboard/patient/assistant"
-                className="hidden rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 lg:block"
+                className="hidden rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white/70 lg:block"
               >
                 Open chat
               </Link>
@@ -204,7 +204,7 @@ export function JivyyaAssistant({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition hover:bg-bg-tertiary hover:text-text-primary"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/70 hover:text-slate-800"
                 aria-label="Close assistant"
               >
                 <X className="h-5 w-5" />
@@ -214,11 +214,11 @@ export function JivyyaAssistant({
         </div>
 
         <div className="mt-2.5 flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate text-xs text-text-muted">
+          <p className="min-w-0 truncate text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
             Health information &amp; visit support
           </p>
-          <label className="flex w-fit shrink-0 items-center gap-1.5 rounded-lg border border-border-primary bg-bg-secondary px-2 py-1 text-xs text-text-secondary">
-            <Languages className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+          <label className="flex w-fit shrink-0 items-center gap-1.5 rounded-xl border border-[#ead9b2] bg-white/80 px-2 py-1 text-xs text-slate-700 shadow-sm backdrop-blur-sm">
+            <Languages className="h-3.5 w-3.5 shrink-0 text-[#7b5e2b]" />
             <select
               value={language}
               onChange={(event) => setLanguage(event.target.value as typeof language)}
@@ -243,10 +243,10 @@ export function JivyyaAssistant({
         {/* Welcome */}
         {messages.length === 0 && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-950">
-              <p className="font-semibold">Hi, 👋</p>
+            <div className="rounded-2xl border border-[#e8d5a6] bg-gradient-to-br from-[#fffaf2] via-[#fff6e8] to-[#f5f0e6] p-4 text-sm text-slate-800 shadow-sm ring-1 ring-white/80">
+              <p className="font-semibold text-slate-900">Hi, 👋</p>
               <p className="mt-1">I can help you prepare for your healthcare visit.</p>
-              <p className="mt-1 text-xs text-brand-800">
+              <p className="mt-1 text-xs text-slate-600">
                 Tell me what you need help with.
               </p>
             </div>
@@ -261,9 +261,9 @@ export function JivyyaAssistant({
                     key={item.label}
                     type="button"
                     onClick={() => send(item.label, item.label)}
-                    className="flex min-h-11 items-center gap-2.5 rounded-xl border border-border-primary bg-bg-secondary px-3 py-2 text-left text-xs font-medium text-text-primary transition hover:border-brand-300 hover:bg-brand-50"
+                    className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-[#ead9b2] bg-white/80 px-3 py-2.5 text-left text-xs font-medium text-slate-700 shadow-sm transition hover:border-[#d4b06d] hover:bg-[#fdf7ee]"
                   >
-                    <item.icon className="h-4 w-4 shrink-0 text-brand-600" />
+                    <item.icon className="h-4 w-4 shrink-0 text-[#7b5e2b]" />
                     <span className="leading-snug">{item.label}</span>
                   </button>
                 ))}
@@ -279,10 +279,10 @@ export function JivyyaAssistant({
             className={`flex ${message.role === "patient" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[86%] rounded-xl px-3 py-2.5 text-sm ${
+              className={`max-w-[86%] rounded-2xl px-3 py-2.5 text-sm shadow-sm ${
                 message.role === "patient"
-                  ? "bg-brand-600 text-white"
-                  : "border border-border-primary bg-bg-secondary text-text-primary"
+                  ? "bg-gradient-to-br from-[#1f2e3d] to-[#0f172a] text-white"
+                  : "border border-[#e8d5a6] bg-[#fffaf1] text-slate-800"
               }`}
             >
               <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
@@ -371,7 +371,7 @@ export function JivyyaAssistant({
       )}
 
       {/* Attachment chips / contextual actions */}
-      <div className="shrink-0 border-t border-border-primary px-3 pb-1 pt-2">
+      <div className="shrink-0 border-t border-[#ead9b2] bg-[#fffaf5]/80 px-3 pb-1 pt-2 backdrop-blur-sm">
         {selectedDocs.length > 0 ? (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
             {selectedDocs.length <= 2 ? (
@@ -445,7 +445,7 @@ export function JivyyaAssistant({
       </div>
 
       {/* Composer */}
-      <footer className="shrink-0 border-t border-border-primary bg-bg-elevated px-3 pb-safe pt-2">
+      <footer className="shrink-0 border-t border-[#ead9b2] bg-gradient-to-r from-[#fffaf3] via-[#fffdf9] to-[#f7f5f2] px-3 pb-safe pt-2">
         <div className="flex items-end gap-1.5">
           <Button
             variant="ghost"
