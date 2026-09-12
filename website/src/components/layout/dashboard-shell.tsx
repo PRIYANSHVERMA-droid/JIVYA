@@ -20,15 +20,15 @@ export function DashboardShell({ role, userEmail, children }: DashboardShellProp
       <img
         src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=85&w=3840&auto=format&fit=crop"
         alt="Clinical Sanctuary Background"
-        className="fixed inset-0 w-full h-full object-cover z-0 opacity-25 dark:opacity-10 pointer-events-none scale-105 transform motion-safe:transition-transform duration-1000"
+        className="fixed inset-0 w-full h-full object-cover z-0 opacity-70 dark:opacity-55 pointer-events-none scale-105 transform motion-safe:transition-transform duration-1000"
       />
 
       {/* Multi-Stop Atmospheric Gradient Overlay */}
-      <div className="fixed inset-0 bg-gradient-to-b from-[#faf8f5]/92 via-[#faf8f5]/85 to-[#f5f1e8]/95 dark:from-[#090e0c]/96 dark:via-[#090e0c]/90 dark:to-[#090e0c]/96 z-0 pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-b from-[#faf8f5]/40 via-[#faf8f5]/25 to-[#f5f1e8]/55 dark:from-[#090e0c]/55 dark:via-[#090e0c]/40 dark:to-[#090e0c]/65 z-0 pointer-events-none" />
 
       {/* Ambient Aurora Glow Orbs */}
-      <div className="fixed top-1/4 left-1/3 w-[700px] h-[500px] bg-[#14a99d]/10 dark:bg-[#38c9ba]/8 blur-[160px] pointer-events-none rounded-full z-0" />
-      <div className="fixed bottom-1/4 right-1/4 w-[550px] h-[450px] bg-[#0b302c]/10 dark:bg-[#14a99d]/6 blur-[150px] pointer-events-none rounded-full z-0" />
+      <div className="fixed top-1/4 left-1/3 w-[700px] h-[500px] bg-[#14a99d]/15 dark:bg-[#38c9ba]/12 blur-[160px] pointer-events-none rounded-full z-0" />
+      <div className="fixed bottom-1/4 right-1/4 w-[550px] h-[450px] bg-[#0b302c]/15 dark:bg-[#14a99d]/10 blur-[150px] pointer-events-none rounded-full z-0" />
 
       {/* Desktop Persistent Sidebar */}
       <div className="hidden lg:block relative z-30">

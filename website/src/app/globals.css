@@ -212,10 +212,12 @@ body {
 .jivya-product-banner {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(145, 226, 213, 0.25);
-  border-radius: 12px;
-  background: linear-gradient(115deg, #07110f 0%, #0b302c 55%, #103733 100%);
-  box-shadow: 0 16px 36px rgba(7, 17, 15, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  background: rgba(7, 17, 15, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
 }
 .jivya-product-banner::after {
   content: "";
@@ -235,10 +237,12 @@ body {
   background: linear-gradient(90deg, rgba(239, 245, 242, 0.85), transparent);
 }
 .jivya-patient-identity {
-  border: 1px solid rgba(145, 226, 213, 0.22);
-  border-radius: 16px;
-  background: linear-gradient(120deg, #07110f 0%, #0b302c 58%, #07110f 100%);
-  box-shadow: 0 20px 50px rgba(7, 17, 15, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  background: rgba(7, 17, 15, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
   height: auto !important;
   min-height: 0 !important;
 }
@@ -281,12 +285,14 @@ body {
 .dark .jivya-sidebar { background: #111a17; border-right: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
 .dark .jivya-topbar { background: rgba(17, 26, 23, 0.92); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .dark .jivya-timeline-line { background: linear-gradient(to bottom, #38c9ba, rgba(255, 255, 255, 0.08)); }
-.dark .jivya-product-banner { background: linear-gradient(135deg, #111a17 0%, #17221f 62%, #090e0c 100%); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
+.dark .jivya-product-banner { background: rgba(17, 26, 23, 0.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: none; }
 .dark .jivya-intelligence-heading { background: linear-gradient(90deg, rgba(23, 34, 31, 0.8), transparent); }
 .dark .jivya-patient-identity {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
-  background: linear-gradient(135deg, #111a17 0%, #17221f 50%, #0d1512 100%);
+  background: rgba(17, 26, 23, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
   height: auto !important;
   min-height: 0 !important;
