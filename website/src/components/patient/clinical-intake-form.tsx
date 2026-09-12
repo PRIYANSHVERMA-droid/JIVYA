@@ -785,6 +785,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                   </button>
                 </div>
               </div>
+            </div>
 
             {/* Question 14: Doctor Selection Mode (AI Suggested vs Custom Choose) */}
             <div className="space-y-3 pt-2">
