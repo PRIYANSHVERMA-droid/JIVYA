@@ -42,6 +42,7 @@ export async function POST(request: NextRequest) {
       ...body,
       id: body.id || `apt-${Date.now()}`,
       status: body.status || "scheduled",
+      roomNumber: body.roomNumber || "OPD Room 102",
       createdAt: new Date(),
       updatedAt: new Date(),
     };

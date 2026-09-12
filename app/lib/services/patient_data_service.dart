@@ -66,7 +66,7 @@ class PatientDataService extends ChangeNotifier {
                 status: item['status'] ?? 'scheduled',
                 reason: item['reason'] ?? 'Consultation',
                 tokenNumber: (item['tokenNumber'] as num?)?.toInt() ?? 1,
-                roomNumber: item['roomNumber'] ?? 'OPD Room',
+                roomNumber: item['roomNumber'] ?? 'OPD Room 102',
               );
             }).toList();
             notifyListeners();

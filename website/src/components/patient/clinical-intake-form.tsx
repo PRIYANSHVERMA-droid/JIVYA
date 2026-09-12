@@ -208,7 +208,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
     };
 
     const tokenNumber = Math.floor(Math.random() * 40) + 1;
-    const roomNumber = `${matchedDept} Room ${Math.floor(Math.random() * 8) + 101}`;
+    const roomNumber = "OPD Room 102";
 
     const newAppointment: Appointment = {
       id: `apt-${Date.now()}`,
