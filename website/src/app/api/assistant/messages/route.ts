@@ -43,6 +43,25 @@ async function callExternalAssistantMessage(sessionId: string | undefined, patie
   return payload;
 }
 
+function isExternalAssistantFailure(payload: any) {
+  const text = [
+    payload?.error,
+    payload?.detail,
+    payload?.message,
+    payload?.assistant_message,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return (
+    text.includes("bad auth") ||
+    text.includes("authentication failed") ||
+    text.includes("unauthorized") ||
+    text.includes("temporarily unavailable")
+  );
+}
+
 function detectSafetySignal(text: string): AssistantSafetySignal | undefined {
   const lower = text.toLowerCase();
   const emergencyKeywords = [
@@ -154,7 +173,7 @@ export async function POST(request: NextRequest) {
       return null;
     });
 
-    if (externalResult) {
+    if (externalResult && !isExternalAssistantFailure(externalResult)) {
       const resolvedConversationId = externalResult.session_id || conversationId || `conv_${Date.now()}`;
       const assistantReply = externalResult.assistant_message || "I’ve noted your message and am ready to help with your next step.";
       const createdAt = new Date();

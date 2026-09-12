@@ -131,6 +131,7 @@ export function JivyyaAssistant({
       setMessages((current) => [...current, result.message]);
       setSelectedDocs([]);
     } catch (reason) {
+      setMessages((current) => current.filter((message) => message.id !== optimistic.id));
       setError(
         reason instanceof Error
           ? reason.message

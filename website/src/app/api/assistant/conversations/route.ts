@@ -36,6 +36,25 @@ async function callExternalConversationStart(patientId: string) {
   return payload;
 }
 
+function isExternalAssistantFailure(payload: any) {
+  const text = [
+    payload?.error,
+    payload?.detail,
+    payload?.message,
+    payload?.assistant_message,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return (
+    text.includes("bad auth") ||
+    text.includes("authentication failed") ||
+    text.includes("unauthorized") ||
+    text.includes("temporarily unavailable")
+  );
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { userId } = await auth().catch(() => ({ userId: null }));
@@ -74,7 +93,7 @@ export async function POST(request: NextRequest) {
       return null;
     });
 
-    if (externalResult) {
+    if (externalResult && !isExternalAssistantFailure(externalResult)) {
       const createdAt = new Date();
       const conversation: MongoConversation = {
         id: externalResult.session_id || `conv_${Date.now()}`,
