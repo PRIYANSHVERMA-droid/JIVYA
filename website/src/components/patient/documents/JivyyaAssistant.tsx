@@ -13,6 +13,7 @@ import {
   Paperclip,
   Send,
   Sparkles,
+  Square,
   X,
   Stethoscope,
 } from "lucide-react";
@@ -58,6 +59,8 @@ export function JivyyaAssistant({
   const [input, setInput] = React.useState("");
   const [selectedDocs, setSelectedDocs] = React.useState<PatientDocument[]>([]);
   const [busy, setBusy] = React.useState(false);
+  const [recording, setRecording] = React.useState(false);
+  const [transcribing, setTranscribing] = React.useState(false);
   const [error, setError] = React.useState<string>();
   const [showUploader, setShowUploader] = React.useState(false);
 
@@ -65,6 +68,8 @@ export function JivyyaAssistant({
   const launcherRef = React.useRef<HTMLButtonElement>(null);
   const endRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  const mediaRecorderRef = React.useRef<MediaRecorder | null>(null);
+  const audioChunksRef = React.useRef<Blob[]>([]);
 
   const isFullScreen = !isDesktop && !fullPage;
 
@@ -98,6 +103,8 @@ export function JivyyaAssistant({
     };
   }, [open, isFullScreen]);
 
+  React.useEffect(() => () => mediaRecorderRef.current?.stop(), []);
+
   const send = async (content = input, action?: string) => {
     if ((!content.trim() && !action) || busy) return;
     const optimistic: AssistantMessage = {
@@ -130,6 +137,56 @@ export function JivyyaAssistant({
       );
     } finally {
       setBusy(false);
+    }
+  };
+
+  const toggleRecording = async () => {
+    if (recording) {
+      mediaRecorderRef.current?.stop();
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("Voice input is not supported by this browser.");
+      return;
+    }
+
+    try {
+      setError(undefined);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        mediaRecorderRef.current = null;
+        setRecording(false);
+        setTranscribing(true);
+
+        try {
+          const audioBlob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+          const formData = new FormData();
+          formData.append("file", audioBlob, "voice-message.webm");
+          const response = await fetch("/api/speech/transcribe", { method: "POST", body: formData });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok) throw new Error(payload?.error || "Speech transcription failed.");
+          if (!payload?.text?.trim()) throw new Error("No speech was detected. Please try again.");
+          setInput((current) => (current ? `${current} ${payload.text.trim()}` : payload.text.trim()));
+          inputRef.current?.focus();
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : "Speech transcription failed.");
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      recorder.start();
+      setRecording(true);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Microphone permission is required.");
     }
   };
 
@@ -478,11 +535,12 @@ export function JivyyaAssistant({
             variant="ghost"
             size="icon"
             className="min-h-11 min-w-11 shrink-0"
-            disabled
-            title="Voice service requires the configured assistant backend"
-            aria-label="Voice input unavailable"
+            onClick={toggleRecording}
+            disabled={busy || transcribing}
+            title={recording ? "Stop recording" : transcribing ? "Transcribing voice message" : "Record a voice message"}
+            aria-label={recording ? "Stop recording" : "Record a voice message"}
           >
-            <Mic className="h-5 w-5" />
+            {recording ? <Square className="h-4 w-4 fill-current text-red-600" /> : <Mic className="h-5 w-5" />}
           </Button>
 
           <Button
