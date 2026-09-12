@@ -26,18 +26,12 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const payload = await response.json().catch(() => null);
 
   if (!response.ok || isAssistantRuntimeFailure(payload)) {
-    const message =
-      payload?.error ||
-      payload?.detail ||
-      payload?.message?.content ||
-      payload?.message?.error ||
-      "JIVYYA Assistant is temporarily unavailable.";
-
-    throw new Error(
-      /bad auth|authentication failed|unauthorized/i.test(message)
-        ? "JIVYYA Assistant is temporarily unavailable. Please sign in again and try."
-        : message
-    );
+    const message = payload?.error || payload?.detail || "";
+    console.warn("[JIVYYA Assistant request failed]", {
+      status: response.status,
+      detail: message,
+    });
+    throw new Error("JIVYYA Intelligence is temporarily unavailable. Please try again.");
   }
 
   return payload as T;

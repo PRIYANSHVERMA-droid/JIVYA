@@ -62,6 +62,7 @@ export function JivyyaAssistant({
   const [recording, setRecording] = React.useState(false);
   const [transcribing, setTranscribing] = React.useState(false);
   const [error, setError] = React.useState<string>();
+  const [failedRequest, setFailedRequest] = React.useState<{ content: string; action?: string }>();
   const [showUploader, setShowUploader] = React.useState(false);
 
   const panelRef = React.useRef<HTMLDivElement>(null);
@@ -119,6 +120,7 @@ export function JivyyaAssistant({
     setInput("");
     setBusy(true);
     setError(undefined);
+    setFailedRequest(undefined);
     try {
       const result = await assistantService.sendMessage({
         conversationId,
@@ -132,11 +134,9 @@ export function JivyyaAssistant({
       setSelectedDocs([]);
     } catch (reason) {
       setMessages((current) => current.filter((message) => message.id !== optimistic.id));
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "JIVYYA Assistant is temporarily unavailable."
-      );
+      console.error("[JIVYYA Assistant UI request failed]", reason);
+      setError("JIVYYA Intelligence is temporarily unavailable. Please try again.");
+      setFailedRequest({ content: content.trim() || action || "", action });
     } finally {
       setBusy(false);
     }
@@ -438,9 +438,18 @@ export function JivyyaAssistant({
         {error && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
             {error}
-            <p className="mt-1 text-amber-800">
-              You can still upload documents and continue your healthcare journey.
-            </p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <p className="text-amber-800">Your message was not lost.</p>
+              {failedRequest && (
+                <button
+                  type="button"
+                  onClick={() => send(failedRequest.content, failedRequest.action)}
+                  className="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 font-semibold text-amber-900 transition hover:bg-amber-100"
+                >
+                  Try again
+                </button>
+              )}
+            </div>
           </div>
         )}
 
