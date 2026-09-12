@@ -90,6 +90,27 @@ function structureBrowserParameters(text: string): ExtractedMedicalParameter[] {
     const match = text.match(pattern);
     if (match) parameters.push({ name, value: match[1], unit });
   }
+
+  const existingNames = new Set(parameters.map((parameter) => parameter.name.toLowerCase()));
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/\s+/g, " ").trim();
+    if (!line || /^(name|address|phone|mobile|email|date|doctor|patient|diagnosis|medicine|timing|notes?)\b/i.test(line)) continue;
+
+    const match = line.match(/^([A-Za-z][A-Za-z /().%'-]{2,}?)\s*(?:is\s+(?:male|female)\s*)?[:=]?\s*([<>]?\d+(?:\.\d+)?(?:\s*[-/]\s*\d+(?:\.\d+)?)?)\s*([A-Za-z%µ/]+)?\s*(?:\(?([<>]?\d+(?:\.\d+)?\s*[-/]\s*\d+(?:\.\d+)?)\s*([A-Za-z%µ/]+)?\)?)?$/i);
+    if (!match) continue;
+
+    const name = match[1].trim().replace(/\s+/g, " ");
+    if (name.length < 3 || /^(sr|no|sl|ref|range|page|lab)$/i.test(name)) continue;
+    if (existingNames.has(name.toLowerCase())) continue;
+
+    parameters.push({
+      name,
+      value: match[2].replace(/\s+/g, ""),
+      unit: match[3] || match[6] || "",
+      referenceRange: match[4]?.replace(/\s+/g, "") || "",
+    });
+    existingNames.add(name.toLowerCase());
+  }
   return parameters;
 }
 
