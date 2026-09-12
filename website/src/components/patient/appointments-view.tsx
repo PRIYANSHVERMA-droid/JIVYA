@@ -174,7 +174,7 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
       )}
 
       {/* Page Header Banner */}
-      <div className="p-6 bg-gradient-to-r from-sky-700 via-teal-700 to-emerald-800 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="jivya-product-banner p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold uppercase tracking-wider mb-2">
             <Calendar className="w-3.5 h-3.5" /> Patient Visit Management

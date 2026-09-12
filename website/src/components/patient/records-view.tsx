@@ -109,7 +109,7 @@ export function MedicalRecordsView({ patientName }: MedicalRecordsViewProps) {
       )}
 
       {/* Page Header Banner */}
-      <div className="p-6 bg-gradient-to-r from-violet-700 via-indigo-700 to-purple-800 rounded-3xl text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="jivya-product-banner p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold uppercase tracking-wider mb-2">
             <ClipboardList className="w-3.5 h-3.5" /> Electronic Health Records (EHR)
@@ -173,7 +173,7 @@ export function MedicalRecordsView({ patientName }: MedicalRecordsViewProps) {
               <CardHeader className="p-5 border-b border-border-primary bg-bg-tertiary/30">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold shrink-0">
                       <ClipboardList className="w-5 h-5" />
                     </div>
                     <div>

@@ -22,7 +22,9 @@ export function Reveal({
   staggerChildren = false,
   staggerDelay = 100,
 }: RevealProps) {
-  const [isVisible, setIsVisible] = React.useState(false);
+  // Content must remain readable even if an observer is unavailable or delayed.
+  // Motion is progressive enhancement, never a prerequisite for visibility.
+  const [isVisible, setIsVisible] = React.useState(true);
   const elementRef = React.useRef<HTMLDivElement>(null);
   const { isMobile } = usePointerCapability();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -37,7 +39,7 @@ export function Reveal({
       return;
     }
 
-    // Fast timer fallback so content is never blank
+    // Fast timer fallback so content is never blank if an observer is delayed.
     const fallbackTimer = setTimeout(() => {
       setIsVisible(true);
     }, 400 + delay);
@@ -63,19 +65,19 @@ export function Reveal({
   }, [delay, prefersReducedMotion]);
 
   const getTransformClass = () => {
-    if (isVisible) return "translate-x-0 translate-y-0 opacity-100";
+    if (isVisible) return "translate-x-0 translate-y-0";
     const isSmallY = mobileTranslateY === 3;
     switch (direction) {
       case "up":
-        return isSmallY ? "translate-y-3 opacity-0" : "translate-y-6 opacity-0";
+        return isSmallY ? "translate-y-3" : "translate-y-6";
       case "down":
-        return isSmallY ? "-translate-y-3 opacity-0" : "-translate-y-6 opacity-0";
+        return isSmallY ? "-translate-y-3" : "-translate-y-6";
       case "left":
-        return "translate-x-6 opacity-0";
+        return "translate-x-6";
       case "right":
-        return "-translate-x-6 opacity-0";
+        return "-translate-x-6";
       default:
-        return "opacity-0";
+        return "";
     }
   };
 
@@ -86,7 +88,7 @@ export function Reveal({
       style={{
         transitionDuration: mobileDuration + "ms",
         transitionDelay: delay + "ms",
-        willChange: "transform, opacity",
+        willChange: "transform",
       }}
     >
       {children}

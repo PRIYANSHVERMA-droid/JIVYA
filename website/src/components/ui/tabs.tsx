@@ -38,7 +38,7 @@ export function Tabs({ tabs, activeTab, onChange, className = "" }: TabsProps) {
                 className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                   isActive
                     ? "bg-brand-100 text-brand-700"
-                    : "bg-slate-100 text-slate-600"
+                    : "bg-bg-tertiary text-text-secondary"
                 }`}
               >
                 {tab.count}

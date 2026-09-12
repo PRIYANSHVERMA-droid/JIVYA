@@ -55,33 +55,33 @@ export async function LegalPageLayout({
         </nav>
 
         {/* Hero Header */}
-        <div className="bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 dark:from-slate-950 dark:to-slate-900 text-white rounded-3xl p-8 sm:p-12 mb-10 shadow-xl border border-slate-800 relative overflow-hidden">
-          <div className="absolute -right-12 -top-12 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="bg-[#f5f1e8] dark:bg-[#0b302c] text-[#0b302c] dark:text-[#f5f1e8] rounded-3xl p-8 sm:p-12 mb-10 shadow-sm dark:shadow-xl border border-[#dde3df] dark:border-white/10 relative overflow-hidden transition-colors">
+          <div className="absolute -right-12 -top-12 w-64 h-64 bg-[#14a99d]/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs font-semibold uppercase tracking-wider mb-4 border border-brand-500/30">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#14a99d]/15 text-[#14a99d] dark:text-[#91e2d5] text-xs font-semibold uppercase tracking-wider mb-4 border border-[#14a99d]/30">
               <Shield className="w-3.5 h-3.5" />
               {badge}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
               {title}
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-base text-[#53615d] dark:text-[#c1d5cf] leading-relaxed">
               {description}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-slate-400 pt-4 border-t border-slate-800">
+            <div className="mt-6 flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-[#71817c] dark:text-[#91aaa2] pt-4 border-t border-[#dde3df] dark:border-white/10">
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-brand-400" />
+                <Clock className="w-3.5 h-3.5 text-[#14a99d] dark:text-[#91e2d5]" />
                 <span>Effective &amp; Last Updated: {lastUpdated}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>DPDP Act 2023 &bull; ABDM Compliant</span>
               </div>
               <a
                 href="mailto:jivya.health@gmail.com"
-                className="flex items-center gap-1.5 hover:text-white transition underline"
+                className="flex items-center gap-1.5 hover:text-[#14a99d] dark:hover:text-white transition underline"
               >
-                <Mail className="w-3.5 h-3.5 text-brand-400" />
+                <Mail className="w-3.5 h-3.5 text-[#14a99d] dark:text-[#91e2d5]" />
                 <span>jivya.health@gmail.com</span>
               </a>
             </div>

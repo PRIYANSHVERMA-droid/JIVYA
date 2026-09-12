@@ -99,12 +99,12 @@ const patientNavItems: NavItem[] = [
 
   return (
     <aside
-      className={`fixed top-0 left-0 bottom-0 z-30 flex flex-col bg-bg-secondary border-r border-border-primary transition-all duration-200 ${
+      className={`fixed top-0 left-0 bottom-0 z-30 flex flex-col bg-white/80 dark:bg-[#111a17]/85 backdrop-blur-xl border-r border-black/[0.06] dark:border-white/[0.08] transition-all duration-200 shadow-xl shadow-black/5 dark:shadow-black/40 ${
         isOpen ? "w-64" : "w-20"
       }`}
     >
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-border-primary">
+      <div className="h-16 px-4 flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08]">
         <Link href="/" className="flex items-center gap-3 overflow-hidden">
           <Image
             src="/logo.png"
@@ -115,10 +115,10 @@ const patientNavItems: NavItem[] = [
           sizes="34px" />
           {isOpen && (
             <div className="flex flex-col">
-              <span className="font-extrabold text-lg text-text-primary tracking-tight leading-none">
+              <span className="font-extrabold text-lg text-[#0b302c] dark:text-[#ecf3f0] tracking-tight leading-none">
                 JIVYYA
               </span>
-              <span className="text-[10px] font-semibold text-text-muted tracking-widest uppercase mt-0.5">
+              <span className="text-[10px] font-semibold text-[#71817c] dark:text-[#94a8a2] tracking-widest uppercase mt-0.5">
                 HEALTHCARE
               </span>
             </div>
@@ -126,7 +126,7 @@ const patientNavItems: NavItem[] = [
         </Link>
         <button
           onClick={onToggle}
-          className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-text-muted hover:text-text-primary hover:bg-bg-tertiary active:bg-bg-primary active:scale-95 transition-all cursor-pointer"
+          className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#71817c] hover:text-[#0b302c] dark:hover:text-[#ecf3f0] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-all cursor-pointer"
           aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
           {isOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -135,8 +135,8 @@ const patientNavItems: NavItem[] = [
 
       {/* Role Badge Indicator */}
       {isOpen && (
-        <div className="px-4 py-3 bg-bg-tertiary/60 border-b border-border-primary flex items-center justify-between">
-          <span className="text-xs font-semibold text-text-secondary">Active Workspace</span>
+        <div className="px-4 py-2.5 bg-black/[0.02] dark:bg-white/[0.02] border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
+          <span className="text-xs font-semibold text-[#53615d] dark:text-[#94a8a2]">Active Workspace</span>
           <Badge variant={roleMeta.badgeVariant}>{roleMeta.badge}</Badge>
         </div>
       )}
@@ -158,14 +158,14 @@ const patientNavItems: NavItem[] = [
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-all group active:scale-[0.98] ${
                 isActive
-                  ? "bg-brand-500/10 text-brand-600 dark:text-brand-400 font-semibold active:bg-brand-500/20"
-                  : "text-text-secondary hover:bg-bg-tertiary active:bg-bg-primary hover:text-text-primary"
+                  ? "bg-[#14a99d]/10 text-[#0b302c] dark:bg-[#202e2a] dark:text-[#38c9ba] font-bold shadow-sm"
+                  : "text-[#53615d] dark:text-[#94a8a2] hover:bg-[#e9efec] dark:hover:bg-[#17221f] hover:text-[#111715] dark:hover:text-[#ecf3f0]"
               }`}
               title={!isOpen ? item.label : undefined}
             >
               <div
                 className={`shrink-0 ${
-                  isActive ? "text-brand-600 dark:text-brand-400" : "text-text-muted group-hover:text-text-secondary"
+                  isActive ? "text-[#14a99d] dark:text-[#38c9ba]" : "text-[#71817c] group-hover:text-[#53615d] dark:group-hover:text-[#ecf3f0]"
                 }`}
               >
                 {item.icon}
@@ -174,7 +174,7 @@ const patientNavItems: NavItem[] = [
                 <div className="flex-1 flex items-center justify-between truncate">
                   <span className="truncate">{item.label}</span>
                   {item.badge && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#14a99d]/15 text-[#14a99d] dark:text-[#38c9ba]">
                       {item.badge}
                     </span>
                   )}
