@@ -33,16 +33,64 @@ async function processImageInBrowser(file: File): Promise<OCRProcessingResult> {
     const text = result.data.text.trim();
     if (!text) throw new Error("No text was detected in the image.");
 
+    const structuredInfo: StructuredMedicalInfo = {
+      ...structureBrowserMedicalText(text),
+      rawText: text,
+    };
+
     return {
       success: true,
-      structuredInfo: { rawText: text },
-      parameters: [],
+      structuredInfo,
+      parameters: structureBrowserParameters(text),
       source: "browser_tesseract_ocr",
       rawJson: { raw_text: text },
     };
   } finally {
     await worker.terminate();
   }
+}
+
+function structureBrowserMedicalText(text: string): StructuredMedicalInfo {
+  const patientMatch = text.match(/Name\s*:\s*([^\n(]+?)(?:\s*\((\d{1,3})\s*y[^,)]*,?\s*(Male|Female|Other))?/i);
+  const doctorMatch = text.match(/\bDr\.?\s+([A-Za-z .]+?)(?=\s+(?:MBBS|MS|MD|DNB|Regd?\.?|$))/i);
+  const diagnosisMatch = text.match(/Diagnosis\s*:\s*([^\n]+)/i);
+  const medications: StructuredMedicationItem[] = [];
+
+  for (const line of text.split(/\r?\n/)) {
+    const medicationMatch = line.match(/^\s*\d+[.)]\s*(?:DRP\.?|TAB\.?|CAP\.?|SYP\.?|INJ\.?)\s+(.+?)(?:\s+\*|\s+\d+\s*[-–]\s*\d+|\s*$)/i);
+    if (medicationMatch) {
+      const medicine = medicationMatch[1].replace(/\s+/g, " ").trim();
+      if (medicine) medications.push({ medicine, dose: "—", frequency: "As directed" });
+    }
+  }
+
+  return {
+    patient: patientMatch
+      ? { name: patientMatch[1].replace(/\s+/g, " ").trim(), age: patientMatch[2] ? `${patientMatch[2]} years` : "", gender: patientMatch[3] || "" }
+      : undefined,
+    doctor: doctorMatch ? `Dr. ${doctorMatch[1].trim()}` : undefined,
+    diagnosis: diagnosisMatch ? diagnosisMatch[1].replace(/\s+/g, " ").trim() : undefined,
+    medications,
+  };
+}
+
+function structureBrowserParameters(text: string): ExtractedMedicalParameter[] {
+  const parameters: ExtractedMedicalParameter[] = [];
+  const patterns = [
+    ["Blood Pressure", /BP\s*([\d/]+)\s*mmHg/i, "mmHg"],
+    ["Pulse", /Pulse\s*(\d+)\s*bpm/i, "bpm"],
+    ["Height", /Height\s*(\d+)\s*cm/i, "cm"],
+    ["Weight", /Weight\s*(\d+)\s*kg/i, "kg"],
+    ["Temperature", /Temperature\s*([\d.]+)\s*F/i, "F"],
+    ["BMI", /BMI\s*([\d.]+)\s*Kg\/m2/i, "Kg/m2"],
+    ["SpO2", /SPO2\s*(\d+)\s*%/i, "%"],
+  ] as const;
+
+  for (const [name, pattern, unit] of patterns) {
+    const match = text.match(pattern);
+    if (match) parameters.push({ name, value: match[1], unit });
+  }
+  return parameters;
 }
 
 /**
