@@ -92,8 +92,24 @@ export async function POST(req: Request) {
       invitationId = `inv_sim_${Date.now()}`;
     }
 
-    // Update application in MongoDB hospital_applications collection
+    // Update application in global server memory store
     const approvedAt = new Date().toISOString();
+    if (global._inMemoryHospitalApps) {
+      global._inMemoryHospitalApps = global._inMemoryHospitalApps.map((item) =>
+        item.id === applicationId || item.referenceId === referenceId
+          ? {
+              ...item,
+              status: "approved" as const,
+              assignedHospitalId: hospitalId,
+              approvedAt,
+              invitationStatus: "dispatched" as const,
+              clerkInvitationId: invitationId || undefined,
+            }
+          : item
+      );
+    }
+
+    // Update application in MongoDB hospital_applications collection
     try {
       const db = await getDatabase();
       await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).updateOne(

@@ -211,51 +211,51 @@ export function HospitalOnboardingWizard() {
 
   if (currentStep === 7 && submissionResult) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-8 sm:p-12 text-center">
-          <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6 shadow-subtle">
+      <div className="max-w-3xl mx-auto px-4 pt-20 sm:pt-24 pb-12">
+        <div className="bg-white/90 dark:bg-[#111a17]/95 backdrop-blur-xl rounded-3xl border border-black/[0.08] dark:border-white/[0.1] shadow-2xl p-8 sm:p-12 text-center">
+          <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-6 shadow-sm border border-emerald-500/30">
             <CheckCircle2 className="w-9 h-9" />
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
             <span>Status: Pending Review</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight">
             Hospital Onboarding Request Submitted
           </h1>
 
-          <p className="text-sm text-slate-600 mt-3 max-w-lg mx-auto leading-relaxed">
-            Thank you for registering <strong className="text-slate-900">{submissionResult.hospitalName}</strong> on the JIVYYA Healthcare Platform.
+          <p className="text-sm text-slate-600 dark:text-[#a0b0ab] mt-3 max-w-lg mx-auto leading-relaxed">
+            Thank you for registering <strong className="text-slate-900 dark:text-[#ecf3f0]">{submissionResult.hospitalName}</strong> on the JIVYYA Healthcare Platform.
           </p>
 
-          <div className="my-8 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-left">
+          <div className="my-8 p-6 bg-slate-50/80 dark:bg-[#17221f]/90 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] text-left">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <span className="text-slate-400 uppercase font-semibold text-[10px] tracking-wider">
+                <span className="text-slate-400 dark:text-[#71817c] uppercase font-semibold text-[10px] tracking-wider">
                   Request Reference ID
                 </span>
-                <p className="font-mono font-bold text-sm text-brand-700 mt-0.5">
+                <p className="font-mono font-bold text-sm text-[#14a99d] dark:text-[#38c9ba] mt-0.5">
                   {submissionResult.referenceId}
                 </p>
               </div>
               <div>
-                <span className="text-slate-400 uppercase font-semibold text-[10px] tracking-wider">
+                <span className="text-slate-400 dark:text-[#71817c] uppercase font-semibold text-[10px] tracking-wider">
                   Privileged Admin Contact
                 </span>
-                <p className="font-medium text-slate-900 mt-0.5">{submissionResult.adminEmail}</p>
+                <p className="font-medium text-slate-900 dark:text-[#ecf3f0] mt-0.5">{submissionResult.adminEmail}</p>
               </div>
               <div>
-                <span className="text-slate-400 uppercase font-semibold text-[10px] tracking-wider">
+                <span className="text-slate-400 dark:text-[#71817c] uppercase font-semibold text-[10px] tracking-wider">
                   Hospital Type
                 </span>
-                <p className="font-medium text-slate-900 mt-0.5">{formData.hospitalType}</p>
+                <p className="font-medium text-slate-900 dark:text-[#ecf3f0] mt-0.5">{formData.hospitalType}</p>
               </div>
               <div>
-                <span className="text-slate-400 uppercase font-semibold text-[10px] tracking-wider">
+                <span className="text-slate-400 dark:text-[#71817c] uppercase font-semibold text-[10px] tracking-wider">
                   Configured Departments
                 </span>
-                <p className="font-medium text-slate-900 mt-0.5">
+                <p className="font-medium text-slate-900 dark:text-[#ecf3f0] mt-0.5">
                   {formData.selectedDepartments.length} Departments Selected
                 </p>
               </div>
@@ -321,33 +321,33 @@ export function HospitalOnboardingWizard() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12">
       <div className="mb-8 text-center max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold uppercase tracking-wider mb-3">
-          <Building2 className="w-3.5 h-3.5 text-brand-600" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#14a99d]/10 border border-[#14a99d]/30 text-[#14a99d] dark:text-[#38c9ba] text-xs font-semibold uppercase tracking-wider mb-3 backdrop-blur-sm">
+          <Building2 className="w-3.5 h-3.5" />
           <span>Organization Provisioning</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight">
           Set Up Your Hospital on JIVYYA
         </h1>
-        <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-[#a0b0ab] mt-2 leading-relaxed">
           Configure your hospital organization, clinical departments, facility capacity, and administrative contact for isolated tenancy on JIVYYA.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Progress Tracker (4 Cols) */}
-        <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-subtle p-6 lg:sticky lg:top-24">
-          <div className="flex items-center justify-between pb-5 border-b border-slate-100 mb-6">
+        <div className="lg:col-span-4 bg-white/90 dark:bg-[#111a17]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] shadow-xl rounded-3xl p-6 lg:sticky lg:top-24">
+          <div className="flex items-center justify-between pb-5 border-b border-black/[0.06] dark:border-white/[0.08] mb-6">
             <div>
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              <span className="text-[10px] font-bold text-slate-400 dark:text-[#71817c] uppercase tracking-widest">
                 Setup Progress
               </span>
-              <p className="text-base font-extrabold text-slate-900">
+              <p className="text-base font-extrabold text-slate-900 dark:text-[#ecf3f0]">
                 Step {currentStep} of 6
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center font-extrabold text-brand-700 text-sm">
+            <div className="w-12 h-12 rounded-2xl bg-[#14a99d]/10 border border-[#14a99d]/30 flex items-center justify-center font-extrabold text-[#14a99d] dark:text-[#38c9ba] text-sm">
               {Math.round((currentStep / 6) * 100)}%
             </div>
           </div>
@@ -367,19 +367,19 @@ export function HospitalOnboardingWizard() {
                   disabled={!isCompleted && !isCurrent}
                   className={`w-full flex items-center gap-3 p-3 rounded-2xl text-left transition-all ${
                     isCurrent
-                      ? "bg-brand-50/80 border border-brand-200 text-brand-900 font-bold shadow-subtle"
+                      ? "bg-[#14a99d]/15 border border-[#14a99d]/40 text-[#14a99d] dark:text-[#38c9ba] font-bold shadow-sm"
                       : isCompleted
-                      ? "hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] text-slate-700 font-medium cursor-pointer"
-                      : "text-slate-400 opacity-60 cursor-not-allowed"
+                      ? "hover:bg-slate-100 dark:hover:bg-[#1d2b27] text-slate-700 dark:text-[#c5d4cf] font-medium cursor-pointer"
+                      : "text-slate-400 dark:text-[#53615d] opacity-50 cursor-not-allowed"
                   }`}
                 >
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
                       isCurrent
-                        ? "bg-brand-600 text-white"
+                        ? "bg-[#14a99d] text-white shadow-sm"
                         : isCompleted
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                        : "bg-slate-100 dark:bg-[#17221f] text-slate-500 dark:text-[#71817c]"
                     }`}
                   >
                     {isCompleted ? <Check className="w-4 h-4" /> : step.number}
@@ -392,30 +392,30 @@ export function HospitalOnboardingWizard() {
             })}
           </nav>
 
-          <div className="mt-8 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600 space-y-2">
-            <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
-              <Lock className="w-3.5 h-3.5 text-brand-600" />
+          <div className="mt-8 p-4 bg-slate-50/80 dark:bg-[#17221f]/80 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] text-xs text-slate-600 dark:text-[#a0b0ab] space-y-2">
+            <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-[#ecf3f0] text-xs">
+              <Lock className="w-3.5 h-3.5 text-[#14a99d] dark:text-[#38c9ba]" />
               <span>Isolated Tenancy Guarantee</span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+            <p className="text-[11px] text-slate-500 dark:text-[#94a8a2] leading-relaxed">
               Every hospital on JIVYYA receives its own logical tenant boundary. Your patients, clinical staff, and medical records are strictly protected from all other healthcare institutions.
             </p>
           </div>
         </div>
 
         {/* Right Column: Active Form Step (8 Cols) */}
-        <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-10">
+        <div className="lg:col-span-8 bg-white/90 dark:bg-[#111a17]/95 backdrop-blur-xl rounded-3xl border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-6 sm:p-10">
           {/* STEP 1: IDENTITY */}
           {currentStep === 1 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#14a99d] dark:text-[#38c9ba] uppercase tracking-wider">
                   Step 01 &bull; Organization Identity
                 </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight mt-1">
                   Hospital &amp; Healthcare Identity
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-600 dark:text-[#a0b0ab] mt-1">
                   Provide your official hospital name and applicable registration identifiers.
                 </p>
               </div>
@@ -429,7 +429,7 @@ export function HospitalOnboardingWizard() {
                       setFormData((p) => ({ ...p, hospitalName: e.target.value }))
                     }
                     placeholder="e.g. Metro City Healthcare & Research Center"
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                   />
                 </FormField>
 
@@ -441,13 +441,13 @@ export function HospitalOnboardingWizard() {
                       setFormData((p) => ({ ...p, legalName: e.target.value }))
                     }
                     placeholder="e.g. Metro Health City Hospitals Private Limited"
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                   />
                 </FormField>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-[#94a8a2] uppercase tracking-wider mb-2">
                       Healthcare Facility Type *
                     </label>
                     <select
@@ -458,10 +458,10 @@ export function HospitalOnboardingWizard() {
                           hospitalType: e.target.value as HospitalType,
                         }))
                       }
-                      className="w-full h-11 px-3.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#17221f] border border-black/[0.08] dark:border-white/[0.1] text-xs text-slate-900 dark:text-[#ecf3f0] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     >
                       {HOSPITAL_TYPES.map((t) => (
-                        <option key={t} value={t}>
+                        <option key={t} value={t} className="bg-white dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]">
                           {t}
                         </option>
                       ))}
@@ -476,7 +476,7 @@ export function HospitalOnboardingWizard() {
                         setFormData((p) => ({ ...p, registrationNumber: e.target.value }))
                       }
                       placeholder="e.g. REG-HOSP-2024-MH889 / Clinical Est. No."
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                 </div>
@@ -488,13 +488,13 @@ export function HospitalOnboardingWizard() {
           {currentStep === 2 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#14a99d] dark:text-[#38c9ba] uppercase tracking-wider">
                   Step 02 &bull; Facility &amp; Capacity
                 </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight mt-1">
                   Physical Facility &amp; Capabilities
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-600 dark:text-[#a0b0ab] mt-1">
                   Specify physical location, capacity, and active service wings.
                 </p>
               </div>
@@ -508,7 +508,7 @@ export function HospitalOnboardingWizard() {
                       setFormData((p) => ({ ...p, address: e.target.value }))
                     }
                     placeholder="e.g. Plot 42, Institutional Area, Sector 18"
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                   />
                 </FormField>
 
@@ -521,7 +521,7 @@ export function HospitalOnboardingWizard() {
                         setFormData((p) => ({ ...p, city: e.target.value }))
                       }
                       placeholder="e.g. New Delhi"
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                   <FormField label="State" required error={formErrors.state}>
@@ -532,7 +532,7 @@ export function HospitalOnboardingWizard() {
                         setFormData((p) => ({ ...p, state: e.target.value }))
                       }
                       placeholder="e.g. Delhi"
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                   <FormField label="PIN / Postal Code" required error={formErrors.pinCode}>
@@ -543,7 +543,7 @@ export function HospitalOnboardingWizard() {
                         setFormData((p) => ({ ...p, pinCode: e.target.value }))
                       }
                       placeholder="e.g. 110001"
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                 </div>
@@ -560,7 +560,7 @@ export function HospitalOnboardingWizard() {
                           bedsCount: parseInt(e.target.value) || 0,
                         }))
                       }
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                   <FormField label="Consultation / OPD Rooms Count">
@@ -574,13 +574,13 @@ export function HospitalOnboardingWizard() {
                           consultationRoomsCount: parseInt(e.target.value) || 1,
                         }))
                       }
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                 </div>
 
                 <div className="pt-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-[#94a8a2] uppercase tracking-wider mb-3">
                     Active Clinical Services
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -592,7 +592,7 @@ export function HospitalOnboardingWizard() {
                     ].map((srv) => (
                       <label
                         key={srv.key}
-                        className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] cursor-pointer transition-all text-xs font-medium text-slate-800"
+                        className="flex items-center gap-3 p-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] hover:bg-slate-50 dark:hover:bg-[#1d2b27] active:scale-[0.99] cursor-pointer transition-all text-xs font-medium text-slate-800 dark:text-[#ecf3f0]"
                       >
                         <input
                           type="checkbox"
@@ -603,7 +603,7 @@ export function HospitalOnboardingWizard() {
                               [srv.key]: e.target.checked,
                             }))
                           }
-                          className="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500"
+                          className="w-4 h-4 rounded text-[#14a99d] border-slate-300 dark:border-white/20 focus:ring-[#14a99d]"
                         />
                         <span>{srv.label}</span>
                       </label>
@@ -618,20 +618,20 @@ export function HospitalOnboardingWizard() {
           {currentStep === 3 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#14a99d] dark:text-[#38c9ba] uppercase tracking-wider">
                   Step 03 &bull; Clinical Departments
                 </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight mt-1">
                   Configure Hospital Departments
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-600 dark:text-[#a0b0ab] mt-1">
                   Select your hospital's operational departments or add custom clinical specialties.
                 </p>
               </div>
 
               {formErrors.departments && (
-                <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-200 text-xs rounded-xl flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
                   <span>{formErrors.departments}</span>
                 </div>
               )}
@@ -646,14 +646,14 @@ export function HospitalOnboardingWizard() {
                       onClick={() => toggleDepartment(dept)}
                       className={`flex items-center justify-between p-3 rounded-xl border text-xs font-semibold text-left transition-all active:scale-[0.99] ${
                         isSelected
-                          ? "bg-brand-50/80 border-brand-300 text-brand-900 shadow-subtle"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 active:bg-slate-100"
+                          ? "bg-[#14a99d]/15 border-[#14a99d] text-[#14a99d] dark:text-[#38c9ba] shadow-sm font-bold"
+                          : "bg-white dark:bg-[#17221f] border-black/[0.08] dark:border-white/[0.1] text-slate-800 dark:text-[#ecf3f0] hover:bg-slate-50 dark:hover:bg-[#1d2b27] hover:border-[#14a99d]/40"
                       }`}
                     >
                       <span>{dept}</span>
                       <div
                         className={`w-4 h-4 rounded flex items-center justify-center ${
-                          isSelected ? "bg-brand-600 text-white" : "border border-slate-300"
+                          isSelected ? "bg-[#14a99d] text-white" : "border border-slate-300 dark:border-white/20"
                         }`}
                       >
                         {isSelected && <Check className="w-3 h-3" />}
@@ -664,7 +664,7 @@ export function HospitalOnboardingWizard() {
               </div>
 
               <div className="pt-2">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-slate-700 dark:text-[#94a8a2] uppercase tracking-wider mb-2">
                   + Add Custom Department / Specialty
                 </label>
                 <div className="flex gap-2">
@@ -679,10 +679,16 @@ export function HospitalOnboardingWizard() {
                       }
                     }}
                     placeholder="e.g. Neonatology, Nuclear Medicine, Nephrology..."
-                    className="flex-1 h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="flex-1 h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                   />
-                  <Button type="button" variant="outline" size="md" onClick={addCustomDepartment}>
-                    <Plus className="w-4 h-4 mr-1" /> Add
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    onClick={addCustomDepartment}
+                    className="border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-slate-800 dark:text-[#ecf3f0] hover:bg-slate-100 dark:hover:bg-[#202e2a]"
+                  >
+                    <Plus className="w-4 h-4 mr-1 text-[#14a99d] dark:text-[#38c9ba]" /> Add
                   </Button>
                 </div>
 
@@ -691,13 +697,13 @@ export function HospitalOnboardingWizard() {
                     {formData.customDepartments.map((cd) => (
                       <span
                         key={cd}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-800 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14a99d]/15 border border-[#14a99d]/30 text-[#14a99d] dark:text-[#38c9ba] text-xs font-semibold"
                       >
                         <span>{cd}</span>
                         <button
                           type="button"
                           onClick={() => removeCustomDepartment(cd)}
-                          className="w-5 h-5 -mr-1 rounded-full flex items-center justify-center hover:bg-rose-100 hover:text-rose-700 active:bg-rose-200 active:scale-95 text-slate-400 text-sm transition-all cursor-pointer"
+                          className="w-5 h-5 -mr-1 rounded-full flex items-center justify-center hover:bg-rose-500/20 hover:text-rose-600 text-slate-400 text-sm transition-all cursor-pointer"
                           aria-label={`Remove ${cd}`}
                         >
                           &times;
@@ -714,13 +720,13 @@ export function HospitalOnboardingWizard() {
           {currentStep === 4 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#14a99d] dark:text-[#38c9ba] uppercase tracking-wider">
                   Step 04 &bull; Clinical Operations
                 </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight mt-1">
                   Operating Hours &amp; Capacity
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-600 dark:text-[#a0b0ab] mt-1">
                   Configure OPD timings, expected volume, and queue workflow preferences.
                 </p>
               </div>
@@ -735,7 +741,7 @@ export function HospitalOnboardingWizard() {
                         setFormData((p) => ({ ...p, opdWorkingHours: e.target.value }))
                       }
                       placeholder="e.g. 08:00 AM - 08:00 PM"
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                   <FormField label="Estimated Daily Patient Volume">
@@ -746,7 +752,7 @@ export function HospitalOnboardingWizard() {
                         setFormData((p) => ({ ...p, avgDailyPatientVolume: e.target.value }))
                       }
                       placeholder="e.g. 250 - 400 visits/day"
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                 </div>
@@ -763,7 +769,7 @@ export function HospitalOnboardingWizard() {
                           expectedDoctorCount: parseInt(e.target.value) || 1,
                         }))
                       }
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                   <FormField label="Expected Support Staff Count">
@@ -777,13 +783,13 @@ export function HospitalOnboardingWizard() {
                           expectedStaffCount: parseInt(e.target.value) || 1,
                         }))
                       }
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                 </div>
 
                 <div className="pt-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-[#94a8a2] uppercase tracking-wider mb-3">
                     Queue &amp; Digital Workflow Features
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -795,7 +801,7 @@ export function HospitalOnboardingWizard() {
                     ].map((feat) => (
                       <label
                         key={feat.key}
-                        className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] cursor-pointer transition-all text-xs font-medium text-slate-800"
+                        className="flex items-center gap-3 p-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] hover:bg-slate-50 dark:hover:bg-[#1d2b27] active:scale-[0.99] cursor-pointer transition-all text-xs font-medium text-slate-800 dark:text-[#ecf3f0]"
                       >
                         <input
                           type="checkbox"
@@ -806,7 +812,7 @@ export function HospitalOnboardingWizard() {
                               [feat.key]: e.target.checked,
                             }))
                           }
-                          className="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500"
+                          className="w-4 h-4 rounded text-[#14a99d] border-slate-300 dark:border-white/20 focus:ring-[#14a99d]"
                         />
                         <span>{feat.label}</span>
                       </label>
@@ -821,21 +827,21 @@ export function HospitalOnboardingWizard() {
           {currentStep === 5 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#14a99d] dark:text-[#38c9ba] uppercase tracking-wider">
                   Step 05 &bull; Privileged Account
                 </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight mt-1">
                   Hospital Administrator Setup
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-600 dark:text-[#a0b0ab] mt-1">
                   The hospital administrator is a privileged tenant authority with staff onboarding and configuration access.
                 </p>
               </div>
 
-              <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="p-4 bg-amber-500/10 rounded-2xl border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
-                  <strong>Privileged Account Provisioning:</strong> Public users cannot self-assign administrator roles. Upon verification, the JIVYYA platform team will provision this administrator account with secure temporary credentials.
+                  <strong className="text-amber-900 dark:text-amber-200">Privileged Account Provisioning:</strong> Public users cannot self-assign administrator roles. Upon verification, the JIVYYA platform team will provision this administrator account with secure temporary credentials.
                 </div>
               </div>
 
@@ -848,13 +854,13 @@ export function HospitalOnboardingWizard() {
                       setFormData((p) => ({ ...p, adminFullName: e.target.value }))
                     }
                     placeholder="e.g. Facility Administrator"
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                   />
                 </FormField>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-[#94a8a2] uppercase tracking-wider mb-2">
                       Designation / Role *
                     </label>
                     <select
@@ -862,13 +868,13 @@ export function HospitalOnboardingWizard() {
                       onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                         setFormData((p) => ({ ...p, adminDesignation: e.target.value }))
                       }
-                      className="w-full h-11 px-3.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#17221f] border border-black/[0.08] dark:border-white/[0.1] text-xs text-slate-900 dark:text-[#ecf3f0] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     >
-                      <option value="Medical Superintendent">Medical Superintendent</option>
-                      <option value="Hospital Administrator">Hospital Administrator</option>
-                      <option value="Operations Manager">Operations Manager</option>
-                      <option value="IT Director">IT Director</option>
-                      <option value="Managing Director">Managing Director</option>
+                      <option value="Medical Superintendent" className="bg-white dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]">Medical Superintendent</option>
+                      <option value="Hospital Administrator" className="bg-white dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]">Hospital Administrator</option>
+                      <option value="Operations Manager" className="bg-white dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]">Operations Manager</option>
+                      <option value="IT Director" className="bg-white dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]">IT Director</option>
+                      <option value="Managing Director" className="bg-white dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]">Managing Director</option>
                     </select>
                   </div>
 
@@ -880,7 +886,7 @@ export function HospitalOnboardingWizard() {
                         setFormData((p) => ({ ...p, adminEmail: e.target.value }))
                       }
                       placeholder="e.g. admin.operations@metrohealth.com"
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                     />
                   </FormField>
                 </div>
@@ -893,7 +899,7 @@ export function HospitalOnboardingWizard() {
                       setFormData((p) => ({ ...p, adminPhone: e.target.value }))
                     }
                     placeholder="e.g. +91 98765 43210"
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30 focus:border-[#14a99d]"
                   />
                 </FormField>
               </div>
@@ -904,64 +910,64 @@ export function HospitalOnboardingWizard() {
           {currentStep === 6 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#14a99d] dark:text-[#38c9ba] uppercase tracking-wider">
                   Step 06 &bull; Final Review
                 </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-[#ecf3f0] tracking-tight mt-1">
                   Review &amp; Submit Onboarding Request
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-600 dark:text-[#a0b0ab] mt-1">
                   Please verify your hospital configuration before submitting for tenant provisioning.
                 </p>
               </div>
 
               <div className="space-y-4 text-xs">
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div className="p-4 bg-slate-50/80 dark:bg-[#17221f]/90 rounded-2xl border border-black/[0.06] dark:border-white/[0.08]">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-bold text-slate-900 text-sm">Hospital Identity</span>
+                    <span className="font-bold text-slate-900 dark:text-[#ecf3f0] text-sm">Hospital Identity</span>
                     <button
                       type="button"
                       onClick={() => setCurrentStep(1)}
-                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
+                      className="text-[#14a99d] dark:text-[#38c9ba] hover:underline font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-slate-600">
-                    <div>Name: <strong className="text-slate-900">{formData.hospitalName || "Not provided"}</strong></div>
-                    <div>Type: <strong className="text-slate-900">{formData.hospitalType}</strong></div>
-                    <div>Reg No: <strong className="text-slate-900">{formData.registrationNumber || "Not provided"}</strong></div>
+                  <div className="grid grid-cols-2 gap-2 text-slate-600 dark:text-[#a0b0ab]">
+                    <div>Name: <strong className="text-slate-900 dark:text-[#ecf3f0]">{formData.hospitalName || "Not provided"}</strong></div>
+                    <div>Type: <strong className="text-slate-900 dark:text-[#ecf3f0]">{formData.hospitalType}</strong></div>
+                    <div>Reg No: <strong className="text-slate-900 dark:text-[#ecf3f0]">{formData.registrationNumber || "Not provided"}</strong></div>
                   </div>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div className="p-4 bg-slate-50/80 dark:bg-[#17221f]/90 rounded-2xl border border-black/[0.06] dark:border-white/[0.08]">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-bold text-slate-900 text-sm">Facility &amp; Location</span>
+                    <span className="font-bold text-slate-900 dark:text-[#ecf3f0] text-sm">Facility &amp; Location</span>
                     <button
                       type="button"
                       onClick={() => setCurrentStep(2)}
-                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
+                      className="text-[#14a99d] dark:text-[#38c9ba] hover:underline font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>
                   </div>
-                  <p className="text-slate-600">
+                  <p className="text-slate-600 dark:text-[#a0b0ab]">
                     {formData.address}, {formData.city}, {formData.state} - {formData.pinCode}
                   </p>
-                  <p className="text-slate-500 mt-1">
+                  <p className="text-slate-500 dark:text-[#94a8a2] mt-1">
                     Beds: {formData.bedsCount} | OPD Rooms: {formData.consultationRoomsCount}
                   </p>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div className="p-4 bg-slate-50/80 dark:bg-[#17221f]/90 rounded-2xl border border-black/[0.06] dark:border-white/[0.08]">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-bold text-slate-900 text-sm">
+                    <span className="font-bold text-slate-900 dark:text-[#ecf3f0] text-sm">
                       Configured Departments ({formData.selectedDepartments.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => setCurrentStep(3)}
-                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
+                      className="text-[#14a99d] dark:text-[#38c9ba] hover:underline font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>
@@ -970,7 +976,7 @@ export function HospitalOnboardingWizard() {
                     {formData.selectedDepartments.map((d) => (
                       <span
                         key={d}
-                        className="px-2.5 py-0.5 bg-white border border-slate-200 rounded-lg text-[11px] font-medium text-slate-800"
+                        className="px-2.5 py-0.5 bg-white dark:bg-[#111a17] border border-black/[0.08] dark:border-white/[0.1] rounded-lg text-[11px] font-medium text-slate-800 dark:text-[#ecf3f0]"
                       >
                         {d}
                       </span>
@@ -978,22 +984,22 @@ export function HospitalOnboardingWizard() {
                   </div>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div className="p-4 bg-slate-50/80 dark:bg-[#17221f]/90 rounded-2xl border border-black/[0.06] dark:border-white/[0.08]">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-bold text-slate-900 text-sm">Admin Account Contact</span>
+                    <span className="font-bold text-slate-900 dark:text-[#ecf3f0] text-sm">Admin Account Contact</span>
                     <button
                       type="button"
                       onClick={() => setCurrentStep(5)}
-                      className="text-brand-600 hover:underline active:text-brand-800 active:scale-95 font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
+                      className="text-[#14a99d] dark:text-[#38c9ba] hover:underline font-semibold min-h-[44px] inline-flex items-center transition-all cursor-pointer"
                     >
                       Edit &rarr;
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-slate-600">
-                    <div>Admin Name: <strong className="text-slate-900">{formData.adminFullName || "Not provided"}</strong></div>
-                    <div>Designation: <strong className="text-slate-900">{formData.adminDesignation}</strong></div>
-                    <div>Official Email: <strong className="text-slate-900">{formData.adminEmail || "Not provided"}</strong></div>
-                    <div>Phone: <strong className="text-slate-900">{formData.adminPhone || "Not provided"}</strong></div>
+                  <div className="grid grid-cols-2 gap-2 text-slate-600 dark:text-[#a0b0ab]">
+                    <div>Admin Name: <strong className="text-slate-900 dark:text-[#ecf3f0]">{formData.adminFullName || "Not provided"}</strong></div>
+                    <div>Designation: <strong className="text-slate-900 dark:text-[#ecf3f0]">{formData.adminDesignation}</strong></div>
+                    <div>Official Email: <strong className="text-slate-900 dark:text-[#ecf3f0]">{formData.adminEmail || "Not provided"}</strong></div>
+                    <div>Phone: <strong className="text-slate-900 dark:text-[#ecf3f0]">{formData.adminPhone || "Not provided"}</strong></div>
                   </div>
                 </div>
               </div>
@@ -1001,7 +1007,7 @@ export function HospitalOnboardingWizard() {
           )}
 
           {/* Navigation Controls */}
-          <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+          <div className="mt-8 pt-6 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
             {currentStep > 1 ? (
               <Button
                 type="button"
@@ -1009,6 +1015,7 @@ export function HospitalOnboardingWizard() {
                 size="md"
                 onClick={handlePrev}
                 leftIcon={<ArrowLeft className="w-4 h-4" />}
+                className="border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] text-slate-800 dark:text-[#ecf3f0] hover:bg-slate-100 dark:hover:bg-[#202e2a]"
               >
                 Previous
               </Button>
@@ -1023,6 +1030,7 @@ export function HospitalOnboardingWizard() {
                 size="md"
                 onClick={handleNext}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="bg-[#14a99d] hover:bg-[#0f8b81] text-white shadow-md shadow-[#14a99d]/20 font-bold"
               >
                 Continue to Step {currentStep + 1}
               </Button>
@@ -1034,6 +1042,7 @@ export function HospitalOnboardingWizard() {
                 onClick={handleSubmit}
                 isLoading={isSubmitting}
                 rightIcon={<CheckCircle2 className="w-4 h-4" />}
+                className="bg-[#14a99d] hover:bg-[#0f8b81] text-white shadow-md shadow-[#14a99d]/20 font-bold"
               >
                 Submit Hospital Onboarding Request
               </Button>

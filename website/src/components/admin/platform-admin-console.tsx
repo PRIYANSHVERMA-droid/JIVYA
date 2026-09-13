@@ -71,9 +71,13 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
     }
   }, [searchParams]);
 
-  // Fetch live applications on mount, tab change, and storage events
+  // Fetch live applications on mount, tab change, polling interval, and storage events
   React.useEffect(() => {
     loadApplications();
+
+    const interval = setInterval(() => {
+      loadApplications();
+    }, 4000);
 
     const handleStorage = (e: StorageEvent) => {
       if (e.key === "jivyya_hospital_applications") {
@@ -82,7 +86,10 @@ export function PlatformAdminConsole({ adminName }: { adminName: string }) {
     };
 
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, [activeTab, loadApplications]);
 
   const handleTabChange = (newTab: string) => {

@@ -4,15 +4,13 @@ import { getDatabase } from "@/lib/db/mongodb";
 import {
   COLLECTIONS,
   MongoConversation,
-  MongoPatientDocument,
   MongoClinicalSummary,
 } from "@/lib/db/models";
-import { AssistantMessage, AssistantAction, AssistantSafetySignal } from "@/types/assistant";
-import { PatientDocument } from "@/types/healthcare";
+import { AssistantMessage, AssistantSafetySignal } from "@/types/assistant";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://receive-ref-parking-graph.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://solve-congressional-static-pressure.trycloudflare.com";
 
 async function getExternalAssistantHeaders() {
   const { getToken } = await auth().catch(() => ({ getToken: async () => null }));
@@ -109,73 +107,11 @@ function detectSafetySignal(text: string): AssistantSafetySignal | undefined {
   return undefined;
 }
 
-function generateChatResponse(
-  content: string,
-  action?: string,
-  docs: PatientDocument[] = []
-): { reply: string; actions?: AssistantAction[]; summaryFragment?: string } {
-  const lower = content.toLowerCase();
-
-  if (action === "explain" || lower.includes("explain")) {
-    if (docs.length > 0) {
-      const doc = docs[0];
-      const paramsList = doc.extractedData?.parameters?.map((p) => `${p.name}: ${p.value} ${p.unit || ""}`).join(", ");
-      return {
-        reply: `Here is an explanation of your **${doc.name}** (${doc.documentType || "Medical Document"}):\n\n${doc.extractedData?.summary || "The document has been verified and safely stored."}\n\n${paramsList ? `Key Clinical Findings: ${paramsList}.` : ""} Please note that all lab results should be reviewed in person with your treating physician.`,
-        actions: [
-          { id: "prepare_visit", label: "Prepare visit questions" },
-          { id: "continue_intake", label: "Add to pre-consult intake" },
-        ],
-        summaryFragment: `Reviewed ${doc.name} with patient. Document findings discussed.`,
-      };
-    }
-    return {
-      reply: "Please select or upload a document (lab report, prescription, or scan) from your library that you'd like me to explain.",
-      actions: [{ id: "view_document", label: "Select a document" }],
-    };
-  }
-
-  if (action === "summarize" || lower.includes("summarize")) {
-    return {
-      reply: `Here is a clinical summary of your health profile: You have active records stored in your health locker. Your symptoms and uploaded reports have been compiled into your digital pre-consultation brief for your next doctor appointment.`,
-      actions: [
-        { id: "prepare_visit", label: "Questions for doctor" },
-        { id: "review_history", label: "View medical history" },
-      ],
-      summaryFragment: "Patient requested clinical summary of existing medical documents.",
-    };
-  }
-
-  if (lower.includes("chest") || lower.includes("pain") || lower.includes("cough") || lower.includes("fever") || lower.includes("headache")) {
-    return {
-      reply: `I have noted your reported symptoms ("${content}"). I have recorded this in your digital pre-consultation summary so your doctor can review it directly before your consultation starts. How long have you been experiencing this, and is the intensity mild, moderate, or severe?`,
-      actions: [
-        { id: "continue_intake", label: "Submit symptom details" },
-        { id: "prepare_visit", label: "Prepare questions for doctor" },
-      ],
-      summaryFragment: `Patient reported: "${content}". Recorded for OPD doctor evaluation.`,
-    };
-  }
-
-  return {
-    reply: `I have received your message. I am your JIVYYA Health Assistant, connected directly to your clinical records. I can explain your diagnostic reports, summarize your medical history for your doctor, or record your symptoms for your pre-consultation brief.`,
-    actions: [
-      { id: "summarize", label: "Summarize my health record" },
-      { id: "prepare_visit", label: "Prepare for upcoming visit" },
-    ],
-    summaryFragment: `Patient inquiry: "${content}".`,
-  };
-}
-
 export async function POST(request: NextRequest) {
   try {
     const { userId } = await auth().catch(() => ({ userId: null }));
     const body = await request.json();
-    const {
-      content,
-      documentIds = [],
-      action,
-    } = body;
+    const { content, action } = body;
 
     const messageText = (content || action || "").trim();
     const patientId = body.patientId || userId || "pat-current";
@@ -189,19 +125,15 @@ export async function POST(request: NextRequest) {
       conversationId,
       patientId,
       messageText
-    ).catch((error) => {
-      console.warn("[Assistant Messages External Fallback]:", error.message);
-      return null;
-    });
+    );
 
     if (externalResult && !isExternalAssistantFailure(externalResult)) {
       const resolvedConversationId = externalResult.session_id || conversationId || `conv_${Date.now()}`;
-      const assistantReply = externalResult.assistant_message || "I’ve noted your message and am ready to help with your next step.";
+      const assistantReply = externalResult.assistant_message;
+      if (typeof assistantReply !== "string" || !assistantReply.trim()) {
+        throw new Error("Assistant returned an invalid response");
+      }
       const createdAt = new Date();
-      const db = await getDatabase();
-      const existingConversation = await db
-        .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
-        .findOne({ id: resolvedConversationId });
       const userMessage: AssistantMessage = {
         id: `msg_${Date.now()}`,
         role: "patient",
@@ -215,46 +147,56 @@ export async function POST(request: NextRequest) {
         createdAt: new Date().toISOString(),
         safetySignal: detectSafetySignal(messageText),
       };
-      const updatedSummary = existingConversation?.summary
-        ? `${existingConversation.summary}\n• ${messageText}`
-        : `Pre-Consultation AI Chatbot Summary:\n• ${messageText}`;
+      let updatedSummary = `Pre-Consultation AI Chatbot Summary:\n• ${messageText}`;
 
-      if (existingConversation) {
-        await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
-          { id: resolvedConversationId },
-          {
-            $push: { messages: { $each: [userMessage, assistantMessage] } },
-            $set: { summary: updatedSummary, updatedAt: new Date() },
-          }
-        );
-      } else {
-        await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).insertOne({
-          id: resolvedConversationId,
-          patientId,
-          title: messageText.slice(0, 40) || "Health Consultation Chat",
-          messages: [userMessage, assistantMessage],
-          summary: updatedSummary,
-          createdAt,
-          updatedAt: new Date(),
-        });
-      }
+      try {
+        const db = await getDatabase();
+        const existingConversation = await db
+          .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
+          .findOne({ id: resolvedConversationId });
+        updatedSummary = existingConversation?.summary
+          ? `${existingConversation.summary}\n• ${messageText}`
+          : updatedSummary;
 
-      await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
-        { conversationId: resolvedConversationId },
-        {
-          $set: {
-            id: `cs-${resolvedConversationId}`,
+        if (existingConversation) {
+          await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
+            { id: resolvedConversationId },
+            {
+              $push: { messages: { $each: [userMessage, assistantMessage] } },
+              $set: { summary: updatedSummary, updatedAt: new Date() },
+            }
+          );
+        } else {
+          await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).insertOne({
+            id: resolvedConversationId,
             patientId,
-            conversationId: resolvedConversationId,
-            source: "chatbot",
-            primaryConcern: messageText.slice(0, 100),
-            aiChatSummary: updatedSummary,
+            title: messageText.slice(0, 40) || "Health Consultation Chat",
+            messages: [userMessage, assistantMessage],
+            summary: updatedSummary,
+            createdAt,
             updatedAt: new Date(),
+          });
+        }
+
+        await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
+          { conversationId: resolvedConversationId },
+          {
+            $set: {
+              id: `cs-${resolvedConversationId}`,
+              patientId,
+              conversationId: resolvedConversationId,
+              source: "chatbot",
+              primaryConcern: messageText.slice(0, 100),
+              aiChatSummary: updatedSummary,
+              updatedAt: new Date(),
+            },
+            $setOnInsert: { createdAt },
           },
-          $setOnInsert: { createdAt },
-        },
-        { upsert: true }
-      );
+          { upsert: true }
+        );
+      } catch (persistenceError) {
+        console.error("[JIVYYA Assistant persistence failed]", persistenceError);
+      }
 
       return NextResponse.json(
         {
@@ -266,101 +208,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const db = await getDatabase();
-
-    let attachedDocs: PatientDocument[] = [];
-    if (Array.isArray(documentIds) && documentIds.length > 0) {
-      const rawDocs = await db
-        .collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS)
-        .find({ id: { $in: documentIds } })
-        .toArray();
-      attachedDocs = rawDocs.map(({ _id, ...rest }) => rest as PatientDocument);
-    }
-
-    let conversation: MongoConversation | null = null;
-    if (conversationId) {
-      conversation = await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).findOne({ id: conversationId });
-    }
-
-    if (!conversation) {
-      conversationId = conversationId || `conv_${Date.now()}`;
-      conversation = {
-        id: conversationId,
-        patientId,
-        title: messageText.slice(0, 40) || "Health Consultation Chat",
-        messages: [],
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).insertOne(conversation);
-    }
-
-    const userMessage: AssistantMessage = {
-      id: `msg_${Date.now()}`,
-      role: "patient",
-      content: messageText,
-      createdAt: new Date().toISOString(),
-      documents: attachedDocs.length > 0 ? attachedDocs : undefined,
-    };
-
-    const { reply, actions, summaryFragment } = generateChatResponse(messageText, action, attachedDocs);
-    const safetySignal = detectSafetySignal(messageText);
-
-    const assistantMessage: AssistantMessage = {
-      id: `msg_${Date.now() + 1}`,
-      role: "assistant",
-      content: reply,
-      createdAt: new Date().toISOString(),
-      actions,
-      safetySignal,
-    };
-
-    const updatedSummary = conversation.summary
-      ? `${conversation.summary}\n• ${summaryFragment || messageText}`
-      : `Pre-Consultation AI Chatbot Summary:\n• ${summaryFragment || messageText}`;
-
-    await db.collection<MongoConversation>(COLLECTIONS.CONVERSATIONS).updateOne(
-      { id: conversationId },
-      {
-        $push: { messages: { $each: [userMessage, assistantMessage] } },
-        $set: {
-          summary: updatedSummary,
-          updatedAt: new Date(),
-        },
-      }
-    );
-
-    const summaryId = `cs-${conversationId}`;
-    const clinicalSummaryRecord: MongoClinicalSummary = {
-      id: summaryId,
-      patientId,
-      conversationId,
-      source: "chatbot",
-      primaryConcern: messageText.slice(0, 100),
-      aiChatSummary: updatedSummary,
-      createdAt: conversation.createdAt || new Date(),
-      updatedAt: new Date(),
-    };
-
-    await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
-      { conversationId },
-      { $set: clinicalSummaryRecord },
-      { upsert: true }
-    );
-
-    return NextResponse.json(
-      {
-        conversationId,
-        message: assistantMessage,
-        summary: updatedSummary,
-      },
-      { status: 200 }
-    );
+    throw new Error("Assistant returned an unavailable response");
   } catch (error: any) {
     console.error("[MongoDB Assistant Messages POST Error]:", error);
+    const safeMessage = "JIVYYA Intelligence is temporarily unavailable. Please try again.";
     return NextResponse.json(
-      { error: error.message || "Failed to process assistant message" },
-      { status: 500 }
+      { error: safeMessage },
+      { status: 503 }
     );
   }
 }

@@ -546,7 +546,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                         type="text"
                         value={diagnosis}
                         onChange={(e) => setDiagnosis(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:ring-2 focus:ring-[#14a99d] focus:outline-none"
                         placeholder="e.g. Acute Viral Bronchitis / Stage 1 Essential Hypertension"
                       />
                     </FormField>
@@ -557,19 +557,19 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                         rows={3}
                         value={clinicalNotes}
                         onChange={(e) => setClinicalNotes(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:ring-2 focus:ring-[#14a99d] focus:outline-none"
                         placeholder="Document observations, physical examination, and treatment recommendation..."
                       />
                     </FormField>
 
                     {/* Rx Builder */}
                     <div className="space-y-3">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
                         Prescribed Medications (Rx)
                       </h4>
 
                       {rxList.length > 0 && (
-                        <div className="rounded-xl border border-slate-200 overflow-hidden">
+                        <div className="rounded-xl border border-slate-200 dark:border-white/10 overflow-hidden">
                           <Table>
                             <TableHeader>
                               <TableRow>
@@ -582,7 +582,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                             <TableBody>
                               {rxList.map((med, idx) => (
                                 <TableRow key={idx}>
-                                  <TableCell className="font-semibold text-slate-900">{med.name}</TableCell>
+                                  <TableCell className="font-semibold text-slate-900 dark:text-[#ecf3f0]">{med.name}</TableCell>
                                   <TableCell>{med.dosage}</TableCell>
                                   <TableCell>{med.frequency}</TableCell>
                                   <TableCell>{med.duration}</TableCell>
@@ -594,36 +594,36 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                       )}
 
                       {/* Add Medication Quick Form */}
-                      <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
-                        <span className="text-xs font-bold text-slate-700">Add Medication</span>
+                      <div className="p-3.5 bg-slate-50 dark:bg-[#17221f] rounded-xl border border-slate-200 dark:border-white/10 space-y-2.5">
+                        <span className="text-xs font-bold text-slate-700 dark:text-[#ecf3f0]">Add Medication</span>
                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                           <input
                             type="text"
                             placeholder="Drug name (e.g. Paracetamol)"
                             value={medicationName}
                             onChange={(e) => setMedicationName(e.target.value)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs bg-white dark:bg-[#111a17] text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c]"
                           />
                           <input
                             type="text"
                             placeholder="Dosage (e.g. 650mg)"
                             value={dosage}
                             onChange={(e) => setDosage(e.target.value)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs bg-white dark:bg-[#111a17] text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c]"
                           />
                           <input
                             type="text"
                             placeholder="Frequency (e.g. BD pc)"
                             value={frequency}
                             onChange={(e) => setFrequency(e.target.value)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs bg-white dark:bg-[#111a17] text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c]"
                           />
                           <input
                             type="text"
                             placeholder="Duration (e.g. 5 days)"
                             value={duration}
                             onChange={(e) => setDuration(e.target.value)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                            className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs bg-white dark:bg-[#111a17] text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c]"
                           />
                         </div>
                         <Button

@@ -176,19 +176,21 @@ export const HospitalOnboardingService = {
       submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
     };
 
-    // Save to browser localStorage immediately
+    // 1. Save locally FIRST so client browser immediately stores the application
     saveLocalApp(newApp);
 
-    // Also dispatch to Next.js API route with the full constructed application
-    // so that MongoDB gets the exact same referenceId and id as localStorage
+    // 2. Persist centrally to server API
     try {
-      await fetch("/api/platform/applications", {
+      const response = await fetch("/api/platform/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newApp),
       });
+      if (!response.ok) {
+        console.warn("Server API returned non-OK status on submission, saved locally fallback.");
+      }
     } catch (e) {
-      console.warn("API post warning:", e);
+      console.warn("Network error submitting application to server API, saved locally fallback:", e);
     }
 
     return {
@@ -207,12 +209,13 @@ export const HospitalOnboardingService = {
   async getApplications(): Promise<HospitalApplication[]> {
     let serverApps: HospitalApplication[] = [];
     try {
-      const res = await fetch("/api/platform/applications");
-      if (res.ok) {
-        const json = await res.json();
-        if (json.applications && Array.isArray(json.applications)) {
-          serverApps = json.applications;
-        }
+      const res = await fetch("/api/platform/applications", { cache: "no-store" });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.error || "Hospital applications could not be loaded.");
+      }
+      if (json.applications && Array.isArray(json.applications)) {
+        serverApps = json.applications;
       }
     } catch (e) {
       console.warn("Falling back to local storage applications:", e);
@@ -423,4 +426,3 @@ export const HospitalOnboardingService = {
     };
   },
 };
-

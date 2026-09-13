@@ -24,7 +24,7 @@ export function FormField({
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className="block text-xs font-bold text-slate-700 tracking-wide uppercase"
+        className="block text-xs font-bold text-slate-700 dark:text-[#94a8a2] tracking-wide uppercase"
       >
         {label} {required && <span className="text-rose-500">*</span>}
       </label>

@@ -16,6 +16,7 @@ import {
   Square,
   X,
   Stethoscope,
+  Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedicalDocumentUploader } from "./MedicalDocumentUploader";
@@ -43,6 +44,9 @@ const quickActions = [
 const isAskableDoc = (document: PatientDocument) =>
   document.status === "ready_for_review" || document.status === "processed";
 
+const getSpeechLocale = (language: string) =>
+  language === "en" ? "en-IN" : `${language}-IN`;
+
 export function JivyyaAssistant({
   availableDocuments = [],
   onContinueIntake,
@@ -62,7 +66,9 @@ export function JivyyaAssistant({
   const [recording, setRecording] = React.useState(false);
   const [transcribing, setTranscribing] = React.useState(false);
   const [error, setError] = React.useState<string>();
+  const [failedRequest, setFailedRequest] = React.useState<{ content: string; action?: string }>();
   const [showUploader, setShowUploader] = React.useState(false);
+  const [speakingMessageId, setSpeakingMessageId] = React.useState<string>();
 
   const panelRef = React.useRef<HTMLDivElement>(null);
   const launcherRef = React.useRef<HTMLButtonElement>(null);
@@ -104,7 +110,35 @@ export function JivyyaAssistant({
     };
   }, [open, isFullScreen]);
 
-  React.useEffect(() => () => mediaRecorderRef.current?.stop(), []);
+  React.useEffect(
+    () => () => {
+      mediaRecorderRef.current?.stop();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    },
+    []
+  );
+
+  const speak = React.useCallback(
+    (text: string, messageId?: string) => {
+      if (!("speechSynthesis" in window) || !text.trim()) return;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = getSpeechLocale(language);
+      utterance.rate = 0.9;
+      utterance.onstart = () => {
+        if (messageId) setSpeakingMessageId(messageId);
+      };
+      utterance.onend = () => {
+        if (messageId) setSpeakingMessageId(undefined);
+      };
+      utterance.onerror = () => {
+        if (messageId) setSpeakingMessageId(undefined);
+      };
+      window.speechSynthesis.speak(utterance);
+    },
+    [language]
+  );
 
   const send = async (content = input, action?: string) => {
     if ((!content.trim() && !action) || busy) return;
@@ -119,6 +153,7 @@ export function JivyyaAssistant({
     setInput("");
     setBusy(true);
     setError(undefined);
+    setFailedRequest(undefined);
     try {
       const result = await assistantService.sendMessage({
         conversationId,
@@ -129,14 +164,13 @@ export function JivyyaAssistant({
       });
       setConversationId(result.conversationId);
       setMessages((current) => [...current, result.message]);
+      speak(result.message.content, result.message.id);
       setSelectedDocs([]);
     } catch (reason) {
       setMessages((current) => current.filter((message) => message.id !== optimistic.id));
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "JIVYYA Assistant is temporarily unavailable."
-      );
+      console.error("[JIVYYA Assistant UI request failed]", reason);
+      setError("JIVYYA Intelligence is temporarily unavailable. Please try again.");
+      setFailedRequest({ content: content.trim() || action || "", action });
     } finally {
       setBusy(false);
     }
@@ -254,7 +288,7 @@ export function JivyyaAssistant({
       role={isFullScreen ? "dialog" : undefined}
       aria-modal={isFullScreen ? true : undefined}
       aria-label="JIVYYA Assistant"
-      className={`flex flex-col overflow-hidden border border-[#d9c7a1] bg-[radial-gradient(circle_at_top,_#fffdf8_0%,_#f7f0e4_32%,_#f4f5f7_100%)] shadow-[0_30px_80px_rgba(15,23,42,0.14)] ${
+      className={`flex flex-col overflow-hidden border border-black/[0.08] dark:border-white/[0.1] bg-white/90 dark:bg-[#111a17]/95 backdrop-blur-xl shadow-2xl ${
         fullPage
           ? "h-[calc(100dvh-12rem)] min-h-[560px] rounded-[28px]"
           : isFullScreen
@@ -263,19 +297,19 @@ export function JivyyaAssistant({
       } ${className}`}
     >
       {/* Header */}
-      <header className="shrink-0 border-b border-[#e7dcc1] bg-gradient-to-r from-[#fffaf0] via-[#fbf5eb] to-[#f5f7f9] px-4 pb-3 pt-3 pt-safe sm:pt-3">
+      <header className="shrink-0 border-b border-black/[0.06] dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#0d1512]/90 backdrop-blur-md px-4 pb-3 pt-3 pt-safe sm:pt-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f0e3c6] to-[#d9b76b] text-[#1f2937] shadow-sm ring-1 ring-[#e7d4a0]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#14a99d] to-[#0d786f] text-white shadow-md shadow-[#14a99d]/20 ring-1 ring-[#38c9ba]/30">
               <Sparkles className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-sm font-bold tracking-[0.08em] text-slate-900 uppercase">
+                <h2 className="truncate text-sm font-bold tracking-[0.08em] text-slate-900 dark:text-[#ecf3f0] uppercase">
                   JIVYYA Assistant
                 </h2>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Online
                 </span>
               </div>
@@ -286,7 +320,7 @@ export function JivyyaAssistant({
             {!fullPage && (
               <Link
                 href="/dashboard/patient/assistant"
-                className="hidden rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white/70 lg:block"
+                className="hidden rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-[#c5d4cf] hover:bg-slate-200/50 dark:hover:bg-white/10 transition lg:block"
               >
                 Open chat
               </Link>
@@ -295,7 +329,7 @@ export function JivyyaAssistant({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/70 hover:text-slate-800"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 dark:text-[#a0b0ab] transition hover:bg-slate-200/50 dark:hover:bg-white/10 hover:text-slate-800 dark:hover:text-white"
                 aria-label="Close assistant"
               >
                 <X className="h-5 w-5" />
@@ -305,19 +339,19 @@ export function JivyyaAssistant({
         </div>
 
         <div className="mt-2.5 flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
+          <p className="min-w-0 truncate text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-[#71817c]">
             Health information &amp; visit support
           </p>
-          <label className="flex w-fit shrink-0 items-center gap-1.5 rounded-xl border border-[#ead9b2] bg-white/80 px-2 py-1 text-xs text-slate-700 shadow-sm backdrop-blur-sm">
-            <Languages className="h-3.5 w-3.5 shrink-0 text-[#7b5e2b]" />
+          <label className="flex w-fit shrink-0 items-center gap-1.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] px-2 py-1 text-xs text-slate-700 dark:text-[#ecf3f0] shadow-sm backdrop-blur-sm">
+            <Languages className="h-3.5 w-3.5 shrink-0 text-[#14a99d] dark:text-[#38c9ba]" />
             <select
               value={language}
               onChange={(event) => setLanguage(event.target.value as typeof language)}
-              className="max-w-[9rem] bg-transparent text-xs outline-none"
+              className="max-w-[9rem] bg-transparent text-xs outline-none text-slate-800 dark:text-[#ecf3f0]"
               aria-label="Assistant language"
             >
               {INDIAN_LANGUAGES.map((item) => (
-                <option key={item.code} value={item.code}>
+                <option key={item.code} value={item.code} className="bg-white dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]">
                   {item.name}
                 </option>
               ))}
@@ -334,16 +368,16 @@ export function JivyyaAssistant({
         {/* Welcome */}
         {messages.length === 0 && (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-[#e8d5a6] bg-gradient-to-br from-[#fffaf2] via-[#fff6e8] to-[#f5f0e6] p-4 text-sm text-slate-800 shadow-sm ring-1 ring-white/80">
-              <p className="font-semibold text-slate-900">Hi, 👋</p>
+            <div className="rounded-2xl border border-[#14a99d]/25 dark:border-[#38c9ba]/20 bg-gradient-to-br from-[#14a99d]/10 via-[#14a99d]/5 to-transparent dark:from-[#17221f] dark:to-[#111a17] p-4 text-sm text-slate-800 dark:text-[#ecf3f0] shadow-sm">
+              <p className="font-semibold text-slate-900 dark:text-white">Hi, 👋</p>
               <p className="mt-1">I can help you prepare for your healthcare visit.</p>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-slate-600 dark:text-[#a0b0ab]">
                 Tell me what you need help with.
               </p>
             </div>
 
             <div>
-              <p className="mb-2.5 text-xs font-medium text-text-secondary">
+              <p className="mb-2.5 text-xs font-medium text-slate-500 dark:text-[#a0b0ab]">
                 Choose a topic to begin
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -352,9 +386,9 @@ export function JivyyaAssistant({
                     key={item.label}
                     type="button"
                     onClick={() => send(item.label, item.label)}
-                    className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-[#ead9b2] bg-white/80 px-3 py-2.5 text-left text-xs font-medium text-slate-700 shadow-sm transition hover:border-[#d4b06d] hover:bg-[#fdf7ee]"
+                    className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] px-3 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-[#ecf3f0] shadow-sm transition hover:border-[#14a99d]/40 dark:hover:border-[#38c9ba]/40 hover:bg-slate-50 dark:hover:bg-[#1d2b27]"
                   >
-                    <item.icon className="h-4 w-4 shrink-0 text-[#7b5e2b]" />
+                    <item.icon className="h-4 w-4 shrink-0 text-[#14a99d] dark:text-[#38c9ba]" />
                     <span className="leading-snug">{item.label}</span>
                   </button>
                 ))}
@@ -370,27 +404,40 @@ export function JivyyaAssistant({
             className={`flex ${message.role === "patient" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[86%] rounded-2xl px-3 py-2.5 text-sm shadow-sm ${
+              className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${
                 message.role === "patient"
-                  ? "bg-gradient-to-br from-[#1f2e3d] to-[#0f172a] text-white"
-                  : "border border-[#e8d5a6] bg-[#fffaf1] text-slate-800"
+                  ? "bg-gradient-to-r from-[#14a99d] to-[#0f8b81] text-white shadow-md shadow-[#14a99d]/15"
+                  : "border border-black/[0.06] dark:border-white/[0.08] bg-slate-100/90 dark:bg-[#17221f] text-slate-900 dark:text-[#ecf3f0]"
               }`}
             >
               <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
 
+              {message.role === "assistant" && (
+                <button
+                  type="button"
+                  onClick={() => speak(message.content, message.id)}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-white/60 dark:bg-[#111a17] px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-[#a0b0ab] transition hover:bg-slate-200/60 dark:hover:bg-[#202e2a]"
+                  aria-label={`Read assistant message aloud`}
+                  title="Read aloud"
+                >
+                  <Volume2 className={`h-3.5 w-3.5 ${speakingMessageId === message.id ? "text-[#14a99d] dark:text-[#38c9ba]" : ""}`} />
+                  {speakingMessageId === message.id ? "Speaking..." : "Read aloud"}
+                </button>
+              )}
+
               {message.documents?.map((document) => (
                 <div
                   key={document.id}
-                  className="mt-2 flex items-center gap-2 rounded-lg border border-border-primary bg-bg-elevated p-2 text-xs text-text-secondary"
+                  className="mt-2 flex items-center gap-2 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-white/60 dark:bg-[#111a17] p-2 text-xs text-slate-700 dark:text-[#c5d4cf]"
                 >
-                  <FileText className="h-4 w-4 shrink-0 text-brand-600" />
+                  <FileText className="h-4 w-4 shrink-0 text-[#14a99d] dark:text-[#38c9ba]" />
                   {document.name}
                 </div>
               ))}
 
               {message.safetySignal && (
-                <div className="mt-3 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                <div className="mt-3 flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
                   <div>
                     <strong>{message.safetySignal.title}</strong>
                     <p className="mt-0.5">{message.safetySignal.message}</p>
@@ -410,6 +457,7 @@ export function JivyyaAssistant({
                           ? onContinueIntake?.()
                           : send(item.label, item.id)
                       }
+                      className="border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] text-slate-800 dark:text-[#ecf3f0] hover:bg-slate-100 dark:hover:bg-[#202e2a]"
                     >
                       {item.label}
                     </Button>
@@ -427,20 +475,29 @@ export function JivyyaAssistant({
         {/* Typing indicator */}
         {busy && (
           <div className="flex justify-start">
-            <div className="flex items-center gap-1.5 rounded-xl border border-border-primary bg-bg-secondary px-3.5 py-3">
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted [animation-delay:120ms]" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted [animation-delay:240ms]" />
+            <div className="flex items-center gap-1.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-slate-100 dark:bg-[#17221f] px-3.5 py-3">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#14a99d]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#14a99d] [animation-delay:120ms]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#14a99d] [animation-delay:240ms]" />
             </div>
           </div>
         )}
 
         {error && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
             {error}
-            <p className="mt-1 text-amber-800">
-              You can still upload documents and continue your healthcare journey.
-            </p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <p className="text-amber-700 dark:text-amber-300">Your message was not lost.</p>
+              {failedRequest && (
+                <button
+                  type="button"
+                  onClick={() => send(failedRequest.content, failedRequest.action)}
+                  className="rounded-lg border border-amber-500/30 bg-white dark:bg-[#17221f] px-2.5 py-1.5 font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-900/40"
+                >
+                  Try again
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -449,7 +506,7 @@ export function JivyyaAssistant({
 
       {/* Inline compact uploader */}
       {showUploader && (
-        <div className="shrink-0 border-t border-border-primary p-3">
+        <div className="shrink-0 border-t border-black/[0.06] dark:border-white/[0.08] p-3">
           <MedicalDocumentUploader
             compact
             onUploadComplete={(documents) => {
@@ -462,7 +519,7 @@ export function JivyyaAssistant({
       )}
 
       {/* Attachment chips / contextual actions */}
-      <div className="shrink-0 border-t border-[#ead9b2] bg-[#fffaf5]/80 px-3 pb-1 pt-2 backdrop-blur-sm">
+      <div className="shrink-0 border-t border-black/[0.06] dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#0d1512]/90 px-3 pb-1 pt-2 backdrop-blur-sm">
         {selectedDocs.length > 0 ? (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
             {selectedDocs.length <= 2 ? (
@@ -471,10 +528,10 @@ export function JivyyaAssistant({
                   key={document.id}
                   type="button"
                   onClick={() => setSelectedDocs((current) => current.filter((item) => item.id !== document.id))}
-                  className="flex shrink-0 items-center gap-1 rounded-lg border border-border-primary bg-bg-secondary px-2 py-1 text-xs text-text-secondary"
+                  className="flex shrink-0 items-center gap-1 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] px-2 py-1 text-xs text-slate-700 dark:text-[#ecf3f0]"
                   aria-label={`Remove ${document.name}`}
                 >
-                  <FileText className="h-3 w-3 text-brand-600" />
+                  <FileText className="h-3 w-3 text-[#14a99d] dark:text-[#38c9ba]" />
                   <span className="max-w-[10rem] truncate">{document.name}</span>
                   <X className="h-3 w-3" />
                 </button>
@@ -483,7 +540,7 @@ export function JivyyaAssistant({
               <button
                 type="button"
                 onClick={() => setSelectedDocs([])}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700"
+                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#14a99d]/30 bg-[#14a99d]/10 px-2 py-1 text-xs font-medium text-[#14a99d] dark:text-[#38c9ba]"
                 aria-label="Clear attached documents"
               >
                 <FileText className="h-3 w-3" />
@@ -503,7 +560,7 @@ export function JivyyaAssistant({
                     readyAttachments.length === 1 ? "explain" : "summarize"
                   )
                 }
-                className="shrink-0 rounded-lg border border-brand-200 bg-white px-2 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-50"
+                className="shrink-0 rounded-lg border border-[#14a99d]/30 bg-white dark:bg-[#17221f] px-2 py-1 text-xs font-semibold text-[#14a99d] dark:text-[#38c9ba] transition hover:bg-[#14a99d]/10"
               >
                 {readyAttachments.length === 1
                   ? "Explain this report"
@@ -515,7 +572,7 @@ export function JivyyaAssistant({
           !showUploader &&
           availableDocuments.length > 0 && (
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
-              <span className="shrink-0 text-[11px] text-text-muted">Add context:</span>
+              <span className="shrink-0 text-[11px] text-slate-500 dark:text-[#71817c]">Add context:</span>
               {availableDocuments.slice(0, 4).map((document) => (
                 <button
                   key={document.id}
@@ -523,8 +580,8 @@ export function JivyyaAssistant({
                   onClick={() => toggleDocument(document)}
                   className={`shrink-0 rounded-lg border px-2 py-1 text-xs transition ${
                     selectedDocs.some((item) => item.id === document.id)
-                      ? "border-brand-400 bg-brand-50 text-brand-700"
-                      : "border-border-primary bg-bg-secondary text-text-secondary hover:border-brand-300"
+                      ? "border-[#14a99d] bg-[#14a99d]/10 text-[#14a99d] dark:text-[#38c9ba]"
+                      : "border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] text-slate-700 dark:text-[#c5d4cf] hover:border-[#14a99d]/40"
                   }`}
                 >
                   {document.name}
@@ -536,12 +593,12 @@ export function JivyyaAssistant({
       </div>
 
       {/* Composer */}
-      <footer className="shrink-0 border-t border-[#ead9b2] bg-gradient-to-r from-[#fffaf3] via-[#fffdf9] to-[#f7f5f2] px-3 pb-safe pt-2">
+      <footer className="shrink-0 border-t border-black/[0.06] dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#0d1512]/95 backdrop-blur-md px-3 pb-safe pt-2">
         <div className="flex items-end gap-1.5">
           <Button
             variant="ghost"
             size="icon"
-            className="min-h-11 min-w-11 shrink-0"
+            className="min-h-11 min-w-11 shrink-0 text-slate-600 dark:text-[#a0b0ab] hover:bg-slate-200/50 dark:hover:bg-white/10"
             onClick={() => setShowUploader((current) => !current)}
             aria-label="Attach document"
             title="Attach a document"
@@ -560,7 +617,7 @@ export function JivyyaAssistant({
               }
             }}
             rows={1}
-            className="min-h-11 flex-1 resize-none rounded-xl border border-border-primary bg-bg-secondary px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            className="min-h-11 flex-1 resize-none rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#17221f] px-3 py-2.5 text-sm text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:border-[#14a99d] focus:outline-none focus:ring-2 focus:ring-[#14a99d]/30"
             placeholder={`Message in ${currentLangOption.name}...`}
             disabled={busy}
           />
@@ -568,19 +625,19 @@ export function JivyyaAssistant({
           <Button
             variant="ghost"
             size="icon"
-            className="min-h-11 min-w-11 shrink-0"
+            className="min-h-11 min-w-11 shrink-0 text-slate-600 dark:text-[#a0b0ab] hover:bg-slate-200/50 dark:hover:bg-white/10"
             onClick={toggleRecording}
             disabled={busy || transcribing}
             title={recording ? "Stop recording" : transcribing ? "Transcribing voice message" : "Record a voice message"}
             aria-label={recording ? "Stop recording" : "Record a voice message"}
           >
-            {recording ? <Square className="h-4 w-4 fill-current text-red-600" /> : <Mic className="h-5 w-5" />}
+            {recording ? <Square className="h-4 w-4 fill-current text-red-500" /> : <Mic className="h-5 w-5" />}
           </Button>
 
           <Button
             variant="primary"
             size="icon"
-            className="min-h-11 min-w-11 shrink-0"
+            className="min-h-11 min-w-11 shrink-0 bg-[#14a99d] hover:bg-[#0f8b81] text-white shadow-md shadow-[#14a99d]/20"
             onClick={() => send()}
             disabled={!input.trim() || busy}
             aria-label="Send message"
@@ -589,7 +646,7 @@ export function JivyyaAssistant({
           </Button>
         </div>
 
-        <p className="mt-1.5 pb-2 text-center text-[10px] leading-relaxed text-text-muted">
+        <p className="mt-1.5 pb-2 text-center text-[10px] leading-relaxed text-slate-500 dark:text-[#71817c]">
           JIVYYA Assistant provides health information and support. It does not replace
           professional medical advice.
         </p>
