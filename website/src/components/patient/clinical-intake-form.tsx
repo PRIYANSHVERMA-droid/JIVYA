@@ -359,6 +359,28 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
     const intakeId = `JIV-INTK-${Math.floor(10000 + Math.random() * 90000)}`;
     const matchedDept = SPECIALTIES.find((s) => s.name === specialty)?.dept || "General OPD";
 
+    const aiDoctor = getAiSuggestedDoctor(chosenConcern, symptomDetails);
+    const selectedDoctor =
+      doctorChoiceMode === "ai_suggested"
+        ? aiDoctor
+        : AVAILABLE_DOCTORS.find((d) => d.id === customDoctorId) || AVAILABLE_DOCTORS[0];
+
+    const assignedDocInfo = {
+      id: selectedDoctor.id,
+      name: selectedDoctor.name,
+      specialty: selectedDoctor.specialty,
+      department: selectedDoctor.department,
+      degree: selectedDoctor.degree,
+      fee: selectedDoctor.fee,
+      location: selectedDoctor.location,
+      distance: selectedDoctor.distance,
+      experience: selectedDoctor.experience,
+      rating: selectedDoctor.rating,
+      roomNumber: selectedDoctor.roomNumber || "OPD Room 102",
+      choiceMode: doctorChoiceMode,
+      matchedReason: selectedDoctor.matchedReason,
+    };
+
     const intakeData: ClinicalIntakeData = {
       intakeId,
       submittedAt: new Date().toISOString(),
@@ -377,21 +399,16 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       consultationMode,
       targetSpecialty: specialty,
       triageCategory,
+      assignedDoctor: assignedDocInfo,
       clinicalSummary: `Patient (${patientName}) presents with ${chosenConcern} lasting ${duration}. Severity: ${severityRating}/10 (${progression}). Triggers: ${selectedTriggers.join(
         ", "
       )}. Pre-existing conditions: ${selectedConditions.join(
         ", "
-      )}. Daily medications: ${medications.trim() || "None"}. Allergies: ${selectedAllergies.join(", ")}.`,
+      )}. Daily medications: ${medications.trim() || "None"}. Allergies: ${selectedAllergies.join(", ")}. Doctor: ${selectedDoctor.name} (${selectedDoctor.specialty}, Fee: ${selectedDoctor.fee}, Location: ${selectedDoctor.location}, Distance: ${selectedDoctor.distance}, Degree: ${selectedDoctor.degree}).`,
     };
 
     const tokenNumber = Math.floor(Math.random() * 40) + 1;
-    const roomNumber = "OPD Room 102";
-
-    const aiDoctor = getAiSuggestedDoctor(chosenConcern, symptomDetails);
-    const selectedDoctor =
-      doctorChoiceMode === "ai_suggested"
-        ? aiDoctor
-        : AVAILABLE_DOCTORS.find((d) => d.id === customDoctorId) || AVAILABLE_DOCTORS[0];
+    const roomNumber = selectedDoctor.roomNumber || "OPD Room 102";
 
     const newAppointment: Appointment = {
       id: `apt-${Date.now()}`,
@@ -410,6 +427,11 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       tokenNumber,
       roomNumber,
       intakeBrief: intakeData,
+      doctorFee: selectedDoctor.fee,
+      doctorLocation: selectedDoctor.location,
+      doctorDistance: selectedDoctor.distance,
+      doctorDegree: selectedDoctor.degree,
+      doctorChoiceMode,
     };
 
     // 1. Post to MongoDB / Memory API so doctors in OPD Room 102 receive it live
@@ -432,6 +454,296 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
     // 2. Save locally for instant client responsiveness
     saveStoredAppointment(newAppointment);
     onSuccess(newAppointment);
+  };
+
+  const renderDoctorAssignmentSection = (questionTitle: string) => {
+    const aiDoc = getAiSuggestedDoctor(primaryConcern, symptomDetails);
+
+    return (
+      <div className="space-y-3 pt-2">
+        <div className="flex items-center justify-between">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+            {questionTitle}
+          </label>
+          <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+            <Building2 className="w-3 h-3" /> Assigned to OPD Room 102
+          </span>
+        </div>
+
+        {/* Two Options: 1. AI Suggested Doctor vs 2. Select Doctor Yourself */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Option 1: AI Suggested Doctor */}
+          <button
+            type="button"
+            onClick={() => setDoctorChoiceMode("ai_suggested")}
+            className={`p-3.5 rounded-2xl border text-left transition cursor-pointer active:scale-[0.98] ${
+              doctorChoiceMode === "ai_suggested"
+                ? "bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-emerald-100/30 dark:from-emerald-950/40 dark:via-[#132822] dark:to-teal-950/30 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm"
+                : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#1e2d29] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                1. AI Suggested Doctor
+              </span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-md">
+                Smart Match
+              </span>
+            </div>
+            <p className="text-sm font-bold text-slate-900 dark:text-white">
+              {aiDoc.name}
+            </p>
+            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+              {aiDoc.specialty}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              AI automatically matched based on symptoms &amp; clinical severity.
+            </p>
+          </button>
+
+          {/* Option 2: Select Doctor Yourself */}
+          <button
+            type="button"
+            onClick={() => setDoctorChoiceMode("custom_choose")}
+            className={`p-3.5 rounded-2xl border text-left transition cursor-pointer active:scale-[0.98] ${
+              doctorChoiceMode === "custom_choose"
+                ? "bg-gradient-to-br from-brand-50/90 via-emerald-50/40 to-teal-100/30 dark:from-[#152e27] dark:via-[#132822] dark:to-[#17221f] border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm"
+                : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#1e2d29] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                <Stethoscope className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                2. Select Doctor Yourself
+              </span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 px-2 py-0.5 rounded-md">
+                Manual Choice
+              </span>
+            </div>
+            <p className="text-sm font-bold text-slate-900 dark:text-white">
+              Hospital Clinicians Directory
+            </p>
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-0.5">
+              {AVAILABLE_DOCTORS.length} Specialists Available
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              Pick your preferred clinician, view fees, hospital location &amp; degrees.
+            </p>
+          </button>
+        </div>
+
+        {/* Option 1 Details: AI Suggested Doctor Details (Fee, Location, Distance, Degree) */}
+        {doctorChoiceMode === "ai_suggested" && (
+          <div className="p-4 bg-gradient-to-br from-emerald-50/80 to-white dark:from-[#142320] dark:to-[#111c19] border border-emerald-200 dark:border-emerald-800/60 rounded-2xl space-y-3 animate-in fade-in duration-200 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-100 dark:border-emerald-900/40 pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
+                    <Sparkles className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      {aiDoc.name}
+                      <span className="text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full">
+                        AI Recommended
+                      </span>
+                    </h4>
+                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      {aiDoc.specialty} • {aiDoc.department}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-700">
+                  <Banknote className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  {aiDoc.fee}
+                </span>
+              </div>
+            </div>
+
+            {/* Doctor Details Grid: Fee, Location, Distance, Degree */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 text-xs">
+              {/* Degree */}
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
+                <GraduationCap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
+                    Degree &amp; Qualification
+                  </span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
+                    {aiDoc.degree}
+                  </span>
+                </div>
+              </div>
+
+              {/* Consultation Fee */}
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
+                <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
+                    Consultation Fee
+                  </span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs">
+                    {aiDoc.fee}
+                  </span>
+                  <span className="text-[10px] text-slate-400 ml-1">(Pay at counter)</span>
+                </div>
+              </div>
+
+              {/* Hospital Location */}
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
+                <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
+                    Hospital Location
+                  </span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
+                    {aiDoc.location}
+                  </span>
+                </div>
+              </div>
+
+              {/* Distance */}
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
+                <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
+                    Distance from You
+                  </span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
+                    {aiDoc.distance}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Experience & AI Rationale */}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-100/50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  {aiDoc.rating}
+                </span>
+                <span className="text-slate-400">•</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {aiDoc.experience}
+                </span>
+                <span className="text-slate-400">•</span>
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                  {aiDoc.roomNumber}
+                </span>
+              </div>
+            </div>
+
+            {aiDoc.matchedReason && (
+              <p className="text-[11px] text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
+                <strong>AI Clinical Note:</strong> {aiDoc.matchedReason}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Option 2 Details: Custom Choose Doctor (Fee, Location, Distance, Degree) */}
+        {doctorChoiceMode === "custom_choose" && (
+          <div className="p-3.5 bg-slate-50 dark:bg-[#14201c] border border-slate-200 dark:border-white/10 rounded-2xl space-y-3 animate-in fade-in duration-200">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  Select Your Consultant (OPD Room 102):
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Compare consultation fee, hospital location, distance &amp; qualifications.
+                </p>
+              </div>
+              <div className="relative w-full sm:w-56">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search doctor or specialty..."
+                  value={doctorSearch}
+                  onChange={(e) => setDoctorSearch(e.target.value)}
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-900 dark:text-slate-100 bg-white dark:bg-[#182723] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
+              {AVAILABLE_DOCTORS.filter((doc) => {
+                if (!doctorSearch.trim()) return true;
+                const q = doctorSearch.toLowerCase();
+                return (
+                  doc.name.toLowerCase().includes(q) ||
+                  doc.specialty.toLowerCase().includes(q) ||
+                  doc.degree.toLowerCase().includes(q) ||
+                  doc.location.toLowerCase().includes(q)
+                );
+              }).map((doc) => {
+                const isSelected = customDoctorId === doc.id;
+                return (
+                  <div
+                    key={doc.id}
+                    onClick={() => setCustomDoctorId(doc.id)}
+                    className={`p-3 rounded-xl border cursor-pointer transition text-left active:scale-[0.99] flex flex-col justify-between gap-2 ${
+                      isSelected
+                        ? "bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-500 ring-2 ring-emerald-500/20 text-emerald-950 dark:text-emerald-100 shadow-sm"
+                        : "bg-white dark:bg-[#182723] hover:bg-slate-100/80 dark:hover:bg-[#1e302b] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <div>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                            {doc.name}
+                            {isSelected && (
+                              <span className="text-[9px] font-bold bg-emerald-600 text-white px-1.5 py-0.2 rounded">
+                                SELECTED
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            {doc.specialty}
+                          </p>
+                        </div>
+                        <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-700 shrink-0">
+                          {doc.fee}
+                        </span>
+                      </div>
+
+                      {/* Details: Degree, Location, Distance */}
+                      <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 mt-2">
+                        <div className="flex items-center gap-1.5">
+                          <GraduationCap className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                          <span className="truncate font-medium">{doc.degree}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                          <span className="truncate">{doc.location}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                          <span className="font-semibold text-emerald-700 dark:text-emerald-400">{doc.distance}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5 text-[10px]">
+                      <span className="text-slate-500 dark:text-slate-400 font-medium">
+                        {doc.experience} • {doc.rating}
+                      </span>
+                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+                        {doc.roomNumber}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -540,6 +852,9 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                 ))}
               </div>
             </div>
+
+            {/* Question 4: Immediate Doctor Choice in Step 1 */}
+            {renderDoctorAssignmentSection("Question 4: Doctor Assignment Preference (AI Suggested vs Select Yourself) *")}
           </div>
         )}
 
@@ -548,7 +863,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Question 4: Pain / Discomfort Intensity Rating (1 - 10)
+                  Question 5: Pain / Discomfort Intensity Rating (1 - 10)
                 </label>
                 <span className="text-sm font-extrabold text-brand-600 px-2.5 py-0.5 bg-brand-50 rounded-lg border border-brand-200">
                   {severityRating} / 10 &bull;{" "}
@@ -578,7 +893,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 5: How has it progressed over time? *
+                Question 6: How has it progressed over time? *
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {PROGRESSIONS.map((prog) => (
@@ -603,7 +918,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 6: Does anything make it worse or trigger it? (Select all that apply)
+                Question 7: Does anything make it worse or trigger it? (Select all that apply)
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {COMMON_TRIGGERS.map((trig) => {
@@ -640,7 +955,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
           <div className="space-y-5 animate-in fade-in">
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 7: Existing chronic medical conditions (Medical History)
+                Question 8: Existing chronic medical conditions (Medical History)
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {CHRONIC_CONDITIONS.map((cond) => {
@@ -673,7 +988,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 8: What daily medications or supplements are you currently taking?
+                Question 9: What daily medications or supplements are you currently taking?
               </label>
               <input
                 type="text"
@@ -686,7 +1001,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 9: Known Drug or Substance Allergies
+                Question 10: Known Drug or Substance Allergies
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {COMMON_ALLERGIES.map((allergy) => {
@@ -719,7 +1034,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 10: Previous surgeries or hospital admissions
+                Question 11: Previous surgeries or hospital admissions
               </label>
               <input
                 type="text"
@@ -736,7 +1051,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
           <div className="space-y-5 animate-in fade-in">
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 11: Lifestyle &amp; Daily Habits
+                Question 12: Lifestyle &amp; Daily Habits
               </label>
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <button
@@ -780,7 +1095,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 text-rose-600" />
-                Question 12: Emergency Red Flag Checklist (Select any currently active) *
+                Question 13: Emergency Red Flag Checklist (Select any currently active) *
               </label>
               <div className="space-y-1.5">
                 {RED_FLAGS.map((flag) => {
@@ -837,7 +1152,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Question 13: Consultation Mode
+                  Question 14: Consultation Mode
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -866,297 +1181,12 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
               </div>
             </div>
 
-            {/* Question 14: Doctor Selection Mode (AI Suggested vs Custom Choose) */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                  Question 14: Doctor Assignment Preference *
-                </label>
-                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-                  <Building2 className="w-3 h-3" /> Assigned to OPD Room 102
-                </span>
-              </div>
-
-              {/* Two Choices Selector */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Choice 1: AI Suggested Doctor */}
-                <button
-                  type="button"
-                  onClick={() => setDoctorChoiceMode("ai_suggested")}
-                  className={`p-3.5 rounded-2xl border text-left transition cursor-pointer active:scale-[0.98] ${
-                    doctorChoiceMode === "ai_suggested"
-                      ? "bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-emerald-100/30 dark:from-emerald-950/40 dark:via-[#132822] dark:to-teal-950/30 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm"
-                      : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#1e2d29] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      1. AI Suggested Doctor
-                    </span>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-md">
-                      Smart Triage Match
-                    </span>
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    {getAiSuggestedDoctor(primaryConcern, symptomDetails).name}
-                  </p>
-                  <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {getAiSuggestedDoctor(primaryConcern, symptomDetails).specialty}
-                  </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                    AI matched automatically based on your symptom narrative &amp; clinical severity.
-                  </p>
-                </button>
-
-                {/* Choice 2: Select Doctor Yourself */}
-                <button
-                  type="button"
-                  onClick={() => setDoctorChoiceMode("custom_choose")}
-                  className={`p-3.5 rounded-2xl border text-left transition cursor-pointer active:scale-[0.98] ${
-                    doctorChoiceMode === "custom_choose"
-                      ? "bg-gradient-to-br from-brand-50/90 via-emerald-50/40 to-teal-100/30 dark:from-[#152e27] dark:via-[#132822] dark:to-[#17221f] border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm"
-                      : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#1e2d29] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
-                      <Stethoscope className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      2. Select Doctor Yourself
-                    </span>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 px-2 py-0.5 rounded-md">
-                      Manual Choice
-                    </span>
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    Hospital Clinicians Directory
-                  </p>
-                  <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-0.5">
-                    {AVAILABLE_DOCTORS.length} Specialists Available
-                  </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                    Pick your preferred clinician, view fees, hospital location &amp; degrees.
-                  </p>
-                </button>
-              </div>
-
-              {/* View Doctor Details for Option 1: AI Suggested Doctor */}
-              {doctorChoiceMode === "ai_suggested" && (() => {
-                const aiDoc = getAiSuggestedDoctor(primaryConcern, symptomDetails);
-                return (
-                  <div className="p-4 bg-gradient-to-br from-emerald-50/80 to-white dark:from-[#142320] dark:to-[#111c19] border border-emerald-200 dark:border-emerald-800/60 rounded-2xl space-y-3 animate-in fade-in duration-200 shadow-sm">
-                    <div className="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-100 dark:border-emerald-900/40 pb-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
-                            <Sparkles className="w-4 h-4" />
-                          </span>
-                          <div>
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                              {aiDoc.name}
-                              <span className="text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full">
-                                AI Recommended
-                              </span>
-                            </h4>
-                            <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                              {aiDoc.specialty} • {aiDoc.department}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-700">
-                          <Banknote className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          {aiDoc.fee}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Doctor Details Grid: Fee, Location, Distance, Degree */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 text-xs">
-                      {/* Degree */}
-                      <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
-                        <GraduationCap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
-                            Degree &amp; Qualification
-                          </span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
-                            {aiDoc.degree}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Consultation Fee */}
-                      <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
-                        <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
-                            Consultation Fee
-                          </span>
-                          <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs">
-                            {aiDoc.fee}
-                          </span>
-                          <span className="text-[10px] text-slate-400 ml-1">(Pay at counter)</span>
-                        </div>
-                      </div>
-
-                      {/* Hospital Location */}
-                      <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
-                        <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
-                            Hospital Location
-                          </span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
-                            {aiDoc.location}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Distance */}
-                      <div className="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-[#182723] border border-emerald-100 dark:border-white/5">
-                        <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
-                            Distance from You
-                          </span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
-                            {aiDoc.distance}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Experience & AI Rationale */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-100/50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
-                          <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                          {aiDoc.rating}
-                        </span>
-                        <span className="text-slate-400">•</span>
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">
-                          {aiDoc.experience}
-                        </span>
-                        <span className="text-slate-400">•</span>
-                        <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                          {aiDoc.roomNumber}
-                        </span>
-                      </div>
-                    </div>
-
-                    {aiDoc.matchedReason && (
-                      <p className="text-[11px] text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
-                        <strong>AI Clinical Note:</strong> {aiDoc.matchedReason}
-                      </p>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* View Doctor Details for Option 2: Custom Choose Doctor */}
-              {doctorChoiceMode === "custom_choose" && (
-                <div className="p-3.5 bg-slate-50 dark:bg-[#14201c] border border-slate-200 dark:border-white/10 rounded-2xl space-y-3 animate-in fade-in duration-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        Select Your Consultant (OPD Room 102):
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Compare consultation fee, hospital location, distance &amp; qualifications.
-                      </p>
-                    </div>
-                    <div className="relative w-full sm:w-56">
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        placeholder="Search doctor or specialty..."
-                        value={doctorSearch}
-                        onChange={(e) => setDoctorSearch(e.target.value)}
-                        className="w-full pl-8 pr-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-900 dark:text-slate-100 bg-white dark:bg-[#182723] focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
-                    {AVAILABLE_DOCTORS.filter((doc) => {
-                      if (!doctorSearch.trim()) return true;
-                      const q = doctorSearch.toLowerCase();
-                      return (
-                        doc.name.toLowerCase().includes(q) ||
-                        doc.specialty.toLowerCase().includes(q) ||
-                        doc.degree.toLowerCase().includes(q) ||
-                        doc.location.toLowerCase().includes(q)
-                      );
-                    }).map((doc) => {
-                      const isSelected = customDoctorId === doc.id;
-                      return (
-                        <div
-                          key={doc.id}
-                          onClick={() => setCustomDoctorId(doc.id)}
-                          className={`p-3 rounded-xl border cursor-pointer transition text-left active:scale-[0.99] flex flex-col justify-between gap-2 ${
-                            isSelected
-                              ? "bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-500 ring-2 ring-emerald-500/20 text-emerald-950 dark:text-emerald-100 shadow-sm"
-                              : "bg-white dark:bg-[#182723] hover:bg-slate-100/80 dark:hover:bg-[#1e302b] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200"
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-start justify-between gap-2 mb-1">
-                              <div>
-                                <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                                  {doc.name}
-                                  {isSelected && (
-                                    <span className="text-[9px] font-bold bg-emerald-600 text-white px-1.5 py-0.2 rounded">
-                                      SELECTED
-                                    </span>
-                                  )}
-                                </p>
-                                <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                                  {doc.specialty}
-                                </p>
-                              </div>
-                              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-700 shrink-0">
-                                {doc.fee}
-                              </span>
-                            </div>
-
-                            {/* Details: Degree, Location, Distance */}
-                            <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 mt-2">
-                              <div className="flex items-center gap-1.5">
-                                <GraduationCap className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                                <span className="truncate font-medium">{doc.degree}</span>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                                <span className="truncate">{doc.location}</span>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                                <span className="font-semibold text-emerald-700 dark:text-emerald-400">{doc.distance}</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5 text-[10px]">
-                            <span className="text-slate-500 dark:text-slate-400 font-medium">
-                              {doc.experience} • {doc.rating}
-                            </span>
-                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-                              {doc.roomNumber}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* Question 15: Doctor Assignment Preference (Review & Confirm) */}
+            {renderDoctorAssignmentSection("Question 15: Doctor Assignment Preference (Review & Confirm) *")}
 
             <div className="space-y-1.5 pt-1">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 15: Preferred Consultation Date &amp; Slot
+                Question 16: Preferred Consultation Date &amp; Slot
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input

@@ -13,6 +13,12 @@ import {
   Calendar,
   X,
   User,
+  GraduationCap,
+  MapPin,
+  Building2,
+  Banknote,
+  Sparkles,
+  Star,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -102,6 +108,87 @@ export function IntakeBriefModal({
             <p className="font-medium text-slate-900">{intake.primaryConcern}</p>
             <p className="text-xs text-sky-800 mt-1">Duration: {intake.duration}</p>
           </div>
+
+          {/* Assigned Clinician Details: Fee, Location, Distance, Degree */}
+          {intake.assignedDoctor && (
+            <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-emerald-100 text-emerald-700">
+                    <Stethoscope className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-bold text-slate-900 text-sm">
+                        {intake.assignedDoctor.name}
+                      </h4>
+                      <Badge variant="success" className="text-[10px] px-2 py-0.5">
+                        {intake.assignedDoctor.choiceMode === "ai_suggested"
+                          ? "AI Matched"
+                          : "Patient Selected"}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-emerald-800 font-medium">
+                      {intake.assignedDoctor.specialty} • {intake.assignedDoctor.department}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200">
+                  {intake.assignedDoctor.fee}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div className="flex items-start gap-2 p-2 rounded-xl bg-white/80 border border-emerald-100">
+                  <GraduationCap className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-slate-400">
+                      Degree / Qualification
+                    </span>
+                    <span className="font-semibold text-slate-800">
+                      {intake.assignedDoctor.degree}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 p-2 rounded-xl bg-white/80 border border-emerald-100">
+                  <Banknote className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-slate-400">
+                      Consultation Fee
+                    </span>
+                    <span className="font-bold text-emerald-700">
+                      {intake.assignedDoctor.fee}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 p-2 rounded-xl bg-white/80 border border-emerald-100">
+                  <Building2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-slate-400">
+                      Hospital Location
+                    </span>
+                    <span className="font-semibold text-slate-800">
+                      {intake.assignedDoctor.location}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 p-2 rounded-xl bg-white/80 border border-emerald-100">
+                  <MapPin className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-slate-400">
+                      Distance
+                    </span>
+                    <span className="font-semibold text-emerald-700">
+                      {intake.assignedDoctor.distance}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Severity Rating */}
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl">

@@ -37,6 +37,21 @@ export interface ClinicalIntakeData {
   targetSpecialty: string;
   triageCategory: "routine" | "priority" | "urgent";
   clinicalSummary?: string;
+  assignedDoctor?: {
+    id: string;
+    name: string;
+    specialty: string;
+    department: string;
+    degree: string;
+    fee: string;
+    location: string;
+    distance: string;
+    experience?: string;
+    rating?: string;
+    roomNumber?: string;
+    choiceMode?: "ai_suggested" | "custom_choose";
+    matchedReason?: string;
+  };
 }
 
 export interface Appointment {
@@ -57,6 +72,11 @@ export interface Appointment {
   roomNumber: string;
   intakeBrief?: ClinicalIntakeData;
   cancelReason?: string;
+  doctorFee?: string;
+  doctorLocation?: string;
+  doctorDistance?: string;
+  doctorDegree?: string;
+  doctorChoiceMode?: "ai_suggested" | "custom_choose";
   vitals?: {
     bloodPressure?: string;
     pulseRate?: number;
