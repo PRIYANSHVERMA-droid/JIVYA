@@ -41,4 +41,15 @@ export const assistantService = {
   startConversation: () => request<AssistantConversation>("/api/assistant/conversations", { method: "POST", body: JSON.stringify({}) }),
   getConversationHistory: () => request<AssistantConversation[]>("/api/assistant/conversations"),
   sendMessage: (payload: SendAssistantMessageRequest) => request<SendAssistantMessageResponse>("/api/assistant/messages", { method: "POST", body: JSON.stringify(payload) }),
+  getSummary: (conversationId?: string, patientId?: string) => {
+    const params = new URLSearchParams();
+    if (conversationId) params.append("conversationId", conversationId);
+    if (patientId) params.append("patientId", patientId);
+    return request<{ success: boolean; summary?: any; summaries?: any[] }>(`/api/assistant/summary?${params.toString()}`);
+  },
+  generateSummary: (payload: { conversationId?: string; patientId?: string; text?: string; messages?: any[] }) =>
+    request<{ success: boolean; summary?: any }>("/api/assistant/summary", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };
