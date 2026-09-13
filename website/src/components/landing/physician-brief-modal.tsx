@@ -78,11 +78,11 @@ export function PhysicianBriefModal({
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-violet-200/80 dark:border-slate-800 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[85dvh]">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111a17] rounded-3xl border border-[#14a99d]/30 dark:border-white/[0.1] shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[85dvh]">
         {/* Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-violet-900 via-indigo-900 to-purple-950 text-white flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#07110f] via-[#0b302c] to-[#07110f] text-white flex items-center justify-between border-b border-[#14a99d]/20">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-violet-600/40 border border-violet-400/40 flex items-center justify-center text-violet-200 shadow-inner shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#14a99d]/20 border border-[#14a99d]/40 flex items-center justify-center text-[#38c9ba] shadow-inner shrink-0">
               <Stethoscope className="w-5 h-5" />
             </div>
             <div>

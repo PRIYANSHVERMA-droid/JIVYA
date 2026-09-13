@@ -76,13 +76,13 @@ export function EkaM3ConsentWidget({
       <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-xl bg-[#14a99d]/10 text-[#14a99d] dark:text-[#38c9ba] flex items-center justify-center font-bold text-xs">
               M3
             </div>
             <div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 ABDM Electronic Consent Manager
-                <span className="text-[10px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-semibold bg-[#14a99d]/10 text-[#14a99d] dark:text-[#38c9ba] px-2 py-0.5 rounded-full">
                   HIP / HIU
                 </span>
               </h4>
@@ -91,7 +91,7 @@ export function EkaM3ConsentWidget({
               </p>
             </div>
           </div>
-          <ShieldCheck className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+          <ShieldCheck className="w-5 h-5 text-[#14a99d] dark:text-[#38c9ba]" />
         </div>
 
         {consentGranted ? (
@@ -135,7 +135,7 @@ export function EkaM3ConsentWidget({
                 onClick={handleSimulateConsent}
                 disabled={simulating}
                 leftIcon={simulating ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
-                className="bg-purple-600 hover:bg-purple-700 text-white"
+                className="bg-[#14a99d] hover:bg-[#0f8b81] text-white"
               >
                 {simulating ? "Signing Consent with ABDM..." : "Grant ABDM M3 Consent"}
               </Button>
