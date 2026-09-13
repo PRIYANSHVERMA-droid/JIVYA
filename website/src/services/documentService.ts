@@ -4,12 +4,14 @@ import {
   QueuedDocumentFile,
   DocumentType,
   DocumentProcessingStatus,
+  Prescription,
 } from "@/types/healthcare";
 import {
   getStoredPatientDocuments,
   saveStoredPatientDocument,
   deleteStoredPatientDocument,
   getStoredPatientDocumentById,
+  getStoredPrescriptions,
 } from "@/data/mock";
 import { processDocumentWithOCR } from "./ocrService";
 
@@ -299,17 +301,126 @@ export async function uploadMultipleDocuments(
   return results;
 }
 
+export function formatPrescriptionDocName(date: string, doctorName: string): string {
+  const cleanDoc = doctorName
+    .replace(/^dr\.?\s+/i, "dr_")
+    .replace(/[^a-zA-Z0-9_]/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_|_$/g, "")
+    .toLowerCase();
+  return `prescription_${date}_${cleanDoc}.pdf`;
+}
+
+export function createPrescriptionPatientDocument(rx: Prescription): PatientDocument {
+  const docDate = rx.date || new Date().toISOString().split("T")[0];
+  const docName = formatPrescriptionDocName(docDate, rx.doctorName);
+
+  return {
+    id: `doc-${rx.id}`,
+    name: docName,
+    kind: "pdf",
+    mimeType: "application/pdf",
+    sizeBytes: 1024 * 48,
+    pageCount: 1,
+    documentType: "prescription",
+    documentTypeSource: "auto",
+    status: "processed",
+    uploadedAt: new Date().toISOString(),
+    documentDate: docDate,
+    patientId: rx.patientId || "pat-current",
+    hospitalId: "hosp-001",
+    storageUrl: "/dashboard/patient/prescriptions",
+    extractedData: {
+      documentTitle: `Prescription - ${rx.doctorName}`,
+      documentDate: docDate,
+      summary: `Digital prescription issued by ${rx.doctorName}. Regimen: ${rx.medications
+        .map((m) => `${m.name} (${m.dosage}, ${m.frequency})`)
+        .join(", ")}.${
+        rx.followUpRequired
+          ? ` Follow-up advised in ${rx.followUpDays} days (${rx.followUpDate}).`
+          : ""
+      }`,
+      parameters: [],
+      structuredMedicalInfo: {
+        doctor: rx.doctorName,
+        diagnosis: rx.notes || "Clinical OPD Consultation",
+        medications: rx.medications.map((m) => ({
+          medicine: m.name,
+          dose: m.dosage,
+          frequency: m.frequency,
+          duration: m.duration,
+          instructions: m.instructions,
+        })),
+        notes: rx.notes,
+        instructions: rx.followUpRequired
+          ? [`Follow-up advised in ${rx.followUpDays} days (${rx.followUpDate})`]
+          : undefined,
+      },
+      extractedAt: new Date().toISOString(),
+      source: "jivyya_summary",
+    },
+  };
+}
+
+export function syncPrescriptionsToDocuments(): PatientDocument[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const prescriptions = getStoredPrescriptions();
+    const existingDocs = getStoredPatientDocuments();
+    const docMap = new Map<string, PatientDocument>();
+    existingDocs.forEach((d) => docMap.set(d.id, d));
+
+    let updated = false;
+    prescriptions.forEach((rx) => {
+      const docId = `doc-${rx.id}`;
+      if (!docMap.has(docId)) {
+        const doc = createPrescriptionPatientDocument(rx);
+        docMap.set(docId, doc);
+        saveStoredPatientDocument(doc);
+        updated = true;
+
+        try {
+          fetch("/api/documents", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(doc),
+          }).catch(() => {});
+        } catch {
+          // ignore
+        }
+      }
+    });
+
+    if (updated) {
+      return Array.from(docMap.values());
+    }
+    return existingDocs;
+  } catch (err) {
+    console.warn("[DocumentService] syncPrescriptionsToDocuments error:", err);
+    return getStoredPatientDocuments();
+  }
+}
+
 export async function fetchPatientDocuments(patientId: string = "pat-current"): Promise<PatientDocument[]> {
+  // Sync any local prescriptions to documents first
+  syncPrescriptionsToDocuments();
+
   try {
     const res = await fetch(`/api/documents?patientId=${encodeURIComponent(patientId)}`);
     if (res.ok) {
       const data = await res.json();
-      if (data.success && Array.isArray(data.documents) && data.documents.length > 0) {
-        // Update local storage cache
+      if (data.success && Array.isArray(data.documents)) {
+        const local = getStoredPatientDocuments();
+        const map = new Map<string, PatientDocument>();
+        // Add remote documents
+        data.documents.forEach((d: PatientDocument) => map.set(d.id, d));
+        // Merge local documents so nothing is lost
+        local.forEach((d: PatientDocument) => map.set(d.id, d));
+        const merged = Array.from(map.values());
         if (typeof window !== "undefined") {
-          localStorage.setItem("jivyya_patient_documents", JSON.stringify(data.documents));
+          localStorage.setItem("jivyya_patient_documents", JSON.stringify(merged));
         }
-        return data.documents;
+        return merged;
       }
     }
   } catch (err) {

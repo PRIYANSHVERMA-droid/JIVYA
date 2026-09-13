@@ -38,8 +38,9 @@ import {
   getStoredPrescriptions,
   saveStoredAppointment,
   saveStoredPrescription,
+  saveStoredPatientDocument,
 } from "@/data/mock";
-import { Appointment, PatientQueueItem, DiagnosticReport, Prescription } from "@/types/healthcare";
+import { Appointment, PatientQueueItem, DiagnosticReport, Prescription, PatientDocument } from "@/types/healthcare";
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
 
 export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
@@ -387,6 +388,74 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
 
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("jivyya_prescription_created", { detail: rxPayload }));
+    }
+
+    // 3b. Save doctor's prescription in the "My Docs" section on patient dashboard
+    // Labeled prescription_date_doc name
+    const effectiveDoctorName = selectedAppointment?.doctorName || doctorName;
+    const cleanDocForFile = effectiveDoctorName
+      .replace(/^dr\.?\s+/i, "dr_")
+      .replace(/[^a-zA-Z0-9_]/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_|_$/g, "")
+      .toLowerCase();
+    const prescriptionDocName = `prescription_${rxPayload.date}_${cleanDocForFile}.pdf`;
+
+    const prescriptionDoc: PatientDocument = {
+      id: `doc-rx-${rxPayload.id}`,
+      name: prescriptionDocName,
+      kind: "pdf",
+      mimeType: "application/pdf",
+      sizeBytes: 1024 * 48,
+      pageCount: 1,
+      documentType: "prescription",
+      documentTypeSource: "auto",
+      status: "processed",
+      uploadedAt: new Date().toISOString(),
+      documentDate: rxPayload.date,
+      patientId,
+      hospitalId: "hosp-001",
+      storageUrl: "/dashboard/patient/prescriptions",
+      extractedData: {
+        documentTitle: `Prescription - ${effectiveDoctorName}`,
+        documentDate: rxPayload.date,
+        summary: `Prescription issued by ${effectiveDoctorName}. Regimen: ${effectiveMedications.map((m) => `${m.name} (${m.dosage}, ${m.frequency})`).join(", ")}.${followUpRequired ? ` Follow-up advised in ${followUpDays} days (${calculatedFollowUpDate}).` : ""}`,
+        parameters: [],
+        structuredMedicalInfo: {
+          doctor: effectiveDoctorName,
+          diagnosis: diagnosis || selectedAppointment?.diagnosis || "Clinical OPD Consultation",
+          medications: effectiveMedications.map((m: any) => ({
+            medicine: m.name,
+            dose: m.dosage,
+            frequency: m.frequency,
+            duration: m.duration,
+            instructions: m.instructions || undefined,
+          })),
+          notes: clinicalNotes || diagnosis || "Clinical consultation completed.",
+          instructions: followUpRequired
+            ? [`Follow-up advised in ${followUpDays} days (${calculatedFollowUpDate})`]
+            : undefined,
+        },
+        extractedAt: new Date().toISOString(),
+        source: "jivyya_summary",
+      },
+    };
+
+    saveStoredPatientDocument(prescriptionDoc);
+
+    try {
+      await fetch("/api/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(prescriptionDoc),
+      });
+    } catch (docErr) {
+      console.warn("[DoctorWorkspace] Failed to store prescription document in MongoDB:", docErr);
+    }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("jivyya_document_created", { detail: prescriptionDoc }));
+      window.dispatchEvent(new Event("storage"));
     }
 
     // 4. Update appointment status in MongoDB & local storage

@@ -36,12 +36,28 @@ export function DocumentsView({ patientName }: DocumentsViewProps) {
     setDocuments(getStoredPatientDocuments());
     setIsLoading(false);
 
-    // Asynchronously synchronize with MongoDB
-    fetchPatientDocuments().then((remoteDocs) => {
-      if (remoteDocs && remoteDocs.length > 0) {
-        setDocuments(remoteDocs);
-      }
-    });
+    const loadDocs = () => {
+      fetchPatientDocuments().then((remoteDocs) => {
+        if (remoteDocs && remoteDocs.length > 0) {
+          setDocuments(remoteDocs);
+        } else {
+          setDocuments(getStoredPatientDocuments());
+        }
+      });
+    };
+
+    // Asynchronously synchronize with MongoDB and sync prescriptions
+    loadDocs();
+
+    window.addEventListener("jivyya_document_created", loadDocs);
+    window.addEventListener("jivyya_prescription_created", loadDocs);
+    window.addEventListener("storage", loadDocs);
+
+    return () => {
+      window.removeEventListener("jivyya_document_created", loadDocs);
+      window.removeEventListener("jivyya_prescription_created", loadDocs);
+      window.removeEventListener("storage", loadDocs);
+    };
   }, []);
 
   React.useEffect(() => {

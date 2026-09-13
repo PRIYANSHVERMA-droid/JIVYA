@@ -21,8 +21,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TableSkeleton } from "@/components/ui/skeleton";
-import { getStoredPrescriptions, getStoredAppointments, saveStoredPrescription } from "@/data/mock";
+import { getStoredPrescriptions, getStoredAppointments, saveStoredPrescription, saveStoredPatientDocument } from "@/data/mock";
 import { Prescription, Appointment } from "@/types/healthcare";
+import { createPrescriptionPatientDocument } from "@/services/documentService";
 
 interface PrescriptionsViewProps {
   patientName: string;
@@ -114,6 +115,16 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
       // Sort newest first
       merged.sort((a, b) => (b.date > a.date ? 1 : b.id > a.id ? 1 : -1));
       setPrescriptions(merged);
+
+      // Sync prescriptions into "My Docs" section on patient dashboard
+      merged.forEach((rx) => {
+        try {
+          const doc = createPrescriptionPatientDocument(rx);
+          saveStoredPatientDocument(doc);
+        } catch {
+          // ignore
+        }
+      });
     } catch (err) {
       console.warn("[PrescriptionsView] Failed to load prescriptions:", err);
       setPrescriptions(getStoredPrescriptions());

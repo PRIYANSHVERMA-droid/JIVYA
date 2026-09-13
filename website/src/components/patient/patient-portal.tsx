@@ -43,6 +43,7 @@ import { SecurityPrivacyHub } from "@/components/patient/security-privacy-hub";
 import { MedicalDocumentUploader } from "@/components/patient/documents/MedicalDocumentUploader";
 import { RecentDocuments } from "@/components/patient/documents/RecentDocuments";
 import { JivyyaAssistant } from "@/components/patient/documents/JivyyaAssistant";
+import { fetchPatientDocuments } from "@/services/documentService";
 
 export interface PatientPortalProps {
   patientName: string;
@@ -109,12 +110,19 @@ export function PatientPortal({
     }
   }, [tabFromUrl, router]);
 
-React.useEffect(() => {
+  React.useEffect(() => {
     setAppointments(getStoredAppointments());
     setPrescriptions(getStoredPrescriptions());
     setDiagnosticReports(getStoredDiagnosticReports());
     setMedicalRecords(getStoredMedicalRecords());
     setPatientDocuments(getStoredPatientDocuments());
+
+    // Fetch documents with auto-synced prescriptions
+    fetchPatientDocuments().then((docs) => {
+      if (docs && docs.length > 0) {
+        setPatientDocuments(docs);
+      }
+    });
 
     fetch("/api/data/appointments")
       .then((res) => res.json())
@@ -129,6 +137,27 @@ React.useEffect(() => {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
+
+    const handleDocUpdate = () => {
+      fetchPatientDocuments().then((docs) => {
+        if (docs && docs.length > 0) {
+          setPatientDocuments(docs);
+        } else {
+          setPatientDocuments(getStoredPatientDocuments());
+        }
+      });
+      setPrescriptions(getStoredPrescriptions());
+    };
+
+    window.addEventListener("jivyya_document_created", handleDocUpdate);
+    window.addEventListener("jivyya_prescription_created", handleDocUpdate);
+    window.addEventListener("storage", handleDocUpdate);
+
+    return () => {
+      window.removeEventListener("jivyya_document_created", handleDocUpdate);
+      window.removeEventListener("jivyya_prescription_created", handleDocUpdate);
+      window.removeEventListener("storage", handleDocUpdate);
+    };
   }, []);
 
   const handleBookingSuccess = (newApt: Appointment) => {
