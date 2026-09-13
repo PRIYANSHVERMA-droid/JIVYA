@@ -803,76 +803,66 @@ React.useEffect(() => {
           </Card>
 
           {/* Feature portals & compliance */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Card className="border-border-primary bg-bg-secondary">
-              <CardHeader>
-                <CardTitle className="text-sm font-bold">Dedicated Feature Portals</CardTitle>
-                <CardDescription className="text-xs">Explore full standalone views</CardDescription>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Card className="border-border-primary bg-bg-secondary shadow-sm">
+              <CardHeader className="p-3.5 pb-2">
+                <CardTitle className="text-xs font-bold text-text-primary">Dedicated Feature Portals</CardTitle>
+                <CardDescription className="text-[11px] text-text-muted">Explore standalone views</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2">
-                <Link
-                  href="/dashboard/patient/appointments"
-                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center">
-                      <Calendar className="w-3.5 h-3.5" />
+              <CardContent className="p-3.5 pt-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Link
+                    href="/dashboard/patient/appointments"
+                    className="flex items-center gap-2.5 p-2 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] transition group"
+                  >
+                    <div className="w-6 h-6 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center shrink-0">
+                      <Calendar className="w-3 h-3" />
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-text-primary">Appointments Roster</p>
-                      <p className="text-[11px] text-text-muted">{appointments.length} total visits recorded</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-text-primary truncate">Appointments</p>
+                      <p className="text-[10px] text-text-muted truncate">{appointments.length} visits</p>
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-                </Link>
+                  </Link>
 
-                <Link
-                  href="/dashboard/patient/prescriptions"
-                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                      <Pill className="w-3.5 h-3.5" />
+                  <Link
+                    href="/dashboard/patient/prescriptions"
+                    className="flex items-center gap-2.5 p-2 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] transition group"
+                  >
+                    <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                      <Pill className="w-3 h-3" />
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-text-primary">Digital Prescriptions (Rx)</p>
-                      <p className="text-[11px] text-text-muted">{prescriptions.length} active / prior orders</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-text-primary truncate">Prescriptions</p>
+                      <p className="text-[10px] text-text-muted truncate">{prescriptions.length} orders</p>
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-                </Link>
+                  </Link>
 
-                <Link
-                  href="/dashboard/patient/reports"
-                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center">
-                      <FileText className="w-3.5 h-3.5" />
+                  <Link
+                    href="/dashboard/patient/reports"
+                    className="flex items-center gap-2.5 p-2 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] transition group"
+                  >
+                    <div className="w-6 h-6 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center shrink-0">
+                      <FileText className="w-3 h-3" />
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-text-primary">Lab &amp; Diagnostic Reports</p>
-                      <p className="text-[11px] text-text-muted">{diagnosticReports.length} reports available</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-text-primary truncate">Lab Reports</p>
+                      <p className="text-[10px] text-text-muted truncate">{diagnosticReports.length} reports</p>
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-                </Link>
+                  </Link>
 
-                <Link
-                  href="/dashboard/patient/records"
-                  className="flex items-center justify-between p-3 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] active:bg-bg-tertiary transition group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center">
-                      <ClipboardList className="w-3.5 h-3.5" />
+                  <Link
+                    href="/dashboard/patient/records"
+                    className="flex items-center gap-2.5 p-2 rounded-xl border border-border-primary bg-bg-primary hover:bg-bg-tertiary active:scale-[0.98] transition group"
+                  >
+                    <div className="w-6 h-6 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center shrink-0">
+                      <ClipboardList className="w-3 h-3" />
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-text-primary">Longitudinal EHR History</p>
-                      <p className="text-[11px] text-text-muted">{medicalRecords.length} clinical encounter notes</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-text-primary truncate">EHR History</p>
+                      <p className="text-[10px] text-text-muted truncate">{medicalRecords.length} records</p>
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition" />
-                </Link>
+                  </Link>
+                </div>
               </CardContent>
             </Card>
 
