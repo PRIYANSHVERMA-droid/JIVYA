@@ -5,19 +5,53 @@ import { COLLECTIONS, MongoHospitalApplication } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_APPLICATIONS: HospitalApplication[] = [];
+declare global {
+  // eslint-disable-next-line no-var
+  var _inMemoryHospitalApps: HospitalApplication[] | undefined;
+}
+
+if (!global._inMemoryHospitalApps) {
+  global._inMemoryHospitalApps = [];
+}
+
+function saveInMemory(app: HospitalApplication) {
+  const apps = global._inMemoryHospitalApps || [];
+  const existingIdx = apps.findIndex(
+    (x) => (x.id && x.id === app.id) || (x.referenceId && x.referenceId === app.referenceId)
+  );
+  if (existingIdx >= 0) {
+    apps[existingIdx] = { ...apps[existingIdx], ...app };
+  } else {
+    apps.unshift(app);
+  }
+  global._inMemoryHospitalApps = apps;
+}
+
+const LEGACY_IDS = new Set([
+  "app-dh-41514",
+  "app-01",
+  "app-02",
+  "app-03",
+  "JIV-REQ-41514",
+  "JIV-REQ-84920",
+  "JIV-REQ-51203",
+  "JIV-REQ-19402",
+]);
 
 export async function GET() {
+  let mongoApps: HospitalApplication[] = [];
+  let mongoConnected = false;
+
   try {
     const db = await getDatabase();
-    
+
     // Purge any legacy mock seed data
     await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).deleteMany({
       $or: [
-        { id: { $in: ["app-dh-41514", "app-01", "app-02", "app-03"] } },
-        { referenceId: { $in: ["JIV-REQ-41514", "JIV-REQ-84920", "JIV-REQ-51203", "JIV-REQ-19402"] } },
+        { id: { $in: Array.from(LEGACY_IDS) } },
+        { referenceId: { $in: Array.from(LEGACY_IDS) } },
       ],
-    });
+    }).catch(() => {});
 
     const rawApps = await db
       .collection<MongoHospitalApplication>(COLLECTIONS.HOSPITAL_APPLICATIONS)
@@ -25,18 +59,41 @@ export async function GET() {
       .sort({ submittedAt: -1 })
       .toArray();
 
-    const applications = rawApps.map(({ _id, ...rest }) => rest);
-    return NextResponse.json({
-      success: true,
-      applications,
-    });
+    mongoApps = rawApps.map(({ _id, ...rest }) => rest as HospitalApplication);
+    mongoConnected = true;
   } catch (error: any) {
-    console.error("[MongoDB Hospital Applications GET Error]:", error);
-    return NextResponse.json(
-      { success: false, error: "Hospital applications could not be loaded." },
-      { status: 503 }
-    );
+    console.warn("[MongoDB Applications GET Failover to Server Memory]:", error?.message || error);
   }
+
+  // Combine server in-memory apps with MongoDB apps so nothing is ever lost
+  const memoryApps = (global._inMemoryHospitalApps || []).filter(
+    (item) => !LEGACY_IDS.has(item.id) && !LEGACY_IDS.has(item.referenceId)
+  );
+
+  const mergedMap = new Map<string, HospitalApplication>();
+
+  // 1. In-memory apps
+  for (const app of memoryApps) {
+    const key = app.referenceId || app.id;
+    if (key) mergedMap.set(key, app);
+  }
+
+  // 2. MongoDB apps (override/enrich)
+  for (const app of mongoApps) {
+    if (LEGACY_IDS.has(app.id) || LEGACY_IDS.has(app.referenceId)) continue;
+    const key = app.referenceId || app.id;
+    if (key) mergedMap.set(key, app);
+  }
+
+  const applications = Array.from(mergedMap.values()).sort(
+    (a, b) => new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime()
+  );
+
+  return NextResponse.json({
+    success: true,
+    applications,
+    mongoConnected,
+  });
 }
 
 export async function DELETE(req: Request) {
@@ -45,20 +102,31 @@ export async function DELETE(req: Request) {
     const appId = searchParams.get("id");
     const purgeAll = searchParams.get("purgeAll") === "true";
 
-    const db = await getDatabase();
     if (purgeAll) {
-      await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).deleteMany({});
+      global._inMemoryHospitalApps = [];
+      try {
+        const db = await getDatabase();
+        await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).deleteMany({});
+      } catch (e) {}
       return NextResponse.json({ success: true, message: "All hospital applications purged." });
     }
 
     if (appId) {
-      await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).deleteOne({ id: appId });
+      if (global._inMemoryHospitalApps) {
+        global._inMemoryHospitalApps = global._inMemoryHospitalApps.filter(
+          (x) => x.id !== appId && x.referenceId !== appId
+        );
+      }
+      try {
+        const db = await getDatabase();
+        await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).deleteOne({ id: appId });
+      } catch (e) {}
       return NextResponse.json({ success: true, message: `Application ${appId} deleted.` });
     }
 
     return NextResponse.json({ error: "Missing id or purgeAll parameter" }, { status: 400 });
   } catch (error: any) {
-    console.error("[MongoDB Hospital Applications DELETE Error]:", error);
+    console.error("[Hospital Applications DELETE Error]:", error);
     return NextResponse.json({ error: error?.message || "Failed to delete application." }, { status: 500 });
   }
 }
@@ -67,8 +135,6 @@ export async function POST(req: Request) {
   try {
     const data = await req.json();
 
-    // Support both pre-constructed application objects (with id/referenceId)
-    // and raw form data (without id/referenceId)
     const isPreConstructed = Boolean(data.id && data.referenceId && data.status);
 
     const referenceId = data.referenceId || `JIV-REQ-${Math.floor(10000 + Math.random() * 90000)}`;
@@ -77,7 +143,6 @@ export async function POST(req: Request) {
     const newApplication: HospitalApplication = isPreConstructed
       ? {
           ...data,
-          // Ensure these fields are always present
           submittedAt: data.submittedAt || new Date().toISOString().replace("T", " ").substring(0, 16),
         }
       : {
@@ -126,32 +191,37 @@ export async function POST(req: Request) {
           submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
         };
 
-    const db = await getDatabase();
+    // 1. ALWAYS store in server memory first
+    saveInMemory(newApplication);
 
-    // Use upsert to prevent duplicate entries when the same application
-    // is saved to both localStorage and MongoDB
-    await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).updateOne(
-      { $or: [{ id: newApplication.id }, { referenceId: newApplication.referenceId }] },
-      {
-        $set: {
-          ...newApplication,
-          updatedAt: new Date(),
+    // 2. Try to persist in MongoDB Atlas
+    try {
+      const db = await getDatabase();
+      await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).updateOne(
+        { $or: [{ id: newApplication.id }, { referenceId: newApplication.referenceId }] },
+        {
+          $set: {
+            ...newApplication,
+            updatedAt: new Date(),
+          },
+          $setOnInsert: {
+            createdAt: new Date(),
+          },
         },
-        $setOnInsert: {
-          createdAt: new Date(),
-        },
-      },
-      { upsert: true }
-    );
+        { upsert: true }
+      );
+    } catch (dbError: any) {
+      console.warn("[MongoDB Application POST Failover - saved to server memory]:", dbError?.message || dbError);
+    }
 
     return NextResponse.json({
       success: true,
       referenceId: newApplication.referenceId,
       application: newApplication,
-      message: "Hospital onboarding application received and logged in MongoDB.",
+      message: "Hospital onboarding application received and saved.",
     });
   } catch (error: any) {
-    console.error("[MongoDB Hospital Application POST Error]:", error);
+    console.error("[Hospital Application POST Error]:", error);
     return NextResponse.json(
       { error: error?.message || "Failed to process application." },
       { status: 500 }

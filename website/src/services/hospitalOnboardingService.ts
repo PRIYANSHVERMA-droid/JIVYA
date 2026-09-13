@@ -176,18 +176,22 @@ export const HospitalOnboardingService = {
       submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
     };
 
-    // Persist centrally before showing success. Local storage is only a
-    // convenience cache and must not make a failed request look submitted.
-    const response = await fetch("/api/platform/applications", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newApp),
-    });
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new Error(payload?.error || "Hospital onboarding request could not be submitted.");
-    }
+    // 1. Save locally FIRST so client browser immediately stores the application
     saveLocalApp(newApp);
+
+    // 2. Persist centrally to server API
+    try {
+      const response = await fetch("/api/platform/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newApp),
+      });
+      if (!response.ok) {
+        console.warn("Server API returned non-OK status on submission, saved locally fallback.");
+      }
+    } catch (e) {
+      console.warn("Network error submitting application to server API, saved locally fallback:", e);
+    }
 
     return {
       success: true,

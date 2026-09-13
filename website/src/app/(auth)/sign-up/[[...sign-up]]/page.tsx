@@ -24,26 +24,26 @@ export default function SignUpPage() {
 
   return (
     <main className="min-h-screen lg:h-screen lg:max-h-screen flex flex-col items-center justify-center p-3 sm:p-4 pt-14 sm:pt-16 pb-3 bg-[#faf8f5] dark:bg-[#090e0c] text-text-primary relative overflow-y-auto lg:overflow-hidden">
-      {/* 4K Medical Sanctuary Background Image */}
+      {/* High-Definition 4K Modern Medical Sanctuary Background Image */}
       <img
-        src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=85&w=3840&auto=format&fit=crop"
-        alt="Clinical Architecture"
-        className="absolute inset-0 w-full h-full object-cover z-0 opacity-35 dark:opacity-15 pointer-events-none scale-105 transform motion-safe:transition-transform duration-1000"
+        src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=90&w=3840&auto=format&fit=crop"
+        alt="Modern Medical Sanctuary"
+        className="absolute inset-0 w-full h-full object-cover z-0 opacity-75 dark:opacity-55 pointer-events-none scale-100 transition-opacity duration-700"
       />
 
-      {/* Atmospheric Multi-Stop Gradients */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#faf8f5]/90 via-[#faf8f5]/75 to-[#f5f1e8]/92 dark:from-[#090e0c]/95 dark:via-[#090e0c]/85 dark:to-[#090e0c]/95 z-0 pointer-events-none" />
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-[#14a99d]/10 dark:bg-[#14a99d]/8 blur-[130px] pointer-events-none rounded-full z-0" />
+      {/* Crystal-Clear Atmospheric Gradients */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#faf8f5]/55 via-[#faf8f5]/30 to-[#faf8f5]/70 dark:from-[#090e0c]/65 dark:via-[#090e0c]/45 dark:to-[#090e0c]/75 z-0 pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[450px] bg-[#14a99d]/15 dark:bg-[#14a99d]/12 blur-[120px] pointer-events-none rounded-full z-0" />
 
       <header className="w-full flex items-center justify-between px-3 sm:px-6 py-2.5 absolute top-0 left-0 right-0 z-20">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b302c]/80 dark:text-[#ecf3f0]/80 hover:text-[#14a99d] dark:hover:text-[#38c9ba] transition bg-white/70 dark:bg-[#111a17]/70 backdrop-blur-md px-3 py-1 rounded-full border border-black/[0.05] dark:border-white/[0.08] shadow-sm"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b302c] dark:text-[#ecf3f0] hover:text-[#14a99d] dark:hover:text-[#38c9ba] transition bg-white/85 dark:bg-[#111a17]/85 backdrop-blur-xl px-3 py-1.5 rounded-full border border-black/10 dark:border-white/15 shadow-md"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to JIVYYA Health</span>
         </Link>
-        <div className="flex items-center gap-2 bg-white/70 dark:bg-[#111a17]/70 backdrop-blur-md p-0.5 rounded-full border border-black/[0.05] dark:border-white/[0.08] shadow-sm">
+        <div className="flex items-center gap-2 bg-white/85 dark:bg-[#111a17]/85 backdrop-blur-xl p-1 rounded-full border border-black/10 dark:border-white/15 shadow-md">
           <LanguageSelector variant="compact" />
           <ThemeToggle variant="compact" />
         </div>
