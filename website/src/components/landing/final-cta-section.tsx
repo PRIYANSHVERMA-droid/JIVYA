@@ -16,7 +16,7 @@ export function FinalCTASection() {
             <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#14a99d] dark:text-[#91e2d5]">06 · JIVYYA Continuous Care</p>
           </div>
           <div className="mt-6 grid gap-10 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
-            <h2 className="max-w-4xl text-4xl sm:text-5xl lg:text-6xl xl:text-[4.5rem] font-bold leading-[1.02] tracking-[-0.04em] text-[#0b302c] dark:text-[#f5f1e8]">
+            <h2 className="max-w-4xl text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] font-bold leading-[1.02] tracking-[-0.04em] text-[#0b302c] dark:text-[#f5f1e8]">
               Your health<br />should not live<br /><span className="text-[#14a99d] dark:text-[#91e2d5] font-semibold">in pieces.</span>
             </h2>
             <div className="max-w-sm border-l border-[#14a99d]/30 dark:border-[#91e2d5]/45 pl-6">
