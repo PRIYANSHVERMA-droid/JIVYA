@@ -145,7 +145,7 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
     name: "Dr. Sarah Jenkins, MD",
     specialty: "Cardiology",
     department: "Cardiology OPD",
-    roomNumber: "OPD Room 102",
+    roomNumber: "Cardiology Suite 204",
     degree: "MBBS, MD, DM (Cardiology - Harvard Med)",
     qualification: "MD, DM (Cardiology)",
     fee: "₹950 OPD Fee",
@@ -160,7 +160,7 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
     name: "Dr. Ananya Rao, MD",
     specialty: "Pulmonology / Chest",
     department: "Respiratory OPD",
-    roomNumber: "OPD Room 102",
+    roomNumber: "Chest OPD 108",
     degree: "MBBS, MD, FCCP (Pulmonary & Critical Care)",
     qualification: "MD (Pulmonology)",
     fee: "₹800 OPD Fee",
@@ -175,7 +175,7 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
     name: "Dr. Vikram Malhotra, MS",
     specialty: "Orthopedics",
     department: "Orthopedic OPD",
-    roomNumber: "OPD Room 102",
+    roomNumber: "Ortho OPD 312",
     degree: "MBBS, MS, MCh (Orthopedics & Joint Replacement)",
     qualification: "MS (Orthopedics)",
     fee: "₹850 OPD Fee",
@@ -190,7 +190,7 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
     name: "Dr. Priya Patel, MD",
     specialty: "Pediatrics",
     department: "Pediatric OPD",
-    roomNumber: "OPD Room 102",
+    roomNumber: "Pediatric Suite 105",
     degree: "MBBS, MD (Pediatrics & Neonatal Care)",
     qualification: "MD (Pediatrics)",
     fee: "₹700 OPD Fee",
@@ -205,7 +205,7 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
     name: "Dr. Meera Nair, MD",
     specialty: "Dermatology",
     department: "Skin OPD",
-    roomNumber: "OPD Room 102",
+    roomNumber: "Dermatology Clinic 201",
     degree: "MBBS, MD, DVD (Clinical & Aesthetic Dermatology)",
     qualification: "MD (Dermatology)",
     fee: "₹750 OPD Fee",
@@ -220,7 +220,7 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
     name: "Dr. Arjun Singhal, DM",
     specialty: "Neurology",
     department: "Neuro OPD",
-    roomNumber: "OPD Room 102",
+    roomNumber: "Neuro Clinic 305",
     degree: "MBBS, MD, DM (Neurology - NIMHANS)",
     qualification: "MD, DM (Neurology)",
     fee: "₹1,100 OPD Fee",
@@ -235,7 +235,7 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
     name: "Dr. Kavita Deshmukh, DM",
     specialty: "Gastroenterology",
     department: "GI OPD",
-    roomNumber: "OPD Room 102",
+    roomNumber: "Gastro OPD 115",
     degree: "MBBS, MD, DM (Gastroenterology & Hepatology)",
     qualification: "MD, DM (Gastroenterology)",
     fee: "₹900 OPD Fee",
@@ -365,11 +365,12 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
     if (step === 4 && assistantMessages.length === 0) {
       const initialGreeting = `Namaste ${patientName}! I have summarized your clinical intake for "${chosenConcern}" lasting ${duration}.
 
-You are assigned to **${selectedDoctor.name}** (${selectedDoctor.specialty}, OPD Room 102).
+You are assigned to **${selectedDoctor.name}** (${selectedDoctor.specialty}, ${selectedDoctor.roomNumber}).
 
 **Pre-Consultation Clinical Guidance:**
-• Consultation Fee: **${selectedDoctor.fee}** (Payable at OPD billing counter).
-• Location: **${selectedDoctor.location}** (${selectedDoctor.distance}).
+• Consultation Fee: **${selectedDoctor.fee}** (Payable at registration / billing counter).
+• Location: **${selectedDoctor.location}** (${selectedDoctor.roomNumber}, ${selectedDoctor.distance}).
+• Degree & Qualifications: **${selectedDoctor.degree}** (${selectedDoctor.experience}).
 • ${
         selectedConditions.length > 0 && !selectedConditions.includes("None of the above")
           ? `Your medical history (${selectedConditions.join(", ")}) has been pre-flagged for the doctor.`
@@ -381,7 +382,7 @@ You are assigned to **${selectedDoctor.name}** (${selectedDoctor.specialty}, OPD
           : "No active prescription medications reported."
       }
 
-Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.name.split(" ")[1] || "Sharma"}, pre-visit preparation, or diet precautions before confirming your visit!`;
+Feel free to ask me anything about what questions to ask ${selectedDoctor.name}, pre-visit preparation, or diet precautions before confirming your visit!`;
 
       setAssistantMessages([
         {
@@ -414,17 +415,23 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          content: query,
           message: query,
+          action: query,
           context: {
             patientName,
             primaryConcern: chosenConcern,
             symptomDetails,
             duration,
+            severityRating: 5,
             doctorName: selectedDoctor.name,
             specialty: selectedDoctor.specialty,
             department: selectedDoctor.department,
             fee: selectedDoctor.fee,
             location: selectedDoctor.location,
+            roomNumber: selectedDoctor.roomNumber,
+            distance: selectedDoctor.distance,
+            degree: selectedDoctor.degree,
             chronicConditions: selectedConditions,
             medications,
             allergies: selectedAllergies,
@@ -437,6 +444,7 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
         const replyText =
           data.response ||
           data.reply ||
+          data.message?.content ||
           data.message ||
           (data.messages && data.messages[0]?.content) ||
           generateLocalClinicalResponse(query, chosenConcern, selectedDoctor);
@@ -473,18 +481,31 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
   const generateLocalClinicalResponse = (query: string, concern: string, doctor: AvailableDoctor) => {
     const q = query.toLowerCase();
     if (q.includes("question") || q.includes("ask")) {
-      return `Here are 3 high-impact questions to ask ${doctor.name} during your OPD consultation:\n1. "What is the most probable diagnosis for my ${concern.toLowerCase()}?"\n2. "Are there any diagnostic tests (ECG/Blood panel/X-ray) required today?"\n3. "What lifestyle or dietary modifications should I follow starting immediately?"`;
+      let diagnosticTests = "ECG, Blood panel, or X-ray";
+      if (doctor.specialty.includes("Cardio")) diagnosticTests = "12-lead ECG, 2D Echocardiogram, Lipid profile, Cardiac enzymes";
+      else if (doctor.specialty.includes("Neuro")) diagnosticTests = "Brain / Cervical MRI, EEG, Nerve Conduction Study";
+      else if (doctor.specialty.includes("Pulmon") || doctor.specialty.includes("Chest")) diagnosticTests = "Chest X-Ray, Spirometry (PFT), Blood Gas Analysis";
+      else if (doctor.specialty.includes("Ortho")) diagnosticTests = "Digital X-Ray of affected joint, Serum Calcium & Vitamin D3, MRI";
+      else if (doctor.specialty.includes("Derma") || doctor.specialty.includes("Skin")) diagnosticTests = "Dermoscopy, Skin biopsy / scraping, Allergy IgE panel";
+      else if (doctor.specialty.includes("Pediatr")) diagnosticTests = "Pediatric vitals assessment, CBC, CRP, Urine routine";
+      else if (doctor.specialty.includes("Gastro")) diagnosticTests = "Ultrasound Abdomen, Liver Function Tests (LFT), Endoscopy review";
+      else diagnosticTests = "Complete Blood Count (CBC), Blood Glucose, Metabolic / Organ Function panel";
+
+      return `Here are 3 high-impact questions to ask ${doctor.name} during your OPD consultation:\n1. "Based on my ${concern.toLowerCase()} lasting ${duration}, what is the most likely clinical diagnosis?"\n2. "Are diagnostic investigations (${diagnosticTests}) required today before prescribing therapy?"\n3. "What lifestyle, diet, or medication precautions should I begin immediately?"`;
     }
     if (q.includes("document") || q.includes("bring") || q.includes("carry")) {
-      return `Please carry:\n• Your Aadhaar / Ayushman Bharat ABHA Card\n• Any prior lab reports, prescriptions, or discharge summaries from the last 6 months\n• List of daily medications\n• Digital Appointment Slip (Token #${createdAppointment?.tokenNumber || "generated after booking"}).`;
+      return `Please carry to ${doctor.roomNumber} (${doctor.location}):\n• Your Government ID / Ayushman Bharat ABHA Health Card\n• Prior lab reports, imaging films, or discharge summaries from the last 6 months\n• Active prescription strips (${medications.trim() && medications.toLowerCase() !== "none" ? `noted: ${medications}` : "all current medications"})\n• Digital OPD Consultation Slip (generated at Stage 5).`;
     }
     if (q.includes("fast") || q.includes("diet") || q.includes("eat") || q.includes("food")) {
-      return `For standard OPD consultations, regular light meals and water are fine. However, if ${doctor.specialty} requests fasting blood sugar or lipid panels, you may be asked to maintain an 8-10 hour fast before blood collection at the lab.`;
+      return `For your visit with ${doctor.name} (${doctor.specialty}), standard light meals and water are fine. However, if ${doctor.specialty} requests fasting blood sugar or lipid panels, you may be asked to maintain an 8-10 hour fast before blood collection at the hospital laboratory.`;
     }
-    if (q.includes("fee") || q.includes("cost") || q.includes("pay")) {
-      return `The consultation fee for ${doctor.name} is ${doctor.fee}. It includes vitals screening and physician review at ${doctor.location} (OPD Room 102). Pay directly at counter #3 or via UPI.`;
+    if (q.includes("fee") || q.includes("cost") || q.includes("pay") || q.includes("price")) {
+      return `The consultation fee for ${doctor.name} is **${doctor.fee}**.\n• Location: **${doctor.location}** (${doctor.roomNumber}, ${doctor.distance})\n• Degree & Credentials: ${doctor.degree}\n• Payment can be settled at the OPD reception via Cash, Card, or UPI before entry.`;
     }
-    return `Regarding "${query}": Your intake information has been linked to your ABHA profile and is ready for ${doctor.name}'s review in OPD Room 102. Please click "Confirm Booking & Generate Receipt" to finalize your appointment.`;
+    if (q.includes("symptom") || q.includes("summar")) {
+      return `Your selected clinical intake summary:\n• Chief Concern: ${concern} (Duration: ${duration})\n• Reported Details: "${symptomDetails || 'Standard clinical intake'}"\n• Chronic History: ${selectedConditions.join(", ") || "None declared"}\n• Daily Medications: ${medications || "None"}\n• Known Allergies: ${selectedAllergies.join(", ") || "None"}\n• Matched Physician: ${doctor.name} (${doctor.specialty}, ${doctor.roomNumber}).`;
+    }
+    return `Regarding "${query}": Your intake information for "${concern}" has been linked to your ABHA profile and is ready for ${doctor.name}'s review in ${doctor.roomNumber} (${doctor.location}). Please click "Confirm & Generate Appointment Receipt" to finalize your appointment.`;
   };
 
   // Stage 4 to Stage 5: Confirm and Create Appointment Receipt
@@ -609,7 +630,7 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
             {questionTitle}
           </label>
           <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-            <Building2 className="w-3 h-3" /> Assigned to OPD Room 102
+            <Building2 className="w-3 h-3" /> Assigned to {selectedDoctor.roomNumber}
           </span>
         </div>
 
@@ -794,7 +815,7 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  Select Your Consultant (OPD Room 102):
+                  Select Your Consultant:
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Compare consultation fee, hospital location, distance &amp; qualifications.
@@ -911,7 +932,7 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
                   ? "Your consultation has been confirmed & linked to your ABHA profile"
                   : step === 4
                   ? "Interact with JIVYA AI to prepare your visit, ask questions & review clinical tips"
-                  : "Complete clinical baseline before reporting to OPD Room 102"}
+                  : `Complete clinical baseline before reporting to ${selectedDoctor.roomNumber}`}
               </p>
             </div>
           </div>
@@ -1427,7 +1448,7 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
           {/* Quick Suggestion Chips */}
           <div className="flex flex-wrap gap-1.5">
             {[
-              `Questions for ${selectedDoctor.name.split(" ")[1] || "Doctor"}`,
+              `Questions for ${selectedDoctor.name}`,
               "What reports should I bring?",
               "Do I need to fast?",
               "Summarize my symptoms",
@@ -1628,7 +1649,7 @@ Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.na
             <div className="p-3 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl text-[11px] text-sky-900 dark:text-sky-200 flex items-start gap-2">
               <Clock className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
               <div>
-                <strong>OPD Arrival Notice:</strong> Please report to <strong>OPD Room 102</strong> 10 minutes before your slot ({preferredTime}). Present your Token #{createdAppointment?.tokenNumber || 18} and Aadhaar / ABHA card at the reception for zero-wait entry.
+                <strong>OPD Arrival Notice:</strong> Please report to <strong>{createdAppointment?.roomNumber || selectedDoctor.roomNumber}</strong> 10 minutes before your slot ({preferredTime}). Present your Token #{createdAppointment?.tokenNumber || 18} and Aadhaar / ABHA card at the reception for zero-wait entry.
               </div>
             </div>
           </div>

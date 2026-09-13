@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedicalDocumentUploader } from "./MedicalDocumentUploader";
-import { PatientDocument } from "@/types/healthcare";
+import { PatientDocument, Appointment } from "@/types/healthcare";
 import { AssistantMessage } from "@/types/assistant";
 import { assistantService } from "@/services/assistantService";
 import { clinicalSummaryService } from "@/services/clinicalSummaryService";
@@ -35,15 +35,62 @@ interface Props {
   onContinueIntake?: () => void;
   className?: string;
   fullPage?: boolean;
+  patientName?: string;
+  activeAppointment?: Appointment | null;
 }
 
-const quickActions = [
-  { label: "Tell me my symptoms", icon: HeartPulse },
-  { label: "Explain my report", icon: FileText },
-  { label: "Summarize my documents", icon: Sparkles },
-  { label: "Prepare for my appointment", icon: Calendar },
-  { label: "Help me ask my doctor", icon: Stethoscope },
-];
+function generateAssistantFallbackReply(
+  query: string,
+  context: {
+    patientName: string;
+    doctorName: string;
+    doctorSpecialty: string;
+    doctorFee: string;
+    doctorLocation: string;
+    doctorRoom: string;
+    doctorDegree: string;
+    primaryConcern: string;
+    duration: string;
+    symptomDetails: string;
+    severityRating: number;
+    chronicConditions: string[];
+    medications: string;
+    allergies: string;
+    tokenNumber: number;
+    appointmentSlot: string | null;
+  }
+): string {
+  const q = query.toLowerCase();
+  const meds = context.medications && context.medications.toLowerCase() !== "none" ? context.medications : null;
+  const conditions = context.chronicConditions.length > 0 && !context.chronicConditions.includes("None of the above") ? context.chronicConditions.join(", ") : null;
+
+  if (q.includes("question") || q.includes("ask") || q.includes("help me ask")) {
+    let specificTests = "ECG, routine blood work, or imaging";
+    if (context.doctorSpecialty.includes("Cardio")) specificTests = "12-lead ECG, Echocardiogram, Lipid profile, Cardiac enzymes";
+    else if (context.doctorSpecialty.includes("Neuro")) specificTests = "MRI Brain / Spine, EEG, Nerve Conduction Study";
+    else if (context.doctorSpecialty.includes("Pulmon") || context.doctorSpecialty.includes("Chest")) specificTests = "Chest X-Ray, Spirometry (PFT), Pulse Oximetry analysis";
+    else if (context.doctorSpecialty.includes("Ortho")) specificTests = "Digital X-Ray of the joint, Serum Calcium & Vitamin D3, MRI";
+    else if (context.doctorSpecialty.includes("Derma") || context.doctorSpecialty.includes("Skin")) specificTests = "Dermoscopy, Allergy patch panel, Skin biopsy";
+    else if (context.doctorSpecialty.includes("Pediatr")) specificTests = "Pediatric vitals review, CBC, CRP, Urine routine";
+    else if (context.doctorSpecialty.includes("Gastro")) specificTests = "Ultrasound Abdomen, LFT, Serum Amylase, Endoscopy review";
+    else specificTests = "Complete Blood Count, Fasting Blood Sugar, Renal/Liver panel";
+
+    return `Here are 3 high-impact clinical questions prepared for ${context.doctorName} regarding your ${context.primaryConcern}:\n1. "Given my ${context.primaryConcern.toLowerCase()} (${context.duration}), what is the most likely diagnosis or differential diagnosis?"\n2. "Are diagnostic tests (${specificTests}) indicated today before starting therapy?"\n3. "What lifestyle, diet, or medication precautions should I follow${meds ? ` with my current medications (${meds})` : ""}${conditions ? ` given my history of ${conditions}` : ""}?"`;
+  }
+  if (q.includes("prepare") || q.includes("appointment") || q.includes("visit") || q.includes("bring") || q.includes("document")) {
+    return `To prepare for your visit with ${context.doctorName} (${context.doctorSpecialty}):\n• Location: ${context.doctorLocation} (${context.doctorRoom})\n• Consultation Fee: ${context.doctorFee} (payable at OPD reception)\n• Documents to bring: Government ID / ABHA Health Card, past test reports/imaging, and daily medication strips${meds ? ` (${meds})` : ""}.\n• Arrival: Please report 10 minutes before your slot with Token #${context.tokenNumber}.`;
+  }
+  if (q.includes("symptom") || q.includes("summar") || q.includes("tell me my symptoms")) {
+    return `Here are your recorded clinical intake details:\n• Chief Concern: ${context.primaryConcern} (Duration: ${context.duration}, Severity: ${context.severityRating}/10)\n• Description: "${context.symptomDetails || 'Standard clinical intake'}"\n• Chronic History: ${conditions || "None declared"}\n• Daily Medications: ${meds || "None"}\n• Known Allergies: ${context.allergies || "None"}\n• Attending Clinician: ${context.doctorName} (${context.doctorSpecialty}, ${context.doctorRoom}).`;
+  }
+  if (q.includes("fast") || q.includes("diet") || q.includes("eat") || q.includes("food")) {
+    return `For standard consultations with ${context.doctorSpecialty}, regular light meals and water are fine. However, if ${context.doctorName} requests fasting blood sugar or lipid panels, you may be asked to maintain an 8-10 hour fast before blood collection at the hospital laboratory.`;
+  }
+  if (q.includes("fee") || q.includes("cost") || q.includes("pay") || q.includes("price")) {
+    return `The consultation fee for ${context.doctorName} is **${context.doctorFee}**.\n• Location: ${context.doctorLocation} (${context.doctorRoom})\n• Degree & Credentials: ${context.doctorDegree}\n• Payment can be made at the OPD counter via Cash, Card, or UPI.`;
+  }
+  return `Regarding "${query}": Your clinical notes for "${context.primaryConcern}" are linked to your ABHA profile and ready for ${context.doctorName} in ${context.doctorRoom} (${context.doctorLocation}). Please feel free to ask about appointment preparation, doctor questions, or dietary precautions!`;
+}
 
 const isAskableDoc = (document: PatientDocument) =>
   document.status === "ready_for_review" || document.status === "processed";
@@ -56,6 +103,8 @@ export function JivyyaAssistant({
   onContinueIntake,
   className = "",
   fullPage = false,
+  patientName: propPatientName,
+  activeAppointment: propActiveAppointment,
 }: Props) {
   const { language, setLanguage, currentLangOption } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
@@ -77,6 +126,89 @@ export function JivyyaAssistant({
   const [failedRequest, setFailedRequest] = React.useState<{ content: string; action?: string }>();
   const [showUploader, setShowUploader] = React.useState(false);
   const [speakingMessageId, setSpeakingMessageId] = React.useState<string>();
+
+  // Active appointment and patient consultation context
+  const [activeAppointment, setActiveAppointment] = React.useState<Appointment | null>(
+    propActiveAppointment || null
+  );
+
+  const refreshActiveContext = React.useCallback(() => {
+    if (propActiveAppointment) {
+      setActiveAppointment(propActiveAppointment);
+      return;
+    }
+    const apts = getStoredAppointments();
+    const active = apts.find((a) => a.status !== "cancelled") || (apts.length > 0 ? apts[0] : null);
+    setActiveAppointment(active);
+  }, [propActiveAppointment]);
+
+  React.useEffect(() => {
+    refreshActiveContext();
+    const handleStorageChange = () => refreshActiveContext();
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("jivyya_appointment_booked", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("jivyya_appointment_booked", handleStorageChange);
+    };
+  }, [refreshActiveContext]);
+
+  const assignedDoc = activeAppointment?.intakeBrief?.assignedDoctor;
+  const doctorName = assignedDoc?.name || activeAppointment?.doctorName || "Dr. Rajesh Sharma, MD";
+  const doctorSpecialty = assignedDoc?.specialty || activeAppointment?.department || "General Medicine";
+  const doctorFee = assignedDoc?.fee || activeAppointment?.doctorFee || "₹600 OPD Fee";
+  const doctorLocation = assignedDoc?.location || activeAppointment?.doctorLocation || "Metro Central Hospital, OPD Block A, Floor 1";
+  const doctorRoom = activeAppointment?.roomNumber || (assignedDoc?.location?.includes("Room") ? assignedDoc.location : "OPD Room 102");
+  const doctorDistance = assignedDoc?.distance || activeAppointment?.doctorDistance || "1.2 km away";
+  const doctorDegree = assignedDoc?.degree || activeAppointment?.doctorDegree || "MBBS, MD";
+  const primaryConcern = activeAppointment?.intakeBrief?.primaryConcern || activeAppointment?.reason || "General Health Concern";
+  const duration = activeAppointment?.intakeBrief?.duration || "1 to 3 days";
+  const symptomDetails = activeAppointment?.intakeBrief?.symptomDetails || "";
+  const severityRating = activeAppointment?.intakeBrief?.severityRating || 5;
+  const chronicConditions = activeAppointment?.intakeBrief?.chronicConditions || [];
+  const medications = activeAppointment?.intakeBrief?.currentMedications || "None";
+  const allergies = activeAppointment?.intakeBrief?.knownAllergies || "None";
+  const tokenNumber = activeAppointment?.tokenNumber || 18;
+  const appointmentSlot = activeAppointment ? `${activeAppointment.date} at ${activeAppointment.time}` : null;
+  const effectivePatientName = propPatientName || activeAppointment?.patientName || "Patient";
+
+  const patientContext = React.useMemo(() => ({
+    patientName: effectivePatientName,
+    doctorName,
+    doctorSpecialty,
+    doctorFee,
+    doctorLocation,
+    doctorRoom,
+    doctorDistance,
+    doctorDegree,
+    primaryConcern,
+    duration,
+    symptomDetails,
+    severityRating,
+    chronicConditions,
+    medications,
+    allergies,
+    tokenNumber,
+    appointmentSlot,
+  }), [
+    effectivePatientName,
+    doctorName,
+    doctorSpecialty,
+    doctorFee,
+    doctorLocation,
+    doctorRoom,
+    doctorDistance,
+    doctorDegree,
+    primaryConcern,
+    duration,
+    symptomDetails,
+    severityRating,
+    chronicConditions,
+    medications,
+    allergies,
+    tokenNumber,
+    appointmentSlot,
+  ]);
 
   const panelRef = React.useRef<HTMLDivElement>(null);
   const launcherRef = React.useRef<HTMLButtonElement>(null);
@@ -169,34 +301,51 @@ export function JivyyaAssistant({
         documentIds: selectedDocs.map((document) => document.id),
         language,
         action,
+        context: patientContext,
       });
       setConversationId(result.conversationId);
       setMessages((current) => [...current, result.message]);
       speak(result.message.content, result.message.id);
       setSelectedDocs([]);
-    } catch (reason) {
-      setMessages((current) => current.filter((message) => message.id !== optimistic.id));
-      console.error("[JIVYYA Assistant UI request failed]", reason);
-      setError("JIVYYA Intelligence is temporarily unavailable. Please try again.");
-      setFailedRequest({ content: content.trim() || action || "", action });
+    } catch {
+      // Intelligent fallback using patient's real selected details
+      const fallbackReply = generateAssistantFallbackReply(
+        content.trim() || action || "",
+        patientContext
+      );
+      const fallbackMsg: AssistantMessage = {
+        id: `asst-${Date.now()}`,
+        role: "assistant",
+        content: fallbackReply,
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((current) => [...current, fallbackMsg]);
+      speak(fallbackReply, fallbackMsg.id);
+      setSelectedDocs([]);
     } finally {
       setBusy(false);
     }
   };
 
   const generateClinicalSummary = async () => {
-    if (clinicalSummaryBusy || messages.length === 0) return;
+    if (clinicalSummaryBusy) return;
 
     setClinicalSummaryBusy(true);
     setClinicalSummaryError(undefined);
     setSummaryCopied(false);
 
     try {
-      const result = await clinicalSummaryService.generateClinicalSummary(
-        messages
+      const summaryContext = [
+        {
+          role: "patient",
+          text: `[Patient Clinical Intake Context]: Patient: ${effectivePatientName}, Chief Complaint: ${primaryConcern} (${duration}, Severity: ${severityRating}/10). Symptoms: "${symptomDetails || 'Standard intake'}". Chronic Conditions: ${chronicConditions.join(", ") || "None"}. Active Medications: ${medications}. Allergies: ${allergies}. Assigned Doctor: ${doctorName} (${doctorSpecialty}, ${doctorRoom}).`,
+        },
+        ...messages
           .filter((message) => message.content.trim())
-          .map((message) => ({ role: message.role, text: message.content.trim() }))
-      );
+          .map((message) => ({ role: message.role, text: message.content.trim() })),
+      ];
+
+      const result = await clinicalSummaryService.generateClinicalSummary(summaryContext);
       setClinicalSummary(result.summary);
 
       if (typeof window !== "undefined" && result.summary) {
@@ -461,6 +610,28 @@ export function JivyyaAssistant({
         </div>
       </header>
 
+      {/* Active Visit Context Banner (Implies patient selected details) */}
+      {activeAppointment && (
+        <div className="mx-4 mt-2 p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent dark:from-emerald-950/40 dark:to-transparent border border-emerald-500/20 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-1.5 rounded-xl bg-emerald-600 text-white shrink-0">
+              <Stethoscope className="w-3.5 h-3.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-bold text-slate-900 dark:text-white truncate text-[11px]">
+                {doctorName} &bull; {doctorSpecialty}
+              </p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                {primaryConcern} &bull; Token #{tokenNumber} &bull; {doctorRoom}
+              </p>
+            </div>
+          </div>
+          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-white dark:bg-[#111a17] px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800 shrink-0">
+            Active Visit
+          </span>
+        </div>
+      )}
+
       {/* Conversation region */}
       <div
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
@@ -469,12 +640,46 @@ export function JivyyaAssistant({
         {/* Welcome */}
         {messages.length === 0 && (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-[#14a99d]/25 dark:border-[#38c9ba]/20 bg-gradient-to-br from-[#14a99d]/10 via-[#14a99d]/5 to-transparent dark:from-[#17221f] dark:to-[#111a17] p-4 text-sm text-slate-800 dark:text-[#ecf3f0] shadow-sm">
-              <p className="font-semibold text-slate-900 dark:text-white">Hi, 👋</p>
-              <p className="mt-1">I can help you prepare for your healthcare visit.</p>
-              <p className="mt-1 text-xs text-slate-600 dark:text-[#a0b0ab]">
-                Tell me what you need help with.
+            <div className="rounded-2xl border border-[#14a99d]/25 dark:border-[#38c9ba]/20 bg-gradient-to-br from-[#14a99d]/10 via-[#14a99d]/5 to-transparent dark:from-[#17221f] dark:to-[#111a17] p-4 text-sm text-slate-800 dark:text-[#ecf3f0] shadow-sm space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="font-bold text-slate-900 dark:text-white text-sm">
+                  Namaste {effectivePatientName}! 👋
+                </p>
+                {activeAppointment && (
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">
+                    Token #{tokenNumber}
+                  </span>
+                )}
+              </div>
+
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                {activeAppointment ? (
+                  <>
+                    I have your clinical intake on file for <strong>{doctorName}</strong> ({doctorSpecialty}). You can ask me what questions to ask the doctor, visit preparation, or symptom review.
+                  </>
+                ) : (
+                  <>
+                    I&apos;m your personal JIVYYA clinical assistant. Ask me questions about symptoms, lab reports, or pre-visit preparations!
+                  </>
+                )}
               </p>
+
+              {activeAppointment && (
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-500/20 text-[11px]">
+                  <div className="p-2 rounded-xl bg-white/80 dark:bg-[#111a17] border border-emerald-100 dark:border-white/5">
+                    <span className="block text-[9px] uppercase font-bold text-slate-400">Chief Concern</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">
+                      {primaryConcern} ({duration})
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-white/80 dark:bg-[#111a17] border border-emerald-100 dark:border-white/5">
+                    <span className="block text-[9px] uppercase font-bold text-slate-400">Location &amp; Fee</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">
+                      {doctorRoom} &bull; {doctorFee}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
@@ -482,12 +687,38 @@ export function JivyyaAssistant({
                 Choose a topic to begin
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {quickActions.map((item) => (
+                {[
+                  {
+                    label: `Questions for ${doctorName.split(",")[0]}`,
+                    icon: Stethoscope,
+                    action: `Help me ask ${doctorName.split(",")[0]}`,
+                  },
+                  {
+                    label: "Prepare for my visit",
+                    icon: Calendar,
+                    action: "Prepare for my appointment",
+                  },
+                  {
+                    label: "Review my symptoms & intake",
+                    icon: HeartPulse,
+                    action: "Tell me my symptoms",
+                  },
+                  {
+                    label: "Do I need to fast?",
+                    icon: Sparkles,
+                    action: "Do I need to fast before visit?",
+                  },
+                  {
+                    label: "Explain my medical reports",
+                    icon: FileText,
+                    action: "Explain my report",
+                  },
+                ].map((item) => (
                   <button
                     key={item.label}
                     type="button"
-                    onClick={() => send(item.label, item.label)}
-                    className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] px-3 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-[#ecf3f0] shadow-sm transition hover:border-[#14a99d]/40 dark:hover:border-[#38c9ba]/40 hover:bg-slate-50 dark:hover:bg-[#1d2b27]"
+                    onClick={() => send(item.action, item.action)}
+                    className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] px-3 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-[#ecf3f0] shadow-sm transition hover:border-[#14a99d]/40 dark:hover:border-[#38c9ba]/40 hover:bg-slate-50 dark:hover:bg-[#1d2b27] cursor-pointer"
                   >
                     <item.icon className="h-4 w-4 shrink-0 text-[#14a99d] dark:text-[#38c9ba]" />
                     <span className="leading-snug">{item.label}</span>

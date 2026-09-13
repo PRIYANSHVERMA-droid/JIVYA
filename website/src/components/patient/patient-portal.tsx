@@ -881,7 +881,12 @@ React.useEffect(() => {
         {/* Persistent assistant rail */}
         <aside className="hidden w-[380px] shrink-0 lg:block">
           <div className="sticky top-24 h-[calc(100dvh-7rem)]">
-            <JivyyaAssistant availableDocuments={patientDocuments} onContinueIntake={() => setIntakeModalOpen(true)} />
+            <JivyyaAssistant
+              availableDocuments={patientDocuments}
+              patientName={patientName}
+              activeAppointment={appointments.find((a) => a.status !== "cancelled") || appointments[0] || null}
+              onContinueIntake={() => setIntakeModalOpen(true)}
+            />
           </div>
         </aside>
       </div>
@@ -1021,7 +1026,12 @@ React.useEffect(() => {
 
       {/* JIVYAA Assistant - Mobile Floating Button */}
       <div className="lg:hidden">
-        <JivyyaAssistant availableDocuments={patientDocuments} onContinueIntake={() => setIntakeModalOpen(true)} />
+        <JivyyaAssistant
+          availableDocuments={patientDocuments}
+          patientName={patientName}
+          activeAppointment={appointments.find((a) => a.status !== "cancelled") || appointments[0] || null}
+          onContinueIntake={() => setIntakeModalOpen(true)}
+        />
       </div>
     </div>
   );
