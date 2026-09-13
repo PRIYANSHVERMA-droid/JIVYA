@@ -278,8 +278,39 @@ body {
 .bg-blue-100, .bg-indigo-100, .bg-violet-100, .bg-purple-100 { background-color: var(--color-brand-100) !important; }
 .border-blue-200, .border-indigo-200, .border-violet-200, .border-purple-200 { border-color: var(--color-brand-200) !important; }
 .bg-blue-600, .bg-blue-700, .bg-violet-600, .bg-violet-700, .bg-purple-800, .bg-purple-900, .bg-purple-950 { background-color: var(--color-brand-700) !important; }
-.from-blue-50\/60, .from-purple-50\/60 { --tw-gradient-from: rgb(239 245 242 / .72) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(239 245 242 / 0) var(--tw-gradient-to-position) !important; }
-.via-purple-900, .via-indigo-700, .via-teal-700 { --tw-gradient-via-position: ; --tw-gradient-to: rgb(11 48 44 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), #0b302c var(--tw-gradient-via-position), var(--tw-gradient-to) !important; }
+
+/* Universal Dark Mode Input Text & Background Visibility Fix */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark select {
+  background-color: #17221f !important;
+  color: #ecf3f0 !important;
+  caret-color: #38c9ba !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder,
+.dark select::placeholder {
+  color: #71817c !important;
+  opacity: 1 !important;
+}
+
+/* Fix browser WebKit Autofill dark mode yellow/white background overlay */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark textarea:-webkit-autofill:hover,
+.dark textarea:-webkit-autofill:focus,
+.dark select:-webkit-autofill,
+.dark select:-webkit-autofill:hover,
+.dark select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ecf3f0 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #111a17 inset !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+  caret-color: #38c9ba !important;
+}
 
 .dark .jivya-workspace { background: #090e0c; }
 .dark .jivya-sidebar { background: #111a17; border-right: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
@@ -297,7 +328,7 @@ body {
   height: auto !important;
   min-height: 0 !important;
 }
-.dark .jivya-workspace input:not([type="checkbox"]):not([type="radio"]), .dark .jivya-workspace textarea, .dark .jivya-workspace select { border-color: rgba(255, 255, 255, 0.1); background: #111a17; color: #ecf3f0; }
+.dark .jivya-workspace input:not([type="checkbox"]):not([type="radio"]), .dark .jivya-workspace textarea, .dark .jivya-workspace select { border-color: rgba(255, 255, 255, 0.12); background: #111a17; color: #ecf3f0 !important; }
 .dark .jivya-workspace table thead { background: #17221f; color: #94a8a2; }
 .dark .jivya-workspace table tr:hover { background: #17221f; }
 
