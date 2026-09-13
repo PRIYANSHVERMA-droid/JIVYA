@@ -17,11 +17,21 @@ import {
   Sparkles,
   GraduationCap,
   MapPin,
-  Navigation,
   Banknote,
   Star,
-  UserCheck,
   Search,
+  Bot,
+  User,
+  Send,
+  Printer,
+  Download,
+  QrCode,
+  FileText,
+  Activity,
+  ShieldCheck,
+  RefreshCw,
+  MessageSquare,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,23 +64,6 @@ const DURATIONS = [
   "1 to 2 weeks",
   "1 to 3 months",
   "More than 3 months (Chronic)",
-];
-
-const PROGRESSIONS = [
-  "Getting noticeably worse",
-  "Comes and goes in waves",
-  "Steady and unchanged",
-  "Improving slowly",
-];
-
-const COMMON_TRIGGERS = [
-  "Physical exertion / Walking",
-  "After eating meals",
-  "In cold weather",
-  "Lying flat in bed",
-  "Stress or mental anxiety",
-  "Specific body postures",
-  "No specific trigger noticed",
 ];
 
 const CHRONIC_CONDITIONS = [
@@ -280,19 +273,29 @@ export function getAiSuggestedDoctor(concern: string, symptoms: string): Availab
   return AVAILABLE_DOCTORS[0]; // Dr. Rajesh Sharma
 }
 
+interface AssistantMsg {
+  id: string;
+  sender: "assistant" | "user";
+  text: string;
+  time: string;
+}
+
 export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: ClinicalIntakeFormProps) {
   const [step, setStep] = React.useState<number>(1);
-  const totalSteps = 4;
+  const totalSteps = 5;
 
+  // Stage 1 State
   const [primaryConcern, setPrimaryConcern] = React.useState(PRIMARY_CONCERNS[0]);
   const [otherConcern, setOtherConcern] = React.useState("");
   const [symptomDetails, setSymptomDetails] = React.useState("");
   const [duration, setDuration] = React.useState(DURATIONS[1]);
 
-  const [severityRating, setSeverityRating] = React.useState<number>(5);
-  const [progression, setProgression] = React.useState(PROGRESSIONS[0]);
-  const [selectedTriggers, setSelectedTriggers] = React.useState<string[]>([COMMON_TRIGGERS[0]]);
+  // Stage 1 Doctor Choice
+  const [doctorChoiceMode, setDoctorChoiceMode] = React.useState<"ai_suggested" | "custom_choose">("ai_suggested");
+  const [customDoctorId, setCustomDoctorId] = React.useState<string>(AVAILABLE_DOCTORS[0].id);
+  const [doctorSearch, setDoctorSearch] = React.useState("");
 
+  // Stage 2 State (Brought from Medical History)
   const [selectedConditions, setSelectedConditions] = React.useState<string[]>(["None of the above"]);
   const [medications, setMedications] = React.useState("");
   const [selectedAllergies, setSelectedAllergies] = React.useState<string[]>([
@@ -300,6 +303,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
   ]);
   const [priorSurgeries, setPriorSurgeries] = React.useState("");
 
+  // Stage 3 State (Habits, Red Flags, Slot, Mode)
   const [smoking, setSmoking] = React.useState(false);
   const [alcohol, setAlcohol] = React.useState(false);
   const [sedentary, setSedentary] = React.useState(false);
@@ -309,16 +313,20 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
   const [consultationMode, setConsultationMode] = React.useState<"in_person" | "teleconsultation">(
     "in_person"
   );
-  const [specialty, setSpecialty] = React.useState(SPECIALTIES[0].name);
   const [preferredDate, setPreferredDate] = React.useState(
     new Date(Date.now() + 86400000).toISOString().split("T")[0]
   );
   const [preferredTime, setPreferredTime] = React.useState("10:30 AM");
 
-  // Doctor Choice Mode: "ai_suggested" | "custom_choose"
-  const [doctorChoiceMode, setDoctorChoiceMode] = React.useState<"ai_suggested" | "custom_choose">("ai_suggested");
-  const [customDoctorId, setCustomDoctorId] = React.useState<string>(AVAILABLE_DOCTORS[0].id);
-  const [doctorSearch, setDoctorSearch] = React.useState("");
+  // Stage 4 (JIVYA Assistant) State
+  const [assistantMessages, setAssistantMessages] = React.useState<AssistantMsg[]>([]);
+  const [assistantInput, setAssistantInput] = React.useState("");
+  const [isAssistantTyping, setIsAssistantTyping] = React.useState(false);
+
+  // Stage 5 (Receipt) State
+  const [createdAppointment, setCreatedAppointment] = React.useState<Appointment | null>(null);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [copiedReceipt, setCopiedReceipt] = React.useState(false);
 
   const toggleArrayItem = (
     item: string,
@@ -341,29 +349,154 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
   const hasRedFlags = selectedRedFlags.some((x) => x !== "None of these emergency symptoms");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const chosenConcern =
+    primaryConcern === "Other Health Concern" && otherConcern.trim()
+      ? otherConcern.trim()
+      : primaryConcern;
 
-    const chosenConcern =
-      primaryConcern === "Other Health Concern" && otherConcern.trim()
-        ? otherConcern.trim()
-        : primaryConcern;
+  const aiDoctor = getAiSuggestedDoctor(chosenConcern, symptomDetails);
+  const selectedDoctor =
+    doctorChoiceMode === "ai_suggested"
+      ? aiDoctor
+      : AVAILABLE_DOCTORS.find((d) => d.id === customDoctorId) || AVAILABLE_DOCTORS[0];
+
+  // Initialize Stage 4 Assistant Greeting when reaching Stage 4
+  React.useEffect(() => {
+    if (step === 4 && assistantMessages.length === 0) {
+      const initialGreeting = `Namaste ${patientName}! I have summarized your clinical intake for "${chosenConcern}" lasting ${duration}.
+
+You are assigned to **${selectedDoctor.name}** (${selectedDoctor.specialty}, OPD Room 102).
+
+**Pre-Consultation Clinical Guidance:**
+• Consultation Fee: **${selectedDoctor.fee}** (Payable at OPD billing counter).
+• Location: **${selectedDoctor.location}** (${selectedDoctor.distance}).
+• ${
+        selectedConditions.length > 0 && !selectedConditions.includes("None of the above")
+          ? `Your medical history (${selectedConditions.join(", ")}) has been pre-flagged for the doctor.`
+          : "No major chronic risks pre-recorded."
+      }
+• ${
+        medications.trim() && medications.toLowerCase() !== "none"
+          ? `Current medication noted: "${medications}".`
+          : "No active prescription medications reported."
+      }
+
+Feel free to ask me anything about what questions to ask Dr. ${selectedDoctor.name.split(" ")[1] || "Sharma"}, pre-visit preparation, or diet precautions before confirming your visit!`;
+
+      setAssistantMessages([
+        {
+          id: "msg-welcome",
+          sender: "assistant",
+          text: initialGreeting,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ]);
+    }
+  }, [step, patientName, chosenConcern, duration, selectedDoctor, selectedConditions, medications, assistantMessages.length]);
+
+  const handleSendAssistantMessage = async (textToSend?: string) => {
+    const query = (textToSend || assistantInput).trim();
+    if (!query) return;
+
+    const userMsg: AssistantMsg = {
+      id: `user-${Date.now()}`,
+      sender: "user",
+      text: query,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+
+    setAssistantMessages((prev) => [...prev, userMsg]);
+    if (!textToSend) setAssistantInput("");
+    setIsAssistantTyping(true);
+
+    try {
+      const res = await fetch("/api/assistant/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: query,
+          context: {
+            patientName,
+            primaryConcern: chosenConcern,
+            symptomDetails,
+            duration,
+            doctorName: selectedDoctor.name,
+            specialty: selectedDoctor.specialty,
+            department: selectedDoctor.department,
+            fee: selectedDoctor.fee,
+            location: selectedDoctor.location,
+            chronicConditions: selectedConditions,
+            medications,
+            allergies: selectedAllergies,
+          },
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const replyText =
+          data.response ||
+          data.reply ||
+          data.message ||
+          (data.messages && data.messages[0]?.content) ||
+          generateLocalClinicalResponse(query, chosenConcern, selectedDoctor);
+
+        setAssistantMessages((prev) => [
+          ...prev,
+          {
+            id: `asst-${Date.now()}`,
+            sender: "assistant",
+            text: replyText,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          },
+        ]);
+      } else {
+        throw new Error("Assistant response failed");
+      }
+    } catch {
+      // Resilient local intelligent clinical fallback
+      const fallbackReply = generateLocalClinicalResponse(query, chosenConcern, selectedDoctor);
+      setAssistantMessages((prev) => [
+        ...prev,
+        {
+          id: `asst-${Date.now()}`,
+          sender: "assistant",
+          text: fallbackReply,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ]);
+    } finally {
+      setIsAssistantTyping(false);
+    }
+  };
+
+  const generateLocalClinicalResponse = (query: string, concern: string, doctor: AvailableDoctor) => {
+    const q = query.toLowerCase();
+    if (q.includes("question") || q.includes("ask")) {
+      return `Here are 3 high-impact questions to ask ${doctor.name} during your OPD consultation:\n1. "What is the most probable diagnosis for my ${concern.toLowerCase()}?"\n2. "Are there any diagnostic tests (ECG/Blood panel/X-ray) required today?"\n3. "What lifestyle or dietary modifications should I follow starting immediately?"`;
+    }
+    if (q.includes("document") || q.includes("bring") || q.includes("carry")) {
+      return `Please carry:\n• Your Aadhaar / Ayushman Bharat ABHA Card\n• Any prior lab reports, prescriptions, or discharge summaries from the last 6 months\n• List of daily medications\n• Digital Appointment Slip (Token #${createdAppointment?.tokenNumber || "generated after booking"}).`;
+    }
+    if (q.includes("fast") || q.includes("diet") || q.includes("eat") || q.includes("food")) {
+      return `For standard OPD consultations, regular light meals and water are fine. However, if ${doctor.specialty} requests fasting blood sugar or lipid panels, you may be asked to maintain an 8-10 hour fast before blood collection at the lab.`;
+    }
+    if (q.includes("fee") || q.includes("cost") || q.includes("pay")) {
+      return `The consultation fee for ${doctor.name} is ${doctor.fee}. It includes vitals screening and physician review at ${doctor.location} (OPD Room 102). Pay directly at counter #3 or via UPI.`;
+    }
+    return `Regarding "${query}": Your intake information has been linked to your ABHA profile and is ready for ${doctor.name}'s review in OPD Room 102. Please click "Confirm Booking & Generate Receipt" to finalize your appointment.`;
+  };
+
+  // Stage 4 to Stage 5: Confirm and Create Appointment Receipt
+  const handleConfirmAndBook = async () => {
+    setIsSubmitting(true);
 
     let triageCategory: "routine" | "priority" | "urgent" = "routine";
-    if (hasRedFlags || severityRating >= 8) {
+    if (hasRedFlags) {
       triageCategory = "urgent";
-    } else if (severityRating >= 5 || progression.includes("worse")) {
-      triageCategory = "priority";
     }
 
     const intakeId = `JIV-INTK-${Math.floor(10000 + Math.random() * 90000)}`;
-    const matchedDept = SPECIALTIES.find((s) => s.name === specialty)?.dept || "General OPD";
-
-    const aiDoctor = getAiSuggestedDoctor(chosenConcern, symptomDetails);
-    const selectedDoctor =
-      doctorChoiceMode === "ai_suggested"
-        ? aiDoctor
-        : AVAILABLE_DOCTORS.find((d) => d.id === customDoctorId) || AVAILABLE_DOCTORS[0];
 
     const assignedDocInfo = {
       id: selectedDoctor.id,
@@ -387,9 +520,9 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       primaryConcern: chosenConcern,
       symptomDetails: symptomDetails.trim() || "No narrative provided.",
       duration,
-      severityRating,
-      progression,
-      triggers: selectedTriggers.join(", "),
+      severityRating: 5,
+      progression: "Steady and monitored",
+      triggers: "Recorded during intake",
       chronicConditions: selectedConditions,
       currentMedications: medications.trim() || "None reported",
       knownAllergies: selectedAllergies.join(", "),
@@ -397,14 +530,14 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       lifestyle: { smoking, alcohol, sedentary },
       redFlags: selectedRedFlags,
       consultationMode,
-      targetSpecialty: specialty,
+      targetSpecialty: selectedDoctor.specialty,
       triageCategory,
       assignedDoctor: assignedDocInfo,
-      clinicalSummary: `Patient (${patientName}) presents with ${chosenConcern} lasting ${duration}. Severity: ${severityRating}/10 (${progression}). Triggers: ${selectedTriggers.join(
+      clinicalSummary: `Patient (${patientName}) presents with ${chosenConcern} lasting ${duration}. Pre-existing conditions: ${selectedConditions.join(
         ", "
-      )}. Pre-existing conditions: ${selectedConditions.join(
+      )}. Daily medications: ${medications.trim() || "None"}. Allergies: ${selectedAllergies.join(
         ", "
-      )}. Daily medications: ${medications.trim() || "None"}. Allergies: ${selectedAllergies.join(", ")}. Doctor: ${selectedDoctor.name} (${selectedDoctor.specialty}, Fee: ${selectedDoctor.fee}, Location: ${selectedDoctor.location}, Distance: ${selectedDoctor.distance}, Degree: ${selectedDoctor.degree}).`,
+      )}. Doctor: ${selectedDoctor.name} (${selectedDoctor.specialty}, Fee: ${selectedDoctor.fee}, Location: ${selectedDoctor.location}, Distance: ${selectedDoctor.distance}, Degree: ${selectedDoctor.degree}).`,
     };
 
     const tokenNumber = Math.floor(Math.random() * 40) + 1;
@@ -434,7 +567,6 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       doctorChoiceMode,
     };
 
-    // 1. Post to MongoDB / Memory API so doctors in OPD Room 102 receive it live
     try {
       await fetch("/api/data/appointments", {
         method: "POST",
@@ -451,14 +583,25 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
       console.warn("API sync error:", apiErr);
     }
 
-    // 2. Save locally for instant client responsiveness
     saveStoredAppointment(newAppointment);
-    onSuccess(newAppointment);
+    setCreatedAppointment(newAppointment);
+    setIsSubmitting(false);
+    setStep(5); // Transition directly to Stage 5: Appointment Receipt
+  };
+
+  const handlePrintReceipt = () => {
+    window.print();
+  };
+
+  const handleFinishAndExit = () => {
+    if (createdAppointment) {
+      onSuccess(createdAppointment);
+    } else {
+      onCancel();
+    }
   };
 
   const renderDoctorAssignmentSection = (questionTitle: string) => {
-    const aiDoc = getAiSuggestedDoctor(primaryConcern, symptomDetails);
-
     return (
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
@@ -492,13 +635,13 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
               </span>
             </div>
             <p className="text-sm font-bold text-slate-900 dark:text-white">
-              {aiDoc.name}
+              {aiDoctor.name}
             </p>
             <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-              {aiDoc.specialty}
+              {aiDoctor.specialty}
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-              AI automatically matched based on symptoms &amp; clinical severity.
+              AI automatically matched based on symptoms &amp; clinical urgency.
             </p>
           </button>
 
@@ -544,13 +687,13 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                   </span>
                   <div>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      {aiDoc.name}
+                      {aiDoctor.name}
                       <span className="text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full">
                         AI Recommended
                       </span>
                     </h4>
                     <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                      {aiDoc.specialty} • {aiDoc.department}
+                      {aiDoctor.specialty} • {aiDoctor.department}
                     </p>
                   </div>
                 </div>
@@ -558,7 +701,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
               <div className="text-right">
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-700">
                   <Banknote className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  {aiDoc.fee}
+                  {aiDoctor.fee}
                 </span>
               </div>
             </div>
@@ -573,7 +716,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                     Degree &amp; Qualification
                   </span>
                   <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
-                    {aiDoc.degree}
+                    {aiDoctor.degree}
                   </span>
                 </div>
               </div>
@@ -586,7 +729,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                     Consultation Fee
                   </span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs">
-                    {aiDoc.fee}
+                    {aiDoctor.fee}
                   </span>
                   <span className="text-[10px] text-slate-400 ml-1">(Pay at counter)</span>
                 </div>
@@ -600,7 +743,7 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                     Hospital Location
                   </span>
                   <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
-                    {aiDoc.location}
+                    {aiDoctor.location}
                   </span>
                 </div>
               </div>
@@ -613,33 +756,33 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                     Distance from You
                   </span>
                   <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
-                    {aiDoc.distance}
+                    {aiDoctor.distance}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Experience & AI Rationale */}
+            {/* Experience & Rating */}
             <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-100/50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
                   <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                  {aiDoc.rating}
+                  {aiDoctor.rating}
                 </span>
                 <span className="text-slate-400">•</span>
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  {aiDoc.experience}
+                  {aiDoctor.experience}
                 </span>
                 <span className="text-slate-400">•</span>
                 <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                  {aiDoc.roomNumber}
+                  {aiDoctor.roomNumber}
                 </span>
               </div>
             </div>
 
-            {aiDoc.matchedReason && (
+            {aiDoctor.matchedReason && (
               <p className="text-[11px] text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
-                <strong>AI Clinical Note:</strong> {aiDoc.matchedReason}
+                <strong>AI Clinical Note:</strong> {aiDoctor.matchedReason}
               </p>
             )}
           </div>
@@ -748,447 +891,403 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
+      {/* Header with Stage Progress */}
+      <div className="border-b border-slate-200 dark:border-white/10 pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold">
               <ClipboardList className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base">
-                Pre-Consultation Clinical Health Assessment
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                {step === 5
+                  ? "OPD Appointment Confirmation Slip"
+                  : step === 4
+                  ? "JIVYA Clinical AI Assistant"
+                  : "Pre-Consultation Clinical Health Assessment"}
               </h3>
-              <p className="text-xs text-slate-500">
-                15 questions so your clinician understands your case before you arrive
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {step === 5
+                  ? "Your consultation has been confirmed & linked to your ABHA profile"
+                  : step === 4
+                  ? "Interact with JIVYA AI to prepare your visit, ask questions & review clinical tips"
+                  : "Complete clinical baseline before reporting to OPD Room 102"}
               </p>
             </div>
           </div>
-          <Badge variant="info">Stage {step} of {totalSteps}</Badge>
+          <Badge variant={step === 5 ? "success" : "info"}>
+            Stage {step} of {totalSteps}
+          </Badge>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 mt-4">
-          {[1, 2, 3, 4].map((s) => (
+        <div className="grid grid-cols-5 gap-2 mt-4">
+          {[1, 2, 3, 4, 5].map((s) => (
             <div
               key={s}
               className={`h-1.5 rounded-full transition-all ${
-                s <= step ? "bg-brand-600" : "bg-slate-200"
+                s <= step ? "bg-emerald-600" : "bg-slate-200 dark:bg-white/10"
               }`}
             />
           ))}
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {step === 1 && (
-          <div className="space-y-5 animate-in fade-in">
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 1: What is the primary reason for your consultation today? *
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {PRIMARY_CONCERNS.map((concern) => (
-                  <button
-                    key={concern}
-                    type="button"
-                    onClick={() => setPrimaryConcern(concern)}
-                    className={`p-3 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
-                      primaryConcern === concern
-                        ? "bg-brand-50 border-brand-400 text-brand-900 ring-2 ring-brand-500/20 shadow-sm"
-                        : "bg-slate-50 hover:bg-slate-100/80 active:bg-slate-100 border-slate-200 text-slate-800"
-                    }`}
-                  >
-                    <span>{concern}</span>
-                    {primaryConcern === concern && (
-                      <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              {primaryConcern === "Other Health Concern" && (
-                <input
-                  type="text"
-                  placeholder="Please specify your health concern..."
-                  value={otherConcern}
-                  onChange={(e) => setOtherConcern(e.target.value)}
-                  className="w-full mt-2 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  required
-                />
-              )}
+      {/* STAGE 1: Chief Complaints, Narrative, Duration, & Doctor Assignment */}
+      {step === 1 && (
+        <div className="space-y-5 animate-in fade-in">
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 1: What is the primary reason for your consultation today? *
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {PRIMARY_CONCERNS.map((concern) => (
+                <button
+                  key={concern}
+                  type="button"
+                  onClick={() => setPrimaryConcern(concern)}
+                  className={`p-3 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
+                    primaryConcern === concern
+                      ? "bg-brand-50 dark:bg-[#152e27] border-brand-400 dark:border-emerald-500 text-brand-900 dark:text-emerald-100 ring-2 ring-brand-500/20 shadow-sm"
+                      : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100/80 dark:hover:bg-[#202e2a] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200"
+                  }`}
+                >
+                  <span>{concern}</span>
+                  {primaryConcern === concern && (
+                    <CheckCircle2 className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" />
+                  )}
+                </button>
+              ))}
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 2: Describe what you are feeling in your own words *
-              </label>
-              <textarea
-                rows={3}
-                placeholder="e.g. I have a sharp pain behind my breastbone that starts when walking up stairs. It eases when resting for a few minutes..."
-                value={symptomDetails}
-                onChange={(e) => setSymptomDetails(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+            {primaryConcern === "Other Health Concern" && (
+              <input
+                type="text"
+                placeholder="Please specify your health concern..."
+                value={otherConcern}
+                onChange={(e) => setOtherConcern(e.target.value)}
+                className="w-full mt-2 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500"
                 required
               />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 3: How long have you had this issue? *
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {DURATIONS.map((dur) => (
-                  <button
-                    key={dur}
-                    type="button"
-                    onClick={() => setDuration(dur)}
-                    className={`p-2.5 rounded-xl border text-center text-xs font-semibold transition cursor-pointer active:scale-[0.98] ${
-                      duration === dur
-                        ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                        : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#202e2a] active:bg-slate-200 border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#ecf3f0]"
-                    }`}
-                  >
-                    {dur}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Question 4: Immediate Doctor Choice in Step 1 */}
-            {renderDoctorAssignmentSection("Question 4: Doctor Assignment Preference (AI Suggested vs Select Yourself) *")}
+            )}
           </div>
-        )}
 
-        {step === 2 && (
-          <div className="space-y-6 animate-in fade-in">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Question 5: Pain / Discomfort Intensity Rating (1 - 10)
-                </label>
-                <span className="text-sm font-extrabold text-brand-600 px-2.5 py-0.5 bg-brand-50 rounded-lg border border-brand-200">
-                  {severityRating} / 10 &bull;{" "}
-                  {severityRating <= 3
-                    ? "Mild Discomfort"
-                    : severityRating <= 6
-                    ? "Moderate Pain"
-                    : severityRating <= 8
-                    ? "Severe Pain"
-                    : "Debilitating / Very Severe"}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                value={severityRating}
-                onChange={(e) => setSeverityRating(parseInt(e.target.value))}
-                className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-600"
-              />
-              <div className="flex justify-between text-[10px] text-slate-400 font-medium px-1">
-                <span>1 (Very Mild)</span>
-                <span>5 (Moderate)</span>
-                <span>10 (Unbearable)</span>
-              </div>
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 2: Describe what you are feeling in your own words *
+            </label>
+            <textarea
+              rows={3}
+              placeholder="e.g. I have a sharp discomfort behind my chest that started 2 days ago after walking upstairs..."
+              value={symptomDetails}
+              onChange={(e) => setSymptomDetails(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 3: How long have you had this issue? *
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {DURATIONS.map((dur) => (
+                <button
+                  key={dur}
+                  type="button"
+                  onClick={() => setDuration(dur)}
+                  className={`p-2.5 rounded-xl border text-center text-xs font-semibold transition cursor-pointer active:scale-[0.98] ${
+                    duration === dur
+                      ? "bg-brand-600 text-white border-brand-600 shadow-sm"
+                      : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#202e2a] active:bg-slate-200 border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#ecf3f0]"
+                  }`}
+                >
+                  {dur}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 6: How has it progressed over time? *
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {PROGRESSIONS.map((prog) => (
+          {/* Question 4: Immediate Doctor Choice in Step 1 */}
+          {renderDoctorAssignmentSection("Question 4: Doctor Assignment Preference (AI Suggested vs Select Yourself) *")}
+
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
+            <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                if (!symptomDetails.trim()) {
+                  alert("Please provide a brief description of your symptoms for the doctor.");
+                  return;
+                }
+                setStep(2);
+              }}
+              rightIcon={<ChevronRight className="w-4 h-4" />}
+            >
+              Continue to Stage 2: Medical History
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* STAGE 2: Medical History & Baseline (Brought from Old Stage 3) */}
+      {step === 2 && (
+        <div className="space-y-5 animate-in fade-in">
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 5: Existing chronic medical conditions (Medical History)
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {CHRONIC_CONDITIONS.map((cond) => {
+                const isChecked = selectedConditions.includes(cond);
+                return (
                   <button
-                    key={prog}
+                    key={cond}
                     type="button"
-                    onClick={() => setProgression(prog)}
-                    className={`p-3 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
-                      progression === prog
-                        ? "bg-brand-50 border-brand-400 text-brand-900 ring-2 ring-brand-500/20"
-                        : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-800"
+                    onClick={() =>
+                      toggleArrayItem(
+                        cond,
+                        selectedConditions,
+                        setSelectedConditions,
+                        "None of the above"
+                      )
+                    }
+                    className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
+                      isChecked
+                        ? "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20"
+                        : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 active:bg-slate-100 border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#ecf3f0]"
                     }`}
                   >
-                    <span>{prog}</span>
-                    {progression === prog && (
-                      <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
+                    <span>{cond}</span>
+                    {isChecked && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 6: What daily medications or supplements are you currently taking?
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Telmisartan 40mg, Metformin 500mg, Multivitamin (or type None)"
+              value={medications}
+              onChange={(e) => setMedications(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 7: Known Drug or Substance Allergies
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {COMMON_ALLERGIES.map((allergy) => {
+                const isChecked = selectedAllergies.includes(allergy);
+                return (
+                  <button
+                    key={allergy}
+                    type="button"
+                    onClick={() =>
+                      toggleArrayItem(
+                        allergy,
+                        selectedAllergies,
+                        setSelectedAllergies,
+                        "No Known Drug Allergies (NKDA)"
+                      )
+                    }
+                    className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
+                      isChecked
+                        ? "bg-rose-50 dark:bg-rose-950/40 border-rose-400 dark:border-rose-800 text-rose-900 dark:text-rose-200 ring-2 ring-rose-500/20"
+                        : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#202e2a] active:bg-slate-100 border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#ecf3f0]"
+                    }`}
+                  >
+                    <span>{allergy}</span>
+                    {isChecked && <CheckCircle2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 8: Previous surgeries or hospital admissions
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Appendectomy (2021), Knee arthroscopy (2019), or None"
+              value={priorSurgeries}
+              onChange={(e) => setPriorSurgeries(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setStep(1)}
+              leftIcon={<ChevronLeft className="w-4 h-4" />}
+            >
+              Previous Stage
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => setStep(3)}
+              rightIcon={<ChevronRight className="w-4 h-4" />}
+            >
+              Continue to Stage 3: Slot &amp; Safety
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* STAGE 3: Habits, Emergency Red Flags, Consultation Slot & Confirmed Clinician Summary */}
+      {step === 3 && (
+        <div className="space-y-5 animate-in fade-in">
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+              Question 9: Lifestyle &amp; Daily Habits
+            </label>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setSmoking(!smoking)}
+                className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
+                  smoking
+                    ? "bg-amber-100 dark:bg-amber-950/50 border-amber-300 text-amber-900 dark:text-amber-200"
+                    : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 active:bg-slate-200 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                Tobacco / Smoking: <strong className="block">{smoking ? "Yes" : "No"}</strong>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAlcohol(!alcohol)}
+                className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
+                  alcohol
+                    ? "bg-amber-100 dark:bg-amber-950/50 border-amber-300 text-amber-900 dark:text-amber-200"
+                    : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 active:bg-slate-200 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                Alcohol: <strong className="block">{alcohol ? "Regular" : "None / Rare"}</strong>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSedentary(!sedentary)}
+                className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
+                  sedentary
+                    ? "bg-amber-100 dark:bg-amber-950/50 border-amber-300 text-amber-900 dark:text-amber-200"
+                    : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 active:bg-slate-200 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                Activity: <strong className="block">{sedentary ? "Sedentary" : "Active"}</strong>
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-rose-800 dark:text-rose-400 flex items-center gap-1.5">
+              <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+              Question 10: Emergency Red Flag Checklist (Select any currently active) *
+            </label>
+            <div className="space-y-1.5">
+              {RED_FLAGS.map((flag) => {
+                const isChecked = selectedRedFlags.includes(flag);
+                const isDanger = flag !== "None of these emergency symptoms";
+                return (
+                  <button
+                    key={flag}
+                    type="button"
+                    onClick={() =>
+                      toggleArrayItem(
+                        flag,
+                        selectedRedFlags,
+                        setSelectedRedFlags,
+                        "None of these emergency symptoms"
+                      )
+                    }
+                    className={`w-full p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
+                      isChecked
+                        ? isDanger
+                          ? "bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-950 dark:text-rose-200 ring-2 ring-rose-500/20"
+                          : "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-950 dark:text-emerald-200"
+                        : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 active:bg-slate-100 border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#ecf3f0]"
+                    }`}
+                  >
+                    <span>{flag}</span>
+                    {isChecked && (
+                      <CheckCircle2
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isDanger ? "text-rose-600" : "text-emerald-600"
+                        }`}
+                      />
                     )}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 7: Does anything make it worse or trigger it? (Select all that apply)
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {COMMON_TRIGGERS.map((trig) => {
-                  const isChecked = selectedTriggers.includes(trig);
-                  return (
-                    <button
-                      key={trig}
-                      type="button"
-                      onClick={() =>
-                        toggleArrayItem(
-                          trig,
-                          selectedTriggers,
-                          setSelectedTriggers,
-                          "No specific trigger noticed"
-                        )
-                      }
-                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
-                        isChecked
-                          ? "bg-teal-50 border-teal-400 text-teal-900 ring-2 ring-teal-500/20"
-                          : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-700"
-                      }`}
-                    >
-                      <span>{trig}</span>
-                      {isChecked && <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="space-y-5 animate-in fade-in">
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 8: Existing chronic medical conditions (Medical History)
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {CHRONIC_CONDITIONS.map((cond) => {
-                  const isChecked = selectedConditions.includes(cond);
-                  return (
-                    <button
-                      key={cond}
-                      type="button"
-                      onClick={() =>
-                        toggleArrayItem(
-                          cond,
-                          selectedConditions,
-                          setSelectedConditions,
-                          "None of the above"
-                        )
-                      }
-                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
-                        isChecked
-                          ? "bg-indigo-50 border-indigo-400 text-indigo-900 ring-2 ring-indigo-500/20"
-                          : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-700"
-                      }`}
-                    >
-                      <span>{cond}</span>
-                      {isChecked && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 9: What daily medications or supplements are you currently taking?
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Telmisartan 40mg, Metformin 500mg, Multivitamin (or type None)"
-                value={medications}
-                onChange={(e) => setMedications(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 10: Known Drug or Substance Allergies
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {COMMON_ALLERGIES.map((allergy) => {
-                  const isChecked = selectedAllergies.includes(allergy);
-                  return (
-                    <button
-                      key={allergy}
-                      type="button"
-                      onClick={() =>
-                        toggleArrayItem(
-                          allergy,
-                          selectedAllergies,
-                          setSelectedAllergies,
-                          "No Known Drug Allergies (NKDA)"
-                        )
-                      }
-                      className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
-                        isChecked
-                          ? "bg-rose-50 dark:bg-rose-950/40 border-rose-400 dark:border-rose-800 text-rose-900 dark:text-rose-200 ring-2 ring-rose-500/20"
-                          : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 dark:hover:bg-[#202e2a] active:bg-slate-100 border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#ecf3f0]"
-                      }`}
-                    >
-                      <span>{allergy}</span>
-                      {isChecked && <CheckCircle2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 11: Previous surgeries or hospital admissions
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Appendectomy (2021), Gallbladder surgery (2018), or None"
-                value={priorSurgeries}
-                onChange={(e) => setPriorSurgeries(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#17221f] text-xs text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c] focus:outline-none focus:ring-2 focus:ring-brand-500"
-              />
-            </div>
-          </div>
-        )}
-
-        {step === 4 && (
-          <div className="space-y-5 animate-in fade-in">
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Question 12: Lifestyle &amp; Daily Habits
-              </label>
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setSmoking(!smoking)}
-                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
-                    smoking
-                      ? "bg-amber-100 border-amber-300 text-amber-900"
-                      : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-600"
-                  }`}
-                >
-                  Tobacco / Smoking: <strong className="block">{smoking ? "Yes" : "No"}</strong>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setAlcohol(!alcohol)}
-                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
-                    alcohol
-                      ? "bg-amber-100 border-amber-300 text-amber-900"
-                      : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-600"
-                  }`}
-                >
-                  Alcohol: <strong className="block">{alcohol ? "Regular" : "None / Rare"}</strong>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSedentary(!sedentary)}
-                  className={`p-3 rounded-xl border font-semibold text-center transition cursor-pointer active:scale-[0.98] ${
-                    sedentary
-                      ? "bg-amber-100 border-amber-300 text-amber-900"
-                      : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-600"
-                  }`}
-                >
-                  Activity: <strong className="block">{sedentary ? "Sedentary" : "Active"}</strong>
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
-                <ShieldAlert className="w-4 h-4 text-rose-600" />
-                Question 13: Emergency Red Flag Checklist (Select any currently active) *
-              </label>
-              <div className="space-y-1.5">
-                {RED_FLAGS.map((flag) => {
-                  const isChecked = selectedRedFlags.includes(flag);
-                  const isDanger = flag !== "None of these emergency symptoms";
-                  return (
-                    <button
-                      key={flag}
-                      type="button"
-                      onClick={() =>
-                        toggleArrayItem(
-                          flag,
-                          selectedRedFlags,
-                          setSelectedRedFlags,
-                          "None of these emergency symptoms"
-                        )
-                      }
-                      className={`w-full p-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between active:scale-[0.98] ${
-                        isChecked
-                          ? isDanger
-                            ? "bg-rose-50 border-rose-400 text-rose-950 ring-2 ring-rose-500/20"
-                            : "bg-emerald-50 border-emerald-400 text-emerald-950"
-                          : "bg-slate-50 hover:bg-slate-100 active:bg-slate-100 border-slate-200 text-slate-700"
-                      }`}
-                    >
-                      <span>{flag}</span>
-                      {isChecked && (
-                        <CheckCircle2
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isDanger ? "text-rose-600" : "text-emerald-600"
-                          }`}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {hasRedFlags && (
-                <div className="p-3 bg-rose-100/80 border border-rose-300 rounded-xl text-xs text-rose-950 flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="block font-bold">Important Clinical Advisory:</strong>
-                    <span>
-                      You indicated potentially critical symptoms. While we will schedule your review,
-                      if you are in acute distress, please proceed directly to the nearest Emergency
-                      Department immediately.
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Question 14: Consultation Mode
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setConsultationMode("in_person")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer active:scale-[0.98] ${
-                      consultationMode === "in_person"
-                        ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                        : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-700"
-                    }`}
-                  >
-                    Hospital OPD
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConsultationMode("teleconsultation")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer active:scale-[0.98] ${
-                      consultationMode === "teleconsultation"
-                        ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                        : "bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border-slate-200 text-slate-700"
-                    }`}
-                  >
-                    Video Consult
-                  </button>
+            {hasRedFlags && (
+              <div className="p-3 bg-rose-100/80 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 rounded-xl text-xs text-rose-950 dark:text-rose-200 flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block font-bold">Important Clinical Advisory:</strong>
+                  <span>
+                    You indicated acute red flag symptoms. If you are experiencing distress, please head directly to the nearest Emergency Department immediately.
+                  </span>
                 </div>
               </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+                Question 11: Consultation Mode
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConsultationMode("in_person")}
+                  className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer active:scale-[0.98] ${
+                    consultationMode === "in_person"
+                      ? "bg-brand-600 text-white border-brand-600 shadow-sm"
+                      : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 active:bg-slate-200 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
+                  }`}
+                >
+                  Hospital OPD
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConsultationMode("teleconsultation")}
+                  className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer active:scale-[0.98] ${
+                    consultationMode === "teleconsultation"
+                      ? "bg-brand-600 text-white border-brand-600 shadow-sm"
+                      : "bg-slate-50 dark:bg-[#17221f] hover:bg-slate-100 active:bg-slate-200 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
+                  }`}
+                >
+                  Video Consult
+                </button>
+              </div>
             </div>
 
-            {/* Question 15: Doctor Assignment Preference (Review & Confirm) */}
-            {renderDoctorAssignmentSection("Question 15: Doctor Assignment Preference (Review & Confirm) *")}
-
-            <div className="space-y-1.5 pt-1">
+            <div className="space-y-1.5">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
-                Question 16: Preferred Consultation Date &amp; Slot
+                Question 12: Preferred Date &amp; Slot
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="date"
                   value={preferredDate}
@@ -1202,64 +1301,365 @@ export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: Clinica
                   onChange={(e) => setPreferredTime(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-[#ecf3f0] bg-slate-50 dark:bg-[#17221f] focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
-                  <option value="09:30 AM">Morning 09:30 AM</option>
-                  <option value="10:30 AM">Morning 10:30 AM</option>
-                  <option value="11:30 AM">Morning 11:30 AM</option>
-                  <option value="02:30 PM">Afternoon 02:30 PM</option>
-                  <option value="04:00 PM">Afternoon 04:00 PM</option>
-                  <option value="06:00 PM">Evening 06:00 PM</option>
+                  <option value="09:30 AM">09:30 AM</option>
+                  <option value="10:30 AM">10:30 AM</option>
+                  <option value="11:30 AM">11:30 AM</option>
+                  <option value="02:30 PM">02:30 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                  <option value="06:00 PM">06:00 PM</option>
                 </select>
               </div>
             </div>
           </div>
-        )}
 
-        <div className="flex items-center justify-between pt-4 border-t border-slate-200">
-          {step > 1 ? (
+          {/* Clinician Review Summary */}
+          <div className="p-3.5 bg-emerald-50/70 dark:bg-[#132822] border border-emerald-200 dark:border-emerald-800 rounded-2xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
+                <Stethoscope className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  {selectedDoctor.name} ({selectedDoctor.specialty})
+                </p>
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                  {selectedDoctor.roomNumber} • {selectedDoctor.fee} • {selectedDoctor.location}
+                </p>
+              </div>
+            </div>
+            <Badge variant="success" className="text-[10px] px-2 py-0.5">
+              {doctorChoiceMode === "ai_suggested" ? "AI Matched" : "Patient Chosen"}
+            </Badge>
+          </div>
+
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setStep(step - 1)}
+              onClick={() => setStep(2)}
               leftIcon={<ChevronLeft className="w-4 h-4" />}
             >
               Previous Stage
             </Button>
-          ) : (
-            <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-              Cancel
-            </Button>
-          )}
-
-          {step < totalSteps ? (
             <Button
               type="button"
               variant="primary"
               size="sm"
-              onClick={() => {
-                if (step === 1 && !symptomDetails.trim()) {
-                  alert("Please provide a brief description of your symptoms for the doctor.");
-                  return;
-                }
-                setStep(step + 1);
-              }}
+              onClick={() => setStep(4)}
               rightIcon={<ChevronRight className="w-4 h-4" />}
             >
-              Continue to Stage {step + 1}
+              Continue to Stage 4: JIVYA AI Assistant
             </Button>
-          ) : (
+          </div>
+        </div>
+      )}
+
+      {/* STAGE 4: JIVYA Assistant Integration */}
+      {step === 4 && (
+        <div className="space-y-4 animate-in fade-in">
+          {/* AI Banner */}
+          <div className="p-3.5 bg-gradient-to-r from-emerald-900 via-[#123028] to-slate-900 text-white rounded-2xl flex items-center justify-between gap-3 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+                <Sparkles className="w-4 h-4 animate-pulse" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+                  JIVYA Clinical AI Pre-Visit Assistant
+                  <span className="text-[9px] bg-emerald-500/30 text-emerald-300 px-1.5 py-0.2 rounded-full border border-emerald-400/20">
+                    Live
+                  </span>
+                </h4>
+                <p className="text-[11px] text-slate-300">
+                  Ask clinical questions, review fasting guidelines, or prepare questions for {selectedDoctor.name}.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Chat Messages Thread */}
+          <div className="bg-slate-50 dark:bg-[#131e1b] border border-slate-200 dark:border-white/10 rounded-2xl p-4 space-y-3 max-h-72 overflow-y-auto">
+            {assistantMessages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex gap-2.5 ${
+                  msg.sender === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
+                {msg.sender === "assistant" && (
+                  <div className="w-7 h-7 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <Bot className="w-4 h-4" />
+                  </div>
+                )}
+                <div
+                  className={`p-3 rounded-2xl text-xs max-w-[85%] whitespace-pre-line leading-relaxed ${
+                    msg.sender === "user"
+                      ? "bg-brand-600 text-white rounded-br-none shadow-sm"
+                      : "bg-white dark:bg-[#182723] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 rounded-bl-none shadow-sm"
+                  }`}
+                >
+                  <p>{msg.text}</p>
+                  <span
+                    className={`block text-[9px] mt-1.5 ${
+                      msg.sender === "user" ? "text-emerald-100" : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
+                    {msg.time}
+                  </span>
+                </div>
+                {msg.sender === "user" && (
+                  <div className="w-7 h-7 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <User className="w-4 h-4" />
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {isAssistantTyping && (
+              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 p-2">
+                <Bot className="w-4 h-4 text-emerald-600 animate-spin" />
+                <span>JIVYA Assistant is analyzing clinical guidance...</span>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Suggestion Chips */}
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              `Questions for ${selectedDoctor.name.split(" ")[1] || "Doctor"}`,
+              "What reports should I bring?",
+              "Do I need to fast?",
+              "Summarize my symptoms",
+            ].map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => handleSendAssistantMessage(chip)}
+                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white dark:bg-[#182723] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-[#152e27] hover:border-emerald-300 transition cursor-pointer"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+
+          {/* Input Box */}
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              placeholder={`Ask Jivya AI anything about your ${chosenConcern.toLowerCase()} or visit...`}
+              value={assistantInput}
+              onChange={(e) => setAssistantInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSendAssistantMessage();
+                }
+              }}
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-[#ecf3f0] bg-white dark:bg-[#17221f] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
             <Button
-              type="submit"
+              type="button"
               variant="primary"
               size="sm"
+              disabled={!assistantInput.trim() || isAssistantTyping}
+              onClick={() => handleSendAssistantMessage()}
+              className="min-w-[40px] px-3"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
+
+          {/* Action Bar */}
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setStep(3)}
+              leftIcon={<ChevronLeft className="w-4 h-4" />}
+            >
+              Previous Stage
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={isSubmitting}
+              onClick={handleConfirmAndBook}
               className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20"
               rightIcon={<CheckCircle2 className="w-4 h-4" />}
             >
-              Confirm Clinical Intake &amp; Book Visit
+              {isSubmitting ? "Generating Receipt..." : "Confirm & Generate Appointment Receipt"}
             </Button>
-          )}
+          </div>
         </div>
-      </form>
+      )}
+
+      {/* STAGE 5: Official Appointment Booking Receipt */}
+      {step === 5 && (
+        <div className="space-y-5 animate-in fade-in">
+          {/* Top Success Ribbon */}
+          <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 rounded-2xl flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">
+                <Check className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-xs font-extrabold text-emerald-950 dark:text-emerald-200">
+                  Consultation Successfully Scheduled!
+                </h4>
+                <p className="text-[11px] text-emerald-800 dark:text-emerald-400">
+                  Your electronic OPD slip is generated &amp; linked to your ABDM health record.
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-mono font-bold bg-white dark:bg-[#182723] px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300">
+              ABDM Verified
+            </span>
+          </div>
+
+          {/* Printable Official Receipt Card */}
+          <div
+            id="jivya-opd-receipt"
+            className="p-5 bg-white dark:bg-[#131f1c] border-2 border-slate-300 dark:border-white/10 rounded-3xl space-y-4 shadow-md text-slate-800 dark:text-slate-200 relative overflow-hidden"
+          >
+            {/* Header / Watermark Stamp */}
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-slate-300 dark:border-white/10 pb-4">
+              <div>
+                <span className="text-[10px] font-extrabold tracking-widest text-emerald-700 dark:text-emerald-400 uppercase">
+                  JIVYA HEALTHCARE SYSTEM • OPD APPOINTMENT RECEIPT
+                </span>
+                <h3 className="text-base font-black text-slate-900 dark:text-white mt-0.5">
+                  Electronic Outpatient Booking Slip
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Booking ID: <strong className="font-mono">{createdAppointment?.id || `apt-${Date.now()}`}</strong>
+                </p>
+              </div>
+
+              {/* Big Token Number Callout */}
+              <div className="text-right bg-gradient-to-br from-emerald-600 to-teal-700 text-white px-4 py-2 rounded-2xl shadow-sm">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-100">
+                  YOUR OPD QUEUE TOKEN
+                </span>
+                <span className="text-2xl font-black tracking-tight">
+                  TOKEN #{createdAppointment?.tokenNumber || 18}
+                </span>
+              </div>
+            </div>
+
+            {/* Grid 1: Patient & Schedule */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 dark:bg-[#182723] p-3.5 rounded-2xl">
+              <div>
+                <span className="block text-[10px] uppercase font-bold text-slate-400">Patient Name</span>
+                <span className="font-bold text-slate-900 dark:text-white">{patientName}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase font-bold text-slate-400">ABHA Number</span>
+                <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">91-8842-1902-88</span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase font-bold text-slate-400">Date &amp; Slot</span>
+                <span className="font-bold text-slate-900 dark:text-white">{preferredDate} at {preferredTime}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase font-bold text-slate-400">Consultation Mode</span>
+                <span className="font-bold text-slate-900 dark:text-white">
+                  {consultationMode === "in_person" ? "Hospital OPD" : "Video Consult"}
+                </span>
+              </div>
+            </div>
+
+            {/* Grid 2: Clinician & Facility Details (Fee, Location, Distance, Degree) */}
+            <div className="p-3.5 bg-emerald-50/50 dark:bg-[#152823] border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Stethoscope className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="font-bold text-slate-900 dark:text-white text-sm">
+                    {selectedDoctor.name}
+                  </span>
+                  <span className="text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.2 rounded-md">
+                    {selectedDoctor.specialty}
+                  </span>
+                </div>
+                <span className="font-bold text-emerald-800 dark:text-emerald-300 bg-white dark:bg-[#182723] px-2.5 py-1 rounded-lg border border-emerald-200">
+                  {selectedDoctor.fee}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] pt-1 border-t border-emerald-100 dark:border-white/5">
+                <div>
+                  <span className="text-slate-400 block text-[10px] font-bold uppercase">Degree / Qualification:</span>
+                  <span className="font-semibold">{selectedDoctor.degree}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px] font-bold uppercase">Hospital Location:</span>
+                  <span>{selectedDoctor.location}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px] font-bold uppercase">Room &amp; Distance:</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    {selectedDoctor.roomNumber} • {selectedDoctor.distance}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Clinical Intake Summary */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div className="p-3 bg-slate-50 dark:bg-[#182723] rounded-xl">
+                <span className="block text-[10px] uppercase font-bold text-slate-400">Chief Health Concern:</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{chosenConcern}</span>
+                <span className="text-[11px] text-slate-500 block mt-0.5">Duration: {duration}</span>
+              </div>
+              <div className="p-3 bg-slate-50 dark:bg-[#182723] rounded-xl">
+                <span className="block text-[10px] uppercase font-bold text-slate-400">Medical Notes &amp; Allergies:</span>
+                <span className="font-medium text-slate-700 dark:text-slate-300">
+                  Allergies: {selectedAllergies.join(", ")}
+                </span>
+                <span className="text-[11px] text-slate-500 block mt-0.5">
+                  Meds: {medications.trim() || "None reported"}
+                </span>
+              </div>
+            </div>
+
+            {/* OPD Reporting Notice */}
+            <div className="p-3 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl text-[11px] text-sky-900 dark:text-sky-200 flex items-start gap-2">
+              <Clock className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+              <div>
+                <strong>OPD Arrival Notice:</strong> Please report to <strong>OPD Room 102</strong> 10 minutes before your slot ({preferredTime}). Present your Token #{createdAppointment?.tokenNumber || 18} and Aadhaar / ABHA card at the reception for zero-wait entry.
+              </div>
+            </div>
+          </div>
+
+          {/* Receipt Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-white/10">
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handlePrintReceipt}
+                leftIcon={<Printer className="w-4 h-4" />}
+              >
+                Print OPD Receipt
+              </Button>
+            </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handleFinishAndExit}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20"
+              rightIcon={<CheckCircle2 className="w-4 h-4" />}
+            >
+              Done &amp; View in My Appointments
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
