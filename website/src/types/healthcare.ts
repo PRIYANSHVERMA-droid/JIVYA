@@ -71,6 +71,7 @@ export interface Appointment {
   tokenNumber: number;
   roomNumber: string;
   intakeBrief?: ClinicalIntakeData;
+  clinicalSummary?: string;
   cancelReason?: string;
   doctorFee?: string;
   doctorLocation?: string;

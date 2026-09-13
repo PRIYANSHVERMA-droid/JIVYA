@@ -28,6 +28,7 @@ import { assistantService } from "@/services/assistantService";
 import { clinicalSummaryService } from "@/services/clinicalSummaryService";
 import { INDIAN_LANGUAGES, useLanguage } from "@/context/language-context";
 import { usePrefersReducedMotion, useMediaQuery } from "@/hooks/use-capabilities";
+import { getStoredAppointments, saveStoredAppointment } from "@/data/mock";
 
 interface Props {
   availableDocuments?: PatientDocument[];
@@ -197,6 +198,47 @@ export function JivyyaAssistant({
           .map((message) => ({ role: message.role, text: message.content.trim() }))
       );
       setClinicalSummary(result.summary);
+
+      if (typeof window !== "undefined" && result.summary) {
+        try {
+          localStorage.setItem("jivyya_latest_ai_summary", result.summary);
+          const apts = getStoredAppointments();
+          if (apts.length > 0) {
+            const activeApt = apts.find((a) => a.status !== "cancelled") || apts[0];
+            const updated = {
+              ...activeApt,
+              clinicalSummary: result.summary,
+              intakeBrief: activeApt.intakeBrief
+                ? { ...activeApt.intakeBrief, clinicalSummary: result.summary }
+                : undefined,
+            };
+            saveStoredAppointment(updated);
+            fetch("/api/data/appointments", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(updated),
+            }).catch(() => {});
+          }
+
+          fetch("/api/data/summaries", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              patientId: "pat-current",
+              source: "chatbot",
+              aiChatSummary: result.summary,
+              clinicalNotes: result.summary,
+              doctorSummary: result.summary,
+            }),
+          }).catch(() => {});
+
+          window.dispatchEvent(
+            new CustomEvent("jivyya_clinical_summary_updated", { detail: result.summary })
+          );
+        } catch (storageErr) {
+          console.warn("[JIVYYA] Failed to sync clinical summary to doctor desk:", storageErr);
+        }
+      }
     } catch (reason) {
       if (process.env.NODE_ENV !== "production") {
         console.error("[JIVYYA Clinical Summary request failed]", reason);

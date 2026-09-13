@@ -22,6 +22,8 @@ import {
   AlertTriangle,
   ClipboardList,
   XCircle,
+  Sparkles,
+  Copy,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +54,11 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   const [selectedPatient, setSelectedPatient] = React.useState<PatientQueueItem | null>(null);
   const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
   const [viewIntakeModal, setViewIntakeModal] = React.useState<Appointment | null>(null);
+
+  // AI Chatbot Clinical Summary State
+  const [summariesMap, setSummariesMap] = React.useState<Record<string, string>>({});
+  const [latestAiSummary, setLatestAiSummary] = React.useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = React.useState(false);
 
   // Rx Builder State
   const [diagnosis, setDiagnosis] = React.useState("");
@@ -109,6 +116,40 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       allApts.sort((a, b) => (b.id > a.id ? 1 : -1));
       setAppointments(allApts);
 
+      // 2. Fetch AI summaries from MongoDB
+      try {
+        const sumRes = await fetch("/api/data/summaries");
+        if (sumRes.ok) {
+          const sumData = await sumRes.json();
+          if (sumData.success && Array.isArray(sumData.summaries)) {
+            const sMap: Record<string, string> = {};
+            let mostRecentSummary: string | null = null;
+            for (const s of sumData.summaries) {
+              const text = s.aiChatSummary || s.clinicalNotes || s.doctorSummary;
+              if (text) {
+                if (s.appointmentId) sMap[s.appointmentId] = text;
+                if (s.patientId) sMap[s.patientId] = text;
+                if (!mostRecentSummary) mostRecentSummary = text;
+              }
+            }
+            setSummariesMap(sMap);
+            if (mostRecentSummary) {
+              setLatestAiSummary(mostRecentSummary);
+            }
+          }
+        }
+      } catch (sumErr) {
+        console.warn("[DoctorWorkspace] Failed to fetch live summaries:", sumErr);
+      }
+
+      // Check localStorage for offline / newly generated AI summary
+      if (typeof window !== "undefined") {
+        const storedAi = localStorage.getItem("jivyya_latest_ai_summary");
+        if (storedAi) {
+          setLatestAiSummary((prev) => prev || storedAi);
+        }
+      }
+
       // All active (non-cancelled) appointments enter the waiting queue for the attending physician
       const activeApts = allApts.filter((a) => a.status !== "cancelled");
 
@@ -142,6 +183,30 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
     const pollTimer = setInterval(refreshAppointments, 4000);
     return () => clearInterval(pollTimer);
   }, [refreshAppointments]);
+
+  // Live listener for AI chatbot clinical summary generations
+  React.useEffect(() => {
+    const handleAiSummaryUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<string>;
+      if (customEvent.detail) {
+        setLatestAiSummary(customEvent.detail);
+      }
+      refreshAppointments();
+    };
+    window.addEventListener("jivyya_clinical_summary_updated", handleAiSummaryUpdate);
+    return () => {
+      window.removeEventListener("jivyya_clinical_summary_updated", handleAiSummaryUpdate);
+    };
+  }, [refreshAppointments]);
+
+  // Active AI Clinical Summary for currently selected patient consultation
+  const activeAiSummary =
+    selectedAppointment?.clinicalSummary ||
+    selectedAppointment?.intakeBrief?.clinicalSummary ||
+    (selectedAppointment?.id ? summariesMap[selectedAppointment.id] : undefined) ||
+    (selectedAppointment?.patientId ? summariesMap[selectedAppointment.patientId] : undefined) ||
+    latestAiSummary ||
+    (typeof window !== "undefined" ? localStorage.getItem("jivyya_latest_ai_summary") : null);
 
   // Live queue ticker - simulates wait time updates
   React.useEffect(() => {
@@ -432,38 +497,101 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
 
                     {/* Pre-Consultation Assessment Card */}
                     {selectedAppointment?.intakeBrief ? (
-                      <div className="p-3.5 bg-brand-50/70 border border-brand-200 rounded-xl space-y-2">
+                      <div className="p-3.5 bg-brand-50/70 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-800/40 rounded-xl space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-brand-950 flex items-center gap-1.5">
-                            <ClipboardList className="w-3.5 h-3.5 text-brand-600" />
+                          <span className="text-xs font-bold text-brand-950 dark:text-brand-300 flex items-center gap-1.5">
+                            <ClipboardList className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
                             Pre-Consult Intake Brief
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-brand-700 border border-brand-200 font-bold">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 font-bold">
                             Severity: {selectedAppointment.intakeBrief.severityRating}/10
                           </span>
                         </div>
-                        <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                          Chief Concern: <strong className="text-slate-900">{selectedAppointment.intakeBrief.primaryConcern}</strong> ({selectedAppointment.intakeBrief.duration})
+                        <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                          Chief Concern: <strong className="text-slate-900 dark:text-white">{selectedAppointment.intakeBrief.primaryConcern}</strong> ({selectedAppointment.intakeBrief.duration})
                         </p>
-                        <p className="text-[11px] text-slate-600 italic">
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 italic">
                           &ldquo;{selectedAppointment.intakeBrief.symptomDetails}&rdquo;
                         </p>
-                        <div className="pt-2 border-t border-brand-200/80 flex items-center justify-between">
-                          <span className="text-[10px] text-slate-500">
-                            Allergies: <strong className="text-slate-700">{selectedAppointment.intakeBrief.knownAllergies}</strong>
+                        <div className="pt-2 border-t border-brand-200/80 dark:border-brand-800/40 flex items-center justify-between">
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                            Allergies: <strong className="text-slate-700 dark:text-slate-300">{selectedAppointment.intakeBrief.knownAllergies}</strong>
                           </span>
                           <button
                             type="button"
                             onClick={() => setViewIntakeModal(selectedAppointment)}
-                            className="text-xs font-bold text-brand-600 hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             <Eye className="w-3 h-3" /> Full Brief
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">
+                      <div className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-500 dark:text-slate-400">
                         No pre-consultation intake submitted for this patient.
+                      </div>
+                    )}
+
+                    {/* AI Chatbot Clinical Summary Card */}
+                    {activeAiSummary ? (
+                      <div className="p-4 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-cyan-500/10 dark:from-emerald-950/40 dark:via-teal-950/20 dark:to-cyan-950/30 border-2 border-emerald-500/40 dark:border-emerald-500/50 rounded-2xl space-y-3 shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="p-1.5 rounded-lg bg-emerald-600 text-white shadow-sm">
+                              <Sparkles className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <h4 className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
+                                AI Chatbot Clinical Summary
+                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700">
+                                  LIVE
+                                </span>
+                              </h4>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                                Auto-synthesized from patient chat consultation
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(activeAiSummary);
+                              setCopiedSummary(true);
+                              setTimeout(() => setCopiedSummary(false), 2000);
+                            }}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800 transition cursor-pointer"
+                            title="Copy Summary"
+                          >
+                            {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+
+                        <div className="p-3 bg-white/95 dark:bg-[#111a17] rounded-xl border border-emerald-200/70 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto font-normal">
+                          {activeAiSummary}
+                        </div>
+
+                        <div className="pt-1 flex items-center justify-between">
+                          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
+                            Ready for clinical review
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setClinicalNotes((prev) =>
+                                prev ? `${prev}\n\n[AI Chatbot Summary]:\n${activeAiSummary}` : activeAiSummary
+                              );
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Import into Rx Notes
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-3 bg-slate-50 dark:bg-[#111a17] border border-dashed border-slate-200 dark:border-white/10 rounded-xl flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <Sparkles className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>AI chatbot summary will appear here once synthesized by patient.</span>
                       </div>
                     )}
                   </>
@@ -771,17 +899,24 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                       <TableCell className="font-mono font-bold text-brand-600">#{apt.tokenNumber}</TableCell>
                       <TableCell className="max-w-xs truncate text-xs">{apt.reason}</TableCell>
                       <TableCell>
-                        {apt.intakeBrief ? (
-                          <button
-                            type="button"
-                            onClick={() => setViewIntakeModal(apt)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold border border-brand-200 transition cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" /> View 15-Q Brief
-                          </button>
-                        ) : (
-                          <span className="text-slate-400 text-xs italic">No brief</span>
-                        )}
+                        <div className="flex flex-col gap-1.5 items-start">
+                          {apt.intakeBrief ? (
+                            <button
+                              type="button"
+                              onClick={() => setViewIntakeModal(apt)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 dark:bg-brand-950/40 dark:hover:bg-brand-900/60 dark:text-brand-300 text-xs font-bold border border-brand-200 dark:border-brand-800 transition cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" /> View Brief
+                            </button>
+                          ) : (
+                            <span className="text-slate-400 text-xs italic">No brief</span>
+                          )}
+                          {(apt.clinicalSummary || apt.intakeBrief?.clinicalSummary || summariesMap[apt.id] || summariesMap[apt.patientId] || latestAiSummary) && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-850 text-[10px] font-bold">
+                              <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> AI Summary Ready
+                            </span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -847,7 +982,20 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         <IntakeBriefModal
           isOpen={!!viewIntakeModal}
           onClose={() => setViewIntakeModal(null)}
-          intake={viewIntakeModal.intakeBrief}
+          intake={
+            viewIntakeModal.intakeBrief
+              ? {
+                  ...viewIntakeModal.intakeBrief,
+                  clinicalSummary:
+                    viewIntakeModal.intakeBrief.clinicalSummary ||
+                    viewIntakeModal.clinicalSummary ||
+                    summariesMap[viewIntakeModal.id] ||
+                    summariesMap[viewIntakeModal.patientId] ||
+                    latestAiSummary ||
+                    undefined,
+                }
+              : undefined
+          }
           patientName={viewIntakeModal.patientName}
         />
       )}

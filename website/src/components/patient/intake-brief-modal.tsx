@@ -109,6 +109,33 @@ export function IntakeBriefModal({
             <p className="text-xs text-sky-800 mt-1">Duration: {intake.duration}</p>
           </div>
 
+          {/* AI Clinical Summary Synthesized by Chatbot */}
+          {(intake.clinicalSummary || (typeof window !== "undefined" && localStorage.getItem("jivyya_latest_ai_summary"))) && (
+            <div className="p-4 bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white dark:from-[#152e27] dark:via-[#132822] dark:to-[#17221f] border-2 border-emerald-400/80 dark:border-emerald-700/60 rounded-2xl space-y-2.5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="p-1 rounded-md bg-emerald-600 text-white">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-emerald-950 dark:text-emerald-200 text-xs">
+                      AI Clinical Summary (From Chatbot Consultation)
+                    </h4>
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400">
+                      Synthesized clinical brief for OPD attending clinician
+                    </span>
+                  </div>
+                </div>
+                <Badge variant="success" className="text-[10px] px-2 py-0.5">
+                  AI Synthesized
+                </Badge>
+              </div>
+              <div className="p-3 bg-white/90 dark:bg-[#182723] rounded-xl border border-emerald-100 dark:border-white/5 text-slate-800 dark:text-slate-200 text-xs leading-relaxed whitespace-pre-wrap">
+                {intake.clinicalSummary || (typeof window !== "undefined" && localStorage.getItem("jivyya_latest_ai_summary"))}
+              </div>
+            </div>
+          )}
+
           {/* Assigned Clinician Details: Fee, Location, Distance, Degree */}
           {intake.assignedDoctor && (
             <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-3">
