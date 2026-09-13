@@ -72,6 +72,37 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   const [rxSuccess, setRxSuccess] = React.useState(false);
   const rxSuccessTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
+  // Follow-Up Plan State
+  const [followUpRequired, setFollowUpRequired] = React.useState<boolean>(false);
+  const [followUpDays, setFollowUpDays] = React.useState<number>(7);
+  const [followUpInstructions, setFollowUpInstructions] = React.useState<string>("");
+  const [consultationCompletedToast, setConsultationCompletedToast] = React.useState<string | null>(null);
+  const completedToastTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  const getCalculatedFollowUpDate = React.useCallback((days: number): string => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split("T")[0];
+  }, []);
+
+  const formatFollowUpDateDisplay = (dateStr: string): string => {
+    try {
+      const parts = dateStr.split("-");
+      if (parts.length === 3) {
+        const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        return d.toLocaleDateString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+      return dateStr;
+    } catch {
+      return dateStr;
+    }
+  };
+
   // Synchronize activeTab with URL search params (sidebar navigation clicks)
   React.useEffect(() => {
     const tab = searchParams.get("tab");
@@ -322,8 +353,13 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
             },
           ];
 
+    const calculatedFollowUpDate = followUpRequired
+      ? getCalculatedFollowUpDate(followUpDays)
+      : undefined;
+
     const rxPayload: Prescription = {
       id: `rx-${Date.now()}`,
+      appointmentId,
       patientId,
       doctorId: "doc-current",
       doctorName: selectedAppointment?.doctorName || doctorName,
@@ -331,6 +367,10 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       medications: effectiveMedications,
       notes: clinicalNotes || (diagnosis ? `Confirmed Diagnosis: ${diagnosis}` : "Follow advised treatment protocol."),
       status: "active" as const,
+      followUpRequired,
+      followUpDays: followUpRequired ? followUpDays : undefined,
+      followUpDate: calculatedFollowUpDate,
+      followUpInstructions: followUpRequired && followUpInstructions ? followUpInstructions : undefined,
     };
 
     saveStoredPrescription(rxPayload);
@@ -356,6 +396,10 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         status: "completed" as const,
         diagnosis: diagnosis || selectedAppointment.diagnosis,
         clinicalNotes: clinicalNotes || selectedAppointment.clinicalNotes,
+        followUpRequired,
+        followUpDays: followUpRequired ? followUpDays : undefined,
+        followUpDate: calculatedFollowUpDate,
+        followUpInstructions: followUpRequired && followUpInstructions ? followUpInstructions : undefined,
       };
       saveStoredAppointment(updatedApt);
     }
@@ -370,6 +414,10 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
             status: "completed",
             diagnosis: diagnosis || undefined,
             clinicalNotes: clinicalNotes || undefined,
+            followUpRequired,
+            followUpDays: followUpRequired ? followUpDays : undefined,
+            followUpDate: calculatedFollowUpDate,
+            followUpInstructions: followUpRequired && followUpInstructions ? followUpInstructions : undefined,
           }),
         });
       } catch (err) {
@@ -377,24 +425,67 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       }
     }
 
+    // Update local appointments list immediately
+    setAppointments((prev) =>
+      prev.map((apt) =>
+        apt.id === appointmentId
+          ? {
+              ...apt,
+              status: "completed" as const,
+              diagnosis: diagnosis || apt.diagnosis,
+              clinicalNotes: clinicalNotes || apt.clinicalNotes,
+              followUpRequired,
+              followUpDays: followUpRequired ? followUpDays : undefined,
+              followUpDate: calculatedFollowUpDate,
+              followUpInstructions: followUpRequired && followUpInstructions ? followUpInstructions : undefined,
+            }
+          : apt
+      )
+    );
+
     setQueue((prev) =>
       prev.map((item) =>
         item.id === selectedPatient.id ? { ...item, status: "completed" as const } : item
       )
     );
+
+    const patientDisplayName = selectedAppointment?.patientName || selectedPatient.patientName;
+    const followUpNote = followUpRequired
+      ? `Follow-up advised in ${followUpDays} days (${formatFollowUpDateDisplay(calculatedFollowUpDate!)}).`
+      : `No follow-up required.`;
+
+    setConsultationCompletedToast(
+      `Consultation completed for ${patientDisplayName}. Prescription signed. ${followUpNote}`
+    );
+    if (completedToastTimerRef.current) clearTimeout(completedToastTimerRef.current);
+    completedToastTimerRef.current = setTimeout(() => {
+      setConsultationCompletedToast(null);
+    }, 8000);
+
     setRxSuccess(true);
     if (rxSuccessTimerRef.current) clearTimeout(rxSuccessTimerRef.current);
     rxSuccessTimerRef.current = setTimeout(() => {
       setRxSuccess(false);
-      setDiagnosis("");
-      setClinicalNotes("");
-      setRxList([]);
     }, 3000);
+
+    // Reset consultation state
+    setDiagnosis("");
+    setClinicalNotes("");
+    setRxList([]);
+    setFollowUpRequired(false);
+    setFollowUpDays(7);
+    setFollowUpInstructions("");
+    setSelectedPatient(null);
+    setSelectedAppointment(null);
+
+    // Redirect doctor back to Appointments tab
+    handleTabChange("appointments");
   };
 
   React.useEffect(() => {
     return () => {
       if (rxSuccessTimerRef.current) clearTimeout(rxSuccessTimerRef.current);
+      if (completedToastTimerRef.current) clearTimeout(completedToastTimerRef.current);
     };
   }, []);
 
@@ -792,7 +883,109 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                    {/* Follow-Up Consultation Plan */}
+                    <div className="p-4 bg-slate-50 dark:bg-[#17221f] rounded-xl border border-slate-200 dark:border-white/10 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-brand-600 dark:text-[#38c9ba]" />
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#94a8a2]">
+                            Follow-Up Consultation Plan
+                          </h4>
+                        </div>
+                        <span className="text-[11px] text-slate-500 dark:text-[#71817c]">
+                          Specify if follow-up is required
+                        </span>
+                      </div>
+
+                      {/* Follow-Up Toggle Buttons */}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setFollowUpRequired(false)}
+                          className={`py-2 px-3 rounded-lg text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-2 ${
+                            !followUpRequired
+                              ? "bg-white dark:bg-[#111a17] border-brand-500 text-brand-700 dark:text-[#38c9ba] shadow-sm ring-1 ring-brand-500/20 font-bold"
+                              : "bg-slate-100/70 dark:bg-white/5 border-transparent text-slate-600 dark:text-[#94a8a2] hover:bg-slate-200/60 dark:hover:bg-white/10"
+                          }`}
+                        >
+                          <CheckCircle2 className={`w-3.5 h-3.5 ${!followUpRequired ? "text-brand-600 dark:text-[#38c9ba]" : "text-transparent"}`} />
+                          No Follow-Up Needed
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFollowUpRequired(true)}
+                          className={`py-2 px-3 rounded-lg text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-2 ${
+                            followUpRequired
+                              ? "bg-white dark:bg-[#111a17] border-amber-500 text-amber-700 dark:text-amber-400 shadow-sm ring-1 ring-amber-500/20 font-bold"
+                              : "bg-slate-100/70 dark:bg-white/5 border-transparent text-slate-600 dark:text-[#94a8a2] hover:bg-slate-200/60 dark:hover:bg-white/10"
+                          }`}
+                        >
+                          <Clock className={`w-3.5 h-3.5 ${followUpRequired ? "text-amber-600 dark:text-amber-400" : "text-transparent"}`} />
+                          Follow-Up Required
+                        </button>
+                      </div>
+
+                      {/* If Follow-Up Required: Days selector and details */}
+                      {followUpRequired && (
+                        <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/10 space-y-3 animate-in fade-in">
+                          <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <label className="text-xs font-medium text-slate-700 dark:text-[#ecf3f0]">
+                                Return visit in how many days?
+                              </label>
+                              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                                Target Date: {formatFollowUpDateDisplay(getCalculatedFollowUpDate(followUpDays))}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {[3, 5, 7, 14, 30].map((d) => (
+                                <button
+                                  key={d}
+                                  type="button"
+                                  onClick={() => setFollowUpDays(d)}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                                    followUpDays === d
+                                      ? "bg-amber-500 text-white border-amber-500 shadow-sm font-bold"
+                                      : "bg-white dark:bg-[#111a17] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#ecf3f0] hover:border-amber-300"
+                                  }`}
+                                >
+                                  {d === 7 ? "7 Days (1 Week)" : d === 14 ? "14 Days (2 Weeks)" : d === 30 ? "30 Days (1 Month)" : `${d} Days`}
+                                </button>
+                              ))}
+
+                              <div className="flex items-center gap-1.5 ml-auto">
+                                <span className="text-[11px] text-slate-500">Custom:</span>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={365}
+                                  value={followUpDays}
+                                  onChange={(e) => setFollowUpDays(Math.max(1, parseInt(e.target.value) || 1))}
+                                  className="w-16 px-2 py-1 text-xs text-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111a17] text-slate-900 dark:text-[#ecf3f0]"
+                                />
+                                <span className="text-xs text-slate-500">days</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="text-xs font-medium text-slate-700 dark:text-[#ecf3f0] block mb-1">
+                              Follow-Up Clinical Instructions (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Review blood pressure, check response to antibiotics, repeat lab tests"
+                              value={followUpInstructions}
+                              onChange={(e) => setFollowUpInstructions(e.target.value)}
+                              className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs bg-white dark:bg-[#111a17] text-slate-900 dark:text-[#ecf3f0] placeholder:text-slate-400 dark:placeholder:text-[#71817c]"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-end gap-3">
                       <Button
                         variant="doctor"
                         size="md"
@@ -899,6 +1092,22 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
             <CardDescription>All scheduled patient visits, clinical assessment submissions, and cancellations</CardDescription>
           </CardHeader>
           <CardContent>
+            {consultationCompletedToast && (
+              <div className="mb-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-850 flex items-center justify-between text-xs text-emerald-900 dark:text-emerald-200 animate-in fade-in">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="font-semibold">{consultationCompletedToast}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConsultationCompletedToast(null)}
+                  className="text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 font-bold px-2 py-0.5 cursor-pointer transition"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
             {appointments.length === 0 ? (
               <EmptyState
                 icon={Calendar}
@@ -921,9 +1130,9 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                 <TableBody>
                   {appointments.map((apt) => (
                     <TableRow key={apt.id}>
-                      <TableCell className="font-bold text-slate-900">{apt.date} at {apt.time}</TableCell>
-                      <TableCell className="font-bold text-slate-900">{apt.patientName}</TableCell>
-                      <TableCell className="font-mono font-bold text-brand-600">#{apt.tokenNumber}</TableCell>
+                      <TableCell className="font-bold text-slate-900 dark:text-[#ecf3f0]">{apt.date} at {apt.time}</TableCell>
+                      <TableCell className="font-bold text-slate-900 dark:text-[#ecf3f0]">{apt.patientName}</TableCell>
+                      <TableCell className="font-mono font-bold text-brand-600 dark:text-[#38c9ba]">#{apt.tokenNumber}</TableCell>
                       <TableCell className="max-w-xs truncate text-xs">{apt.reason}</TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-1.5 items-start">
@@ -946,23 +1155,51 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={
-                            apt.status === "cancelled"
-                              ? "error"
-                              : apt.status === "in_progress"
-                              ? "info"
-                              : "default"
-                          }
-                        >
-                          {apt.status.toUpperCase()}
-                        </Badge>
+                        <div className="flex flex-col gap-1 items-start">
+                          <Badge
+                            variant={
+                              apt.status === "cancelled"
+                                ? "error"
+                                : apt.status === "completed"
+                                ? "success"
+                                : apt.status === "in_progress"
+                                ? "info"
+                                : "default"
+                            }
+                          >
+                            {apt.status.toUpperCase()}
+                          </Badge>
+                          {apt.status === "completed" && apt.followUpRequired && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-850">
+                              <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                              Follow-up in {apt.followUpDays || 7}d {apt.followUpDate ? `(${apt.followUpDate})` : ""}
+                            </span>
+                          )}
+                          {apt.status === "completed" && apt.followUpRequired === false && (
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                              No follow-up needed
+                            </span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-right">
                         {apt.status === "cancelled" ? (
                           <span className="text-xs text-rose-600 italic">
                             Cancelled: {apt.cancelReason || "By patient"}
                           </span>
+                        ) : apt.status === "completed" ? (
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setViewIntakeModal(apt);
+                              }}
+                              leftIcon={<Eye className="w-3.5 h-3.5" />}
+                            >
+                              View Summary
+                            </Button>
+                          </div>
                         ) : (
                           <Button
                             variant="outline"

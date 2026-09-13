@@ -88,6 +88,10 @@ export interface Appointment {
   diagnosis?: string;
   clinicalNotes?: string;
   prescriptionId?: string;
+  followUpRequired?: boolean;
+  followUpDays?: number;
+  followUpDate?: string;
+  followUpInstructions?: string;
 }
 
 export interface PatientQueueItem {
@@ -139,6 +143,10 @@ export interface Prescription {
   }[];
   notes?: string;
   status: "active" | "completed" | "discontinued";
+  followUpRequired?: boolean;
+  followUpDays?: number;
+  followUpDate?: string;
+  followUpInstructions?: string;
 }
 
 export interface DiagnosticReport {

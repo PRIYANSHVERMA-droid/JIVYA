@@ -351,6 +351,33 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
                         {apt.reason}
                       </p>
 
+                      {apt.status === "completed" && (
+                        <div className="space-y-1.5 pt-1.5">
+                          {apt.diagnosis && (
+                            <div className="text-xs text-text-secondary">
+                              <span className="font-semibold text-text-primary">Clinical Diagnosis: </span>
+                              <span className="text-brand-700 dark:text-brand-300 font-medium">{apt.diagnosis}</span>
+                            </div>
+                          )}
+                          {apt.followUpRequired ? (
+                            <div className="p-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2">
+                              <Clock className="w-3.5 h-3.5 shrink-0 text-amber-600 mt-0.5" />
+                              <div>
+                                <span className="font-bold">Follow-Up Advised: </span>
+                                <span>In {apt.followUpDays || 7} days {apt.followUpDate ? `(by ${apt.followUpDate})` : ""}</span>
+                                {apt.followUpInstructions && (
+                                  <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">{apt.followUpInstructions}</p>
+                                )}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5" /> Consultation completed &bull; No follow-up required
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {apt.status === "cancelled" && (
                         <div className="mt-2 p-2 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-lg text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
                           <XCircle className="w-3.5 h-3.5 shrink-0 text-rose-500" />
@@ -382,6 +409,17 @@ export function AppointmentsView({ patientName }: AppointmentsViewProps) {
                       >
                         Digital Pass
                       </Button>
+                    )}
+
+                    {apt.status === "completed" && (
+                      <Link href="/dashboard/patient/prescriptions">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                        >
+                          View Prescription
+                        </Button>
+                      </Link>
                     )}
 
                     {apt.status === "scheduled" && (

@@ -100,6 +100,10 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
             ],
             notes: apt.clinicalNotes || (apt.diagnosis ? `Confirmed Diagnosis: ${apt.diagnosis}` : "Completed OPD clinical consultation."),
             status: "active",
+            followUpRequired: apt.followUpRequired,
+            followUpDays: apt.followUpDays,
+            followUpDate: apt.followUpDate,
+            followUpInstructions: apt.followUpInstructions,
           };
           rxMap.set(generatedRx.id, generatedRx);
           saveStoredPrescription(generatedRx);
@@ -407,6 +411,25 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
                     <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs">
                       <span className="font-bold text-text-primary block mb-1">Physician Instructions:</span>
                       <p className="text-text-secondary">{rx.notes}</p>
+                    </div>
+                  )}
+
+                  {/* Follow-Up Recommendation */}
+                  {rx.followUpRequired && (
+                    <div className="p-3.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-850 text-xs flex items-start gap-2.5 text-amber-900 dark:text-amber-200">
+                      <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <span className="font-bold block text-amber-950 dark:text-amber-100">
+                          Follow-Up Advised: In {rx.followUpDays || 7} days {rx.followUpDate ? `(by ${rx.followUpDate})` : ""}
+                        </span>
+                        {rx.followUpInstructions ? (
+                          <p className="text-amber-800 dark:text-amber-300">{rx.followUpInstructions}</p>
+                        ) : (
+                          <p className="text-amber-800 dark:text-amber-300">
+                            Please return for OPD follow-up examination or if symptoms persist.
+                          </p>
+                        )}
+                      </div>
                     </div>
                   )}
                 </CardContent>
