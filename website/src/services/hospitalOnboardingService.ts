@@ -176,20 +176,18 @@ export const HospitalOnboardingService = {
       submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
     };
 
-    // Save to browser localStorage immediately
-    saveLocalApp(newApp);
-
-    // Also dispatch to Next.js API route with the full constructed application
-    // so that MongoDB gets the exact same referenceId and id as localStorage
-    try {
-      await fetch("/api/platform/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newApp),
-      });
-    } catch (e) {
-      console.warn("API post warning:", e);
+    // Persist centrally before showing success. Local storage is only a
+    // convenience cache and must not make a failed request look submitted.
+    const response = await fetch("/api/platform/applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newApp),
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(payload?.error || "Hospital onboarding request could not be submitted.");
     }
+    saveLocalApp(newApp);
 
     return {
       success: true,
@@ -207,12 +205,13 @@ export const HospitalOnboardingService = {
   async getApplications(): Promise<HospitalApplication[]> {
     let serverApps: HospitalApplication[] = [];
     try {
-      const res = await fetch("/api/platform/applications");
-      if (res.ok) {
-        const json = await res.json();
-        if (json.applications && Array.isArray(json.applications)) {
-          serverApps = json.applications;
-        }
+      const res = await fetch("/api/platform/applications", { cache: "no-store" });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.error || "Hospital applications could not be loaded.");
+      }
+      if (json.applications && Array.isArray(json.applications)) {
+        serverApps = json.applications;
       }
     } catch (e) {
       console.warn("Falling back to local storage applications:", e);
@@ -423,4 +422,3 @@ export const HospitalOnboardingService = {
     };
   },
 };
-

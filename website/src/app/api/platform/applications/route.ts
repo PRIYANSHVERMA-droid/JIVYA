@@ -32,10 +32,10 @@ export async function GET() {
     });
   } catch (error: any) {
     console.error("[MongoDB Hospital Applications GET Error]:", error);
-    return NextResponse.json({
-      success: true,
-      applications: [],
-    });
+    return NextResponse.json(
+      { success: false, error: "Hospital applications could not be loaded." },
+      { status: 503 }
+    );
   }
 }
 
