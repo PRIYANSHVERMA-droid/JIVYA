@@ -6,6 +6,8 @@ import { animate } from "animejs";
 import {
   AlertTriangle,
   Calendar,
+  Check,
+  Copy,
   FileText,
   HeartPulse,
   Languages,
@@ -23,6 +25,7 @@ import { MedicalDocumentUploader } from "./MedicalDocumentUploader";
 import { PatientDocument } from "@/types/healthcare";
 import { AssistantMessage } from "@/types/assistant";
 import { assistantService } from "@/services/assistantService";
+import { clinicalSummaryService } from "@/services/clinicalSummaryService";
 import { INDIAN_LANGUAGES, useLanguage } from "@/context/language-context";
 import { usePrefersReducedMotion, useMediaQuery } from "@/hooks/use-capabilities";
 
@@ -63,6 +66,10 @@ export function JivyyaAssistant({
   const [input, setInput] = React.useState("");
   const [selectedDocs, setSelectedDocs] = React.useState<PatientDocument[]>([]);
   const [busy, setBusy] = React.useState(false);
+  const [clinicalSummary, setClinicalSummary] = React.useState<string>();
+  const [clinicalSummaryBusy, setClinicalSummaryBusy] = React.useState(false);
+  const [clinicalSummaryError, setClinicalSummaryError] = React.useState<string>();
+  const [summaryCopied, setSummaryCopied] = React.useState(false);
   const [recording, setRecording] = React.useState(false);
   const [transcribing, setTranscribing] = React.useState(false);
   const [error, setError] = React.useState<string>();
@@ -173,6 +180,44 @@ export function JivyyaAssistant({
       setFailedRequest({ content: content.trim() || action || "", action });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const generateClinicalSummary = async () => {
+    if (clinicalSummaryBusy || messages.length === 0) return;
+
+    setClinicalSummaryBusy(true);
+    setClinicalSummaryError(undefined);
+    setSummaryCopied(false);
+
+    try {
+      const result = await clinicalSummaryService.generateClinicalSummary(
+        messages
+          .filter((message) => message.content.trim())
+          .map((message) => ({ role: message.role, text: message.content.trim() }))
+      );
+      setClinicalSummary(result.summary);
+    } catch (reason) {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("[JIVYYA Clinical Summary request failed]", reason);
+      }
+      setClinicalSummaryError("Clinical summary service is currently unavailable. Please try again.");
+    } finally {
+      setClinicalSummaryBusy(false);
+    }
+  };
+
+  const copyClinicalSummary = async () => {
+    if (!clinicalSummary) return;
+
+    try {
+      await navigator.clipboard.writeText(clinicalSummary);
+      setSummaryCopied(true);
+      window.setTimeout(() => setSummaryCopied(false), 1800);
+    } catch (reason) {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("[JIVYYA Clinical Summary copy failed]", reason);
+      }
     }
   };
 
@@ -358,6 +403,20 @@ export function JivyyaAssistant({
             </select>
           </label>
         </div>
+
+        <div className="mt-2 flex justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={generateClinicalSummary}
+            disabled={clinicalSummaryBusy || messages.length === 0}
+            className="border-[#14a99d]/30 bg-white/80 text-[#0f766e] hover:bg-[#14a99d]/10 dark:bg-[#17221f] dark:text-[#38c9ba]"
+          >
+            <Sparkles className={`mr-1.5 h-3.5 w-3.5 ${clinicalSummaryBusy ? "animate-pulse" : ""}`} />
+            {clinicalSummaryBusy ? "Generating clinical summary..." : "Generate Clinical Summary"}
+          </Button>
+        </div>
       </header>
 
       {/* Conversation region */}
@@ -471,6 +530,30 @@ export function JivyyaAssistant({
             </div>
           </div>
         ))}
+
+        {(clinicalSummary || clinicalSummaryError) && (
+          <section className="rounded-2xl border border-[#14a99d]/25 bg-[#14a99d]/5 p-4 text-sm text-slate-800 dark:border-[#38c9ba]/20 dark:bg-[#17221f] dark:text-[#ecf3f0]" aria-live="polite">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-semibold text-slate-900 dark:text-white">Clinical Summary</h3>
+              {clinicalSummary && (
+                <button
+                  type="button"
+                  onClick={copyClinicalSummary}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white/70 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white dark:border-white/[0.1] dark:bg-[#111a17] dark:text-[#c5d4cf] dark:hover:bg-[#202e2a]"
+                  aria-label="Copy clinical summary"
+                >
+                  {summaryCopied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                  {summaryCopied ? "Copied" : "Copy"}
+                </button>
+              )}
+            </div>
+            {clinicalSummary ? (
+              <p className="mt-2 whitespace-pre-wrap leading-relaxed">{clinicalSummary}</p>
+            ) : (
+              <p className="mt-2 text-amber-900 dark:text-amber-200">{clinicalSummaryError}</p>
+            )}
+          </section>
+        )}
 
         {/* Typing indicator */}
         {busy && (
