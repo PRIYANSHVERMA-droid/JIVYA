@@ -74,7 +74,8 @@ export default clerkMiddleware(async (auth, req) => {
   if (isPatientRoute(req) && role && role !== "patient") {
     // If role is explicitly doctor, admin or super_admin, redirect them to their respective dashboard instead
     if (role === "doctor") return NextResponse.redirect(new URL("/dashboard/doctor", req.url));
-    if (role === "admin" || role === "super_admin") return NextResponse.redirect(new URL("/dashboard/admin", req.url));
+    if (role === "super_admin") return NextResponse.redirect(new URL("/dashboard/platform-admin", req.url));
+    if (role === "admin") return NextResponse.redirect(new URL("/dashboard/admin", req.url));
   }
 
   return NextResponse.next();

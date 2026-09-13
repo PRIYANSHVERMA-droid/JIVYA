@@ -17,6 +17,7 @@ import {
   Check,
   Stethoscope,
   Settings,
+  ArrowRight,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -186,7 +187,34 @@ export function AdminConsole({ adminName }: { adminName: string }) {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* Platform Super Admin Quick-Access Banner */}
+      <div className="p-4 sm:p-5 bg-gradient-to-r from-violet-950/80 via-slate-900 to-indigo-950/90 rounded-3xl border border-violet-500/30 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-2xl bg-violet-500/20 border border-violet-400/30 flex items-center justify-center shrink-0">
+            <Building2 className="w-5 h-5 text-violet-300" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-white">Platform Super Admin Approvals</span>
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[10px] font-bold">
+                Incoming Requests
+              </span>
+            </div>
+            <p className="text-xs text-slate-300 mt-0.5">
+              Review and verify incoming hospital onboarding applications, configure tenant boundaries, and dispatch admin credentials.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/dashboard/platform-admin?tab=applications"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white text-xs font-bold transition shadow-sm shrink-0"
+        >
+          <span>Open Super Admin Approvals</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+
       {/* 1. Tenant Context & Hospital Header */}
       <div className="jivya-product-banner p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
