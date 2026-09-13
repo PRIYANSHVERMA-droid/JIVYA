@@ -126,6 +126,21 @@ export interface AvailableDoctor {
 
 export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
   {
+    id: "doc-riya",
+    name: "Dr. Riya Gupta, MD",
+    specialty: "General Medicine & Clinical Triage",
+    department: "General Medicine OPD",
+    roomNumber: "OPD Room 102",
+    degree: "MBBS, MD (Internal Medicine - AIIMS New Delhi)",
+    qualification: "MD (Internal Medicine)",
+    fee: "₹500 OPD Fee",
+    location: "Metro Central Hospital, OPD Block A, Floor 1",
+    distance: "1.0 km away (4 mins)",
+    experience: "12+ Years Exp",
+    rating: "4.9 ★ (520+ reviews)",
+    matchedReason: "Primary AI Recommended Physician for clinical triage, comprehensive evaluation, and treatment planning.",
+  },
+  {
     id: "doc-rajesh",
     name: "Dr. Rajesh Sharma, MD",
     specialty: "General Medicine",
@@ -248,29 +263,10 @@ export const AVAILABLE_DOCTORS: AvailableDoctor[] = [
 ];
 
 export function getAiSuggestedDoctor(concern: string, symptoms: string): AvailableDoctor {
-  const combined = `${concern} ${symptoms}`.toLowerCase();
-  if (combined.includes("chest") || combined.includes("heart") || combined.includes("palpitation")) {
-    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Cardiology") || AVAILABLE_DOCTORS[1];
-  }
-  if (combined.includes("breath") || combined.includes("cough") || combined.includes("lung") || combined.includes("asthma")) {
-    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Pulmonology / Chest") || AVAILABLE_DOCTORS[2];
-  }
-  if (combined.includes("bone") || combined.includes("joint") || combined.includes("knee") || combined.includes("back") || combined.includes("fracture") || combined.includes("spine")) {
-    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Orthopedics") || AVAILABLE_DOCTORS[3];
-  }
-  if (combined.includes("skin") || combined.includes("rash") || combined.includes("itching") || combined.includes("allergy") || combined.includes("dermat")) {
-    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Dermatology") || AVAILABLE_DOCTORS[5];
-  }
-  if (combined.includes("child") || combined.includes("baby") || combined.includes("pediatric") || combined.includes("infant")) {
-    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Pediatrics") || AVAILABLE_DOCTORS[4];
-  }
-  if (combined.includes("headache") || combined.includes("dizzy") || combined.includes("dizziness") || combined.includes("migraine") || combined.includes("neuro")) {
-    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Neurology") || AVAILABLE_DOCTORS[6];
-  }
-  if (combined.includes("stomach") || combined.includes("abdomen") || combined.includes("abdominal") || combined.includes("digestion") || combined.includes("acid")) {
-    return AVAILABLE_DOCTORS.find((d) => d.specialty === "Gastroenterology") || AVAILABLE_DOCTORS[7];
-  }
-  return AVAILABLE_DOCTORS[0]; // Dr. Rajesh Sharma
+  // Dr. Riya Gupta as the primary AI suggested doctor for now
+  const riyaGupta = AVAILABLE_DOCTORS.find((d) => d.id === "doc-riya");
+  if (riyaGupta) return riyaGupta;
+  return AVAILABLE_DOCTORS[0];
 }
 
 interface AssistantMsg {

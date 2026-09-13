@@ -85,6 +85,9 @@ export interface Appointment {
     spO2?: string;
     weightKg?: number;
   };
+  diagnosis?: string;
+  clinicalNotes?: string;
+  prescriptionId?: string;
 }
 
 export interface PatientQueueItem {
@@ -122,6 +125,7 @@ export interface MedicalRecord {
 
 export interface Prescription {
   id: string;
+  appointmentId?: string;
   patientId: string;
   doctorId: string;
   doctorName: string;

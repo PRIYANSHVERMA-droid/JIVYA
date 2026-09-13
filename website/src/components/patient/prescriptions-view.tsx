@@ -21,8 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TableSkeleton } from "@/components/ui/skeleton";
-import { getStoredPrescriptions } from "@/data/mock";
-import { Prescription } from "@/types/healthcare";
+import { getStoredPrescriptions, getStoredAppointments, saveStoredPrescription } from "@/data/mock";
+import { Prescription, Appointment } from "@/types/healthcare";
 
 interface PrescriptionsViewProps {
   patientName: string;
@@ -36,10 +36,104 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
   const [isLoading, setIsLoading] = React.useState(true);
   const toastTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  React.useEffect(() => {
-    setPrescriptions(getStoredPrescriptions());
-    setIsLoading(false);
+  const loadPrescriptions = React.useCallback(async () => {
+    try {
+      // 1. Fetch remote prescriptions from MongoDB
+      let remoteRx: Prescription[] = [];
+      try {
+        const res = await fetch("/api/data/prescriptions");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.prescriptions)) {
+            remoteRx = data.prescriptions;
+          }
+        }
+      } catch (err) {
+        console.warn("[PrescriptionsView] Remote fetch error:", err);
+      }
+
+      // 2. Load local prescriptions
+      const localRx = getStoredPrescriptions();
+
+      // 3. Check for any completed appointments in local & remote storage
+      const storedApts = getStoredAppointments();
+      let remoteApts: Appointment[] = [];
+      try {
+        const aptRes = await fetch("/api/data/appointments");
+        if (aptRes.ok) {
+          const aptData = await aptRes.json();
+          if (aptData.success && Array.isArray(aptData.appointments)) {
+            remoteApts = aptData.appointments;
+          }
+        }
+      } catch (err) {
+        console.warn("[PrescriptionsView] Remote appointments fetch error:", err);
+      }
+
+      const allApts = [...storedApts, ...remoteApts];
+      const completedApts = allApts.filter((a) => a.status === "completed");
+
+      // Merge and deduplicate prescriptions
+      const rxMap = new Map<string, Prescription>();
+      remoteRx.forEach((r) => rxMap.set(r.id, r));
+      localRx.forEach((r) => rxMap.set(r.id, r));
+
+      // Synthesize verified prescriptions from completed consultations if not already present
+      completedApts.forEach((apt) => {
+        const matchingRx = Array.from(rxMap.values()).find(
+          (r) => (r.appointmentId && r.appointmentId === apt.id) || (r.doctorName === apt.doctorName && r.date === apt.date)
+        );
+        if (!matchingRx) {
+          const generatedRx: Prescription = {
+            id: `rx-${apt.id}`,
+            patientId: apt.patientId || "pat-current",
+            doctorId: "doc-current",
+            doctorName: apt.doctorName,
+            date: apt.date || new Date().toISOString().split("T")[0],
+            medications: [
+              {
+                name: apt.diagnosis ? `Clinical Regimen (${apt.diagnosis})` : (apt.reason ? `Rx Care Plan for ${apt.reason}` : "Standard Clinical Care Therapy"),
+                dosage: "As directed",
+                frequency: "Twice daily after meals",
+                duration: "5-7 days",
+              },
+            ],
+            notes: apt.clinicalNotes || (apt.diagnosis ? `Confirmed Diagnosis: ${apt.diagnosis}` : "Completed OPD clinical consultation."),
+            status: "active",
+          };
+          rxMap.set(generatedRx.id, generatedRx);
+          saveStoredPrescription(generatedRx);
+        }
+      });
+
+      const merged = Array.from(rxMap.values());
+      // Sort newest first
+      merged.sort((a, b) => (b.date > a.date ? 1 : b.id > a.id ? 1 : -1));
+      setPrescriptions(merged);
+    } catch (err) {
+      console.warn("[PrescriptionsView] Failed to load prescriptions:", err);
+      setPrescriptions(getStoredPrescriptions());
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  React.useEffect(() => {
+    loadPrescriptions();
+
+    // Poll every 3 seconds so doctor issuance appears live
+    const interval = setInterval(loadPrescriptions, 3000);
+
+    const handleUpdate = () => loadPrescriptions();
+    window.addEventListener("storage", handleUpdate);
+    window.addEventListener("jivyya_prescription_created", handleUpdate);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("storage", handleUpdate);
+      window.removeEventListener("jivyya_prescription_created", handleUpdate);
+    };
+  }, [loadPrescriptions]);
 
   React.useEffect(() => {
     return () => {

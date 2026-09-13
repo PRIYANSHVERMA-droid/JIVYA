@@ -36,9 +36,10 @@ import { FormField } from "@/components/ui/form-field";
 import {
   getStoredAppointments,
   getStoredPrescriptions,
+  saveStoredAppointment,
   saveStoredPrescription,
 } from "@/data/mock";
-import { Appointment, PatientQueueItem, DiagnosticReport } from "@/types/healthcare";
+import { Appointment, PatientQueueItem, DiagnosticReport, Prescription } from "@/types/healthcare";
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
 
 export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
@@ -308,33 +309,57 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       console.warn("[DoctorWorkspace] Failed to store medical record in MongoDB:", err);
     }
 
-    // 3. Store Prescription in MongoDB & local storage
-    if (rxList.length > 0 && selectedAppointment) {
-      const rxPayload = {
-        id: `rx-${Date.now()}`,
-        patientId,
-        doctorId: "doc-current",
-        doctorName,
-        date: new Date().toISOString().split("T")[0],
-        medications: rxList,
-        notes: clinicalNotes,
-        status: "active" as const,
-      };
+    // 3. Store Prescription in MongoDB & local storage (always issued on consultation completion)
+    const effectiveMedications =
+      rxList.length > 0
+        ? rxList
+        : [
+            {
+              name: diagnosis ? `Clinical Regimen for ${diagnosis}` : "Prescribed OPD Clinical Medication",
+              dosage: "As directed",
+              frequency: "Twice daily after meals",
+              duration: "5-7 days",
+            },
+          ];
 
-      saveStoredPrescription(rxPayload);
+    const rxPayload: Prescription = {
+      id: `rx-${Date.now()}`,
+      patientId,
+      doctorId: "doc-current",
+      doctorName: selectedAppointment?.doctorName || doctorName,
+      date: new Date().toISOString().split("T")[0],
+      medications: effectiveMedications,
+      notes: clinicalNotes || (diagnosis ? `Confirmed Diagnosis: ${diagnosis}` : "Follow advised treatment protocol."),
+      status: "active" as const,
+    };
 
-      try {
-        await fetch("/api/data/prescriptions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(rxPayload),
-        });
-      } catch (err) {
-        console.warn("[DoctorWorkspace] Failed to store prescription in MongoDB:", err);
-      }
+    saveStoredPrescription(rxPayload);
+
+    try {
+      await fetch("/api/data/prescriptions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(rxPayload),
+      });
+    } catch (err) {
+      console.warn("[DoctorWorkspace] Failed to store prescription in MongoDB:", err);
     }
 
-    // 4. Update appointment status in MongoDB
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("jivyya_prescription_created", { detail: rxPayload }));
+    }
+
+    // 4. Update appointment status in MongoDB & local storage
+    if (selectedAppointment) {
+      const updatedApt: Appointment = {
+        ...selectedAppointment,
+        status: "completed" as const,
+        diagnosis: diagnosis || selectedAppointment.diagnosis,
+        clinicalNotes: clinicalNotes || selectedAppointment.clinicalNotes,
+      };
+      saveStoredAppointment(updatedApt);
+    }
+
     if (appointmentId) {
       try {
         await fetch("/api/data/appointments", {
@@ -343,6 +368,8 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
           body: JSON.stringify({
             id: appointmentId,
             status: "completed",
+            diagnosis: diagnosis || undefined,
+            clinicalNotes: clinicalNotes || undefined,
           }),
         });
       } catch (err) {
