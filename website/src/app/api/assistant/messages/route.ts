@@ -10,7 +10,7 @@ import { AssistantMessage, AssistantSafetySignal } from "@/types/assistant";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://receive-ref-parking-graph.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://solve-congressional-static-pressure.trycloudflare.com";
 
 async function getExternalAssistantHeaders() {
   const { getToken } = await auth().catch(() => ({ getToken: async () => null }));

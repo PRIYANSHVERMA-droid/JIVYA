@@ -22,9 +22,15 @@ function SignInContent() {
   const methodParam = searchParams.get("method");
   const roleParam = searchParams.get("role");
   const reasonParam = searchParams.get("reason");
+  const redirectUrlParam = searchParams.get("redirect_url") || "";
 
-  // Default to ABHA unless explicitly requesting clinician/doctor login
-  const isDoctorRequested = methodParam === "doctor" || roleParam === "doctor";
+  // Default to Clerk clinician login if explicitly requested, role=doctor, or redirecting to doctor dashboard
+  const isDoctorRequested =
+    methodParam === "doctor" ||
+    roleParam === "doctor" ||
+    redirectUrlParam.includes("/dashboard/doctor") ||
+    redirectUrlParam.includes("doctor");
+
   const [authMethod, setAuthMethod] = useState<"clerk" | "abha">(
     isDoctorRequested ? "clerk" : "abha"
   );
@@ -39,9 +45,10 @@ function SignInContent() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn && reasonParam !== "abha_required") {
-      router.replace("/dashboard");
+      const destination = redirectUrlParam || (isDoctorRequested ? "/dashboard/doctor" : "/dashboard");
+      router.replace(destination);
     }
-  }, [isLoaded, isSignedIn, reasonParam, router]);
+  }, [isLoaded, isSignedIn, reasonParam, redirectUrlParam, isDoctorRequested, router]);
 
   return (
     <main className="min-h-screen lg:h-screen lg:max-h-screen flex flex-col items-center justify-center p-3 sm:p-4 pt-14 sm:pt-16 pb-3 bg-[#faf8f5] dark:bg-[#090e0c] text-text-primary relative overflow-y-auto lg:overflow-hidden">
@@ -58,11 +65,11 @@ function SignInContent() {
 
       <header className="w-full flex items-center justify-between px-3 sm:px-6 py-2.5 absolute top-0 left-0 right-0 z-20">
         <Link
-          href="/"
+          href={isDoctorRequested ? "/doctors" : "/"}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b302c] dark:text-[#ecf3f0] hover:text-[#14a99d] dark:hover:text-[#38c9ba] transition bg-white/85 dark:bg-[#111a17]/85 backdrop-blur-xl px-3 py-1.5 rounded-full border border-black/10 dark:border-white/15 shadow-md"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to JIVYYA Health</span>
+          <span>{isDoctorRequested ? "Back to Doctor Desk" : "Back to JIVYYA Health"}</span>
         </Link>
         <div className="flex items-center gap-2 bg-white/85 dark:bg-[#111a17]/85 backdrop-blur-xl p-1 rounded-full border border-black/10 dark:border-white/15 shadow-md">
           <LanguageSelector variant="compact" />
@@ -84,10 +91,12 @@ function SignInContent() {
             />
           </div>
           <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0b302c] dark:text-[#ecf3f0]">
-            Sign In to JIVYYA
+            {isDoctorRequested ? "Doctor & Clinician Sign In" : "Sign In to JIVYYA"}
           </h1>
           <p className="text-[11px] sm:text-xs text-[#53615d] dark:text-[#94a8a2]">
-            Access your clinical workspace or patient health portal
+            {isDoctorRequested
+              ? "Access your doctor consultation desk, OPD queue, and Rx builder"
+              : "Access your clinical workspace or patient health portal"}
           </p>
         </div>
 
@@ -168,8 +177,9 @@ function SignInContent() {
 
                 <div className="w-full flex justify-center transform origin-top scale-[0.88] sm:scale-[0.9] -mb-6">
                   <SignIn
-                    fallbackRedirectUrl="/dashboard"
-                    signUpFallbackRedirectUrl="/dashboard"
+                    fallbackRedirectUrl={redirectUrlParam || (isDoctorRequested ? "/dashboard/doctor" : "/dashboard")}
+                    signUpFallbackRedirectUrl={redirectUrlParam || (isDoctorRequested ? "/dashboard/doctor" : "/dashboard")}
+                    signUpUrl={isDoctorRequested ? "/sign-up?role=doctor&redirect_url=/dashboard/doctor" : "/sign-up"}
                     appearance={{
                       theme: isDark ? (dark as any) : undefined,
                       elements: {
