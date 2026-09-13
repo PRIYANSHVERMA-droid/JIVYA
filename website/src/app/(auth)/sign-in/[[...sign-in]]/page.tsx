@@ -65,8 +65,8 @@ function SignInContent() {
 
       <header className="w-full flex items-center justify-between px-3 sm:px-6 py-2.5 absolute top-0 left-0 right-0 z-20">
         <Link
-          href={isDoctorRequested ? "/doctors" : "/"}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b302c] dark:text-[#ecf3f0] hover:text-[#14a99d] dark:hover:text-[#38c9ba] transition bg-white/85 dark:bg-[#111a17]/85 backdrop-blur-xl px-3 py-1.5 rounded-full border border-black/10 dark:border-white/15 shadow-md"
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b302c]/80 dark:text-[#ecf3f0]/80 hover:text-[#14a99d] dark:hover:text-[#38c9ba] transition bg-white/70 dark:bg-[#111a17]/70 backdrop-blur-md px-3 py-1 rounded-full border border-black/[0.05] dark:border-white/[0.08] shadow-sm"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{isDoctorRequested ? "Back to Doctor Desk" : "Back to JIVYYA Health"}</span>
