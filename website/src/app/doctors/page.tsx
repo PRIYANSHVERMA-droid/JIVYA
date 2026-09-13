@@ -37,11 +37,13 @@ import { Button } from "@/components/ui/button";
 export default function DoctorsProductPage() {
   const [activeWorkbenchTab, setActiveWorkbenchTab] = React.useState<"queue" | "rx" | "labs">("queue");
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
+  const [doctorEmail, setDoctorEmail] = React.useState("");
+  const [doctorPassword, setDoctorPassword] = React.useState("");
 
   const quickActions = [
-    { title: "Live OPD Queue", desc: "Patient triage & tokens", icon: Activity, href: "/sign-in?redirect_url=/dashboard/doctor" },
-    { title: "Digital Rx Builder", desc: "Dosage & schedules", icon: Pill, href: "/sign-in?redirect_url=/dashboard/doctor" },
-    { title: "Diagnostic Drawer", desc: "CBC, ECG & pathology", icon: FlaskConical, href: "/sign-in?redirect_url=/dashboard/doctor" },
+    { title: "Live OPD Queue", desc: "Patient triage & tokens", icon: Activity, href: "/sign-in?role=doctor&method=doctor&redirect_url=/dashboard/doctor" },
+    { title: "Digital Rx Builder", desc: "Dosage & schedules", icon: Pill, href: "/sign-in?role=doctor&method=doctor&redirect_url=/dashboard/doctor" },
+    { title: "Diagnostic Drawer", desc: "CBC, ECG & pathology", icon: FlaskConical, href: "/sign-in?role=doctor&method=doctor&redirect_url=/dashboard/doctor" },
     { title: "ABDM HPR Registry", desc: "Doctor ID & licenses", icon: ShieldCheck, href: "/security" },
     { title: "Clinical Support", desc: "Hospital desk help", icon: PhoneCall, href: "/support" },
   ];
@@ -120,7 +122,7 @@ export default function DoctorsProductPage() {
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center gap-3.5">
-                  <Link href="/sign-in?redirect_url=/dashboard/doctor">
+                  <Link href="/sign-in?role=doctor&method=doctor&redirect_url=/dashboard/doctor">
                     <Button variant="doctor" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
                       Access Doctor Workspace
                     </Button>
@@ -143,7 +145,7 @@ export default function DoctorsProductPage() {
                 </div>
               </div>
 
-              {/* Right Column: Sutter-Style "Doctor Workspace Login & Desk Quick Access" Card */}
+              {/* Right Column: Doctor Workspace Login & Desk Quick Access Card */}
               <div className="lg:col-span-5 w-full">
                 <div className="relative rounded-2xl border border-[#dde3df] dark:border-white/[0.12] bg-white dark:bg-[#111a17] p-6 sm:p-7 shadow-[0_16px_40px_rgba(7,17,15,0.06)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-md">
                   
@@ -167,17 +169,24 @@ export default function DoctorsProductPage() {
                     </span>
                   </div>
 
-                  {/* Doctor Portal Quick Actions / Login Simulation */}
-                  <div className="mt-5 space-y-3.5">
+                  {/* Doctor Portal Interactive Login Form */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      window.location.href = "/sign-in?role=doctor&method=doctor&redirect_url=/dashboard/doctor";
+                    }}
+                    className="mt-5 space-y-3.5"
+                  >
                     <div>
                       <label className="block text-[11px] font-semibold text-[#53615d] dark:text-[#94a8a2] mb-1">
                         Doctor ID or Hospital Email
                       </label>
                       <input
                         type="text"
-                        placeholder="dr.kavita@hospital.org"
-                        readOnly
-                        className="w-full rounded-lg border border-[#dde3df] dark:border-white/[0.08] bg-[#faf8f5] dark:bg-[#17221f] px-3.5 py-2 text-xs text-[#0b302c] dark:text-[#ecf3f0] outline-none cursor-pointer"
+                        value={doctorEmail}
+                        onChange={(e) => setDoctorEmail(e.target.value)}
+                        placeholder="e.g. dr.kavita@hospital.org"
+                        className="w-full rounded-lg border border-[#dde3df] dark:border-white/[0.12] bg-[#faf8f5] dark:bg-[#17221f] px-3.5 py-2.5 text-xs text-[#0b302c] dark:text-[#ecf3f0] placeholder:text-[#71817c]/60 dark:placeholder:text-[#94a8a2]/50 outline-none focus:border-[#14a99d] dark:focus:border-[#38c9ba] focus:ring-2 focus:ring-[#14a99d]/20 transition"
                       />
                     </div>
 
@@ -186,28 +195,27 @@ export default function DoctorsProductPage() {
                         <label className="block text-[11px] font-semibold text-[#53615d] dark:text-[#94a8a2]">
                           Password / PIN
                         </label>
-                        <Link href="/sign-in?redirect_url=/dashboard/doctor" className="text-[10px] text-[#14a99d] dark:text-[#38c9ba] hover:underline">
+                        <Link href="/sign-in?role=doctor&method=doctor&redirect_url=/dashboard/doctor" className="text-[10px] text-[#14a99d] dark:text-[#38c9ba] hover:underline">
                           Forgot Password?
                         </Link>
                       </div>
                       <input
                         type="password"
-                        placeholder="••••••••••••"
-                        readOnly
-                        className="w-full rounded-lg border border-[#dde3df] dark:border-white/[0.08] bg-[#faf8f5] dark:bg-[#17221f] px-3.5 py-2 text-xs text-[#0b302c] dark:text-[#ecf3f0] outline-none cursor-pointer"
+                        value={doctorPassword}
+                        onChange={(e) => setDoctorPassword(e.target.value)}
+                        placeholder="Enter your security PIN or password"
+                        className="w-full rounded-lg border border-[#dde3df] dark:border-white/[0.12] bg-[#faf8f5] dark:bg-[#17221f] px-3.5 py-2.5 text-xs text-[#0b302c] dark:text-[#ecf3f0] placeholder:text-[#71817c]/60 dark:placeholder:text-[#94a8a2]/50 outline-none focus:border-[#14a99d] dark:focus:border-[#38c9ba] focus:ring-2 focus:ring-[#14a99d]/20 transition"
                       />
                     </div>
 
                     {/* Sign In CTA */}
                     <div className="pt-1.5 space-y-2.5">
-                      <Link href="/sign-in?redirect_url=/dashboard/doctor" className="w-full block">
-                        <Button variant="primary" size="md" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                          Sign In to Workspace
-                        </Button>
-                      </Link>
+                      <Button type="submit" variant="primary" size="md" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                        Sign In to Workspace
+                      </Button>
 
-                      <Link href="/sign-in?redirect_url=/dashboard/doctor" className="w-full block">
-                        <Button variant="outline" size="md" className="w-full">
+                      <Link href="/sign-up?role=doctor&redirect_url=/dashboard/doctor" className="w-full block">
+                        <Button type="button" variant="outline" size="md" className="w-full">
                           Register Clinical Account
                         </Button>
                       </Link>
@@ -217,7 +225,7 @@ export default function DoctorsProductPage() {
                     <p className="text-[10px] text-[#71817c] dark:text-[#94a8a2]/70 text-center pt-2">
                       Sign in with your hospital-authorized credentials. Single Sign-On with ABDM Healthcare Professionals Registry (HPR).
                     </p>
-                  </div>
+                  </form>
 
                 </div>
               </div>
@@ -668,7 +676,7 @@ export default function DoctorsProductPage() {
               Sign in with your verified clinician credentials to open today&apos;s patient queue.
             </p>
             <div className="mt-6 flex justify-center gap-4">
-              <Link href="/sign-in?redirect_url=/dashboard/doctor">
+              <Link href="/sign-in?role=doctor&method=doctor&redirect_url=/dashboard/doctor">
                 <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
                   Sign In to Workspace
                 </Button>
