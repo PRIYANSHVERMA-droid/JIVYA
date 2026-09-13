@@ -16,6 +16,7 @@ import {
   Square,
   X,
   Stethoscope,
+  Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedicalDocumentUploader } from "./MedicalDocumentUploader";
@@ -43,6 +44,9 @@ const quickActions = [
 const isAskableDoc = (document: PatientDocument) =>
   document.status === "ready_for_review" || document.status === "processed";
 
+const getSpeechLocale = (language: string) =>
+  language === "en" ? "en-IN" : `${language}-IN`;
+
 export function JivyyaAssistant({
   availableDocuments = [],
   onContinueIntake,
@@ -64,6 +68,7 @@ export function JivyyaAssistant({
   const [error, setError] = React.useState<string>();
   const [failedRequest, setFailedRequest] = React.useState<{ content: string; action?: string }>();
   const [showUploader, setShowUploader] = React.useState(false);
+  const [speakingMessageId, setSpeakingMessageId] = React.useState<string>();
 
   const panelRef = React.useRef<HTMLDivElement>(null);
   const launcherRef = React.useRef<HTMLButtonElement>(null);
@@ -105,7 +110,35 @@ export function JivyyaAssistant({
     };
   }, [open, isFullScreen]);
 
-  React.useEffect(() => () => mediaRecorderRef.current?.stop(), []);
+  React.useEffect(
+    () => () => {
+      mediaRecorderRef.current?.stop();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    },
+    []
+  );
+
+  const speak = React.useCallback(
+    (text: string, messageId?: string) => {
+      if (!("speechSynthesis" in window) || !text.trim()) return;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = getSpeechLocale(language);
+      utterance.rate = 0.9;
+      utterance.onstart = () => {
+        if (messageId) setSpeakingMessageId(messageId);
+      };
+      utterance.onend = () => {
+        if (messageId) setSpeakingMessageId(undefined);
+      };
+      utterance.onerror = () => {
+        if (messageId) setSpeakingMessageId(undefined);
+      };
+      window.speechSynthesis.speak(utterance);
+    },
+    [language]
+  );
 
   const send = async (content = input, action?: string) => {
     if ((!content.trim() && !action) || busy) return;
@@ -131,6 +164,7 @@ export function JivyyaAssistant({
       });
       setConversationId(result.conversationId);
       setMessages((current) => [...current, result.message]);
+      speak(result.message.content, result.message.id);
       setSelectedDocs([]);
     } catch (reason) {
       setMessages((current) => current.filter((message) => message.id !== optimistic.id));
@@ -377,6 +411,19 @@ export function JivyyaAssistant({
               }`}
             >
               <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+
+              {message.role === "assistant" && (
+                <button
+                  type="button"
+                  onClick={() => speak(message.content, message.id)}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#e8d5a6] px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-white/70"
+                  aria-label={`Read assistant message aloud`}
+                  title="Read aloud"
+                >
+                  <Volume2 className={`h-3.5 w-3.5 ${speakingMessageId === message.id ? "text-brand-600" : ""}`} />
+                  {speakingMessageId === message.id ? "Speaking..." : "Read aloud"}
+                </button>
+              )}
 
               {message.documents?.map((document) => (
                 <div
