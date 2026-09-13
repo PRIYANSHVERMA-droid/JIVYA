@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 const isDoctorRoute = createRouteMatcher(["/dashboard/doctor(.*)"]);
 const isAdminRoute = createRouteMatcher(["/dashboard/admin(.*)"]);
 const isPatientRoute = createRouteMatcher(["/dashboard/patient(.*)"]);
+const isPlatformAdminRoute = createRouteMatcher(["/dashboard/platform-admin(.*)"]);
 const isPublicRoute = createRouteMatcher([
   "/",
   "/doctors(.*)",
@@ -66,6 +67,17 @@ export default clerkMiddleware(async (auth, req) => {
   if (isAdminRoute(req) && role && role !== "admin" && role !== "super_admin") {
     const url = new URL("/unauthorized", req.url);
     url.searchParams.set("requiredRole", "admin");
+    url.searchParams.set("currentRole", role);
+    return NextResponse.redirect(url);
+  }
+
+  // Protect Platform Super Admin Dashboard (Strictly super_admin only)
+  if (isPlatformAdminRoute(req) && role && role !== "super_admin") {
+    if (role === "admin") {
+      return NextResponse.redirect(new URL("/dashboard/admin", req.url));
+    }
+    const url = new URL("/unauthorized", req.url);
+    url.searchParams.set("requiredRole", "super_admin");
     url.searchParams.set("currentRole", role);
     return NextResponse.redirect(url);
   }

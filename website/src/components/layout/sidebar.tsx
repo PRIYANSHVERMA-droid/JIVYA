@@ -55,7 +55,6 @@ export function Sidebar({ role, isOpen, onToggle }: SidebarProps) {
 
   const hospitalAdminNavItems: NavItem[] = [
     { label: "Hospital Overview", href: "/dashboard/admin", icon: <LayoutDashboard className="w-4 h-4" /> },
-    { label: "Hospital Approvals", href: "/dashboard/platform-admin?tab=applications", icon: <Building2 className="w-4 h-4" /> },
     { label: "Staff & Doctors", href: "/dashboard/admin?tab=doctors", icon: <Users className="w-4 h-4" /> },
     { label: "Departments", href: "/dashboard/admin?tab=departments", icon: <Building2 className="w-4 h-4" /> },
     { label: "Facility Metrics", href: "/dashboard/admin?tab=analytics", icon: <Activity className="w-4 h-4" /> },
