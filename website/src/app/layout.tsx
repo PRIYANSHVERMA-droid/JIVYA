@@ -36,8 +36,7 @@ export default function RootLayout({
               (function() {
                 try {
                   var storedTheme = localStorage.getItem('jivyya_theme');
-                  var supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  if (storedTheme === 'dark' || ((!storedTheme || storedTheme === 'system') && supportDarkMode)) {
+                  if (!storedTheme || storedTheme === 'dark' || storedTheme === 'system') {
                     document.documentElement.classList.add('dark');
                   } else {
                     document.documentElement.classList.remove('dark');

@@ -14,18 +14,18 @@ interface ThemeContextType {
 const ThemeContext = React.createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = React.useState<ThemeMode>("system");
-  const [resolvedTheme, setResolvedTheme] = React.useState<"light" | "dark">("light");
+  const [theme, setThemeState] = React.useState<ThemeMode>("dark");
+  const [resolvedTheme, setResolvedTheme] = React.useState<"light" | "dark">("dark");
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
     const stored = localStorage.getItem("jivyya_theme") as ThemeMode | null;
-    const initialTheme = stored || "system";
+    const initialTheme = stored || "dark";
     setThemeState(initialTheme);
 
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const resolved = initialTheme === "dark" || (initialTheme === "system" && prefersDark) ? "dark" : "light";
+    const resolved = initialTheme === "dark" || (initialTheme === "system" && prefersDark) || !stored ? "dark" : "light";
     setResolvedTheme(resolved);
 
     if (resolved === "dark") {
