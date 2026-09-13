@@ -18,6 +18,8 @@ import {
   Stethoscope,
   Settings,
   ArrowRight,
+  Mail,
+  AlertCircle,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -78,6 +80,11 @@ export function AdminConsole({ adminName }: { adminName: string }) {
   const [isSubmittingDoctor, setIsSubmittingDoctor] = React.useState(false);
   const [createdDoctorResult, setCreatedDoctorResult] = React.useState<HospitalDoctor | null>(null);
   const [copiedId, setCopiedId] = React.useState(false);
+  const [invitationStatus, setInvitationStatus] = React.useState<{
+    sent: boolean;
+    email: string;
+    error?: string;
+  } | null>(null);
   const copiedIdTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
   React.useEffect(() => {
@@ -112,6 +119,7 @@ export function AdminConsole({ adminName }: { adminName: string }) {
     }
 
     setIsSubmittingDoctor(true);
+    setInvitationStatus(null);
     try {
       const res = await HospitalOnboardingService.createDoctor(
         hospital.id,
@@ -121,6 +129,40 @@ export function AdminConsole({ adminName }: { adminName: string }) {
 
       setDoctorsList((prev) => [res.doctor, ...prev]);
       setCreatedDoctorResult(res.doctor);
+
+      // Send Clerk invitation email to the doctor
+      try {
+        const inviteRes = await fetch("/api/admin/invite-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: doctorForm.email,
+            role: "doctor",
+          }),
+        });
+
+        const inviteData = await inviteRes.json();
+
+        if (inviteRes.ok && inviteData.success) {
+          setInvitationStatus({
+            sent: true,
+            email: doctorForm.email,
+          });
+        } else {
+          setInvitationStatus({
+            sent: false,
+            email: doctorForm.email,
+            error: inviteData.error || "Failed to send invitation email",
+          });
+        }
+      } catch {
+        // Invitation failed but doctor was still created locally
+        setInvitationStatus({
+          sent: false,
+          email: doctorForm.email,
+          error: "Network error — invitation email could not be sent. You can resend from the doctor roster.",
+        });
+      }
 
       setAuditLogs((prev) => [
         {
@@ -150,6 +192,7 @@ export function AdminConsole({ adminName }: { adminName: string }) {
 
   const resetDoctorForm = () => {
     setCreatedDoctorResult(null);
+    setInvitationStatus(null);
     setAddDoctorModalOpen(false);
     setDoctorForm({
       firstName: "",
@@ -824,6 +867,51 @@ export function AdminConsole({ adminName }: { adminName: string }) {
                 <Badge variant="warning">Pending First Login</Badge>
               </div>
             </div>
+
+            {/* Invitation Email Status */}
+            {invitationStatus && (
+              <div
+                className={`p-4 rounded-2xl border text-sm flex items-start gap-3 ${
+                  invitationStatus.sent
+                    ? "bg-blue-50 border-blue-200"
+                    : "bg-amber-50 border-amber-200"
+                }`}
+              >
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                    invitationStatus.sent
+                      ? "bg-blue-100 text-blue-600"
+                      : "bg-amber-100 text-amber-600"
+                  }`}
+                >
+                  {invitationStatus.sent ? (
+                    <Mail className="w-4.5 h-4.5" />
+                  ) : (
+                    <AlertCircle className="w-4.5 h-4.5" />
+                  )}
+                </div>
+                <div>
+                  <p
+                    className={`font-semibold text-xs ${
+                      invitationStatus.sent ? "text-blue-900" : "text-amber-900"
+                    }`}
+                  >
+                    {invitationStatus.sent
+                      ? "Invitation Email Sent"
+                      : "Invitation Email Failed"}
+                  </p>
+                  <p
+                    className={`text-xs mt-0.5 ${
+                      invitationStatus.sent ? "text-blue-700" : "text-amber-700"
+                    }`}
+                  >
+                    {invitationStatus.sent
+                      ? `A sign-up invitation has been sent to ${invitationStatus.email}. The doctor can use this email to create their JIVYYA account.`
+                      : invitationStatus.error}
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
               <Button variant="primary" size="md" onClick={resetDoctorForm}>
