@@ -48,7 +48,26 @@ class JivyyaApp extends StatelessWidget {
             signedInBuilder: (context, authState) =>
                 HomeScreen(user: authState.client.user ?? authState.user),
             signedOutBuilder: (context, authState) => const LoginScreen(),
+            signingInBuilder: (context, authState) => const _AuthLoadingScreen(),
+            signingUpBuilder: (context, authState) => const _AuthLoadingScreen(),
+            builder: (context, authState) => const _AuthLoadingScreen(),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthLoadingScreen extends StatelessWidget {
+  const _AuthLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: AppTheme.bgPage,
+      body: Center(
+        child: CircularProgressIndicator(
+          color: AppTheme.primarySky,
         ),
       ),
     );

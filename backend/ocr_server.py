@@ -7,9 +7,12 @@ import os
 import re
 import io
 import json
+from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from uuid import uuid4
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Body
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from PIL import Image
 
@@ -38,6 +41,8 @@ app.add_middleware(
 # Optional PaddleOCR Initialization
 PADDLE_AVAILABLE = False
 ocr_engine = None
+uploaded_files: Dict[str, Dict[str, Any]] = {}
+patient_documents: Dict[str, List[Dict[str, Any]]] = {}
 
 try:
     from paddleocr import PaddleOCR
@@ -46,6 +51,97 @@ try:
     print("[INFO] PaddleOCR loaded successfully.")
 except Exception as e:
     print(f"[WARN] PaddleOCR not installed or unavailable: {e}. Fallback heuristics will be used.")
+
+
+SEED_APPOINTMENTS = [
+    {
+        "id": "appt_101",
+        "patientId": "patient_current",
+        "doctorName": "Dr. Ananya Sharma",
+        "department": "Cardiology",
+        "date": "2026-09-18",
+        "time": "10:30 AM",
+        "status": "Scheduled",
+    },
+    {
+        "id": "appt_102",
+        "patientId": "patient_current",
+        "doctorName": "Dr. S. Patel",
+        "department": "General Medicine",
+        "date": "2026-09-22",
+        "time": "02:00 PM",
+        "status": "In Progress",
+    },
+]
+
+SEED_PRESCRIPTIONS = [
+    {
+        "id": "rx_201",
+        "patientId": "patient_current",
+        "medication": "Amlodipine",
+        "dosage": "5mg",
+        "schedule": "Once daily",
+        "duration": "30 days",
+        "status": "Active",
+    },
+    {
+        "id": "rx_202",
+        "patientId": "patient_current",
+        "medication": "Vitamin D3",
+        "dosage": "60k IU",
+        "schedule": "Weekly",
+        "duration": "90 days",
+        "status": "Active",
+    },
+]
+
+SEED_RECORDS = [
+    {
+        "id": "record_301",
+        "patientId": "patient_current",
+        "title": "Annual health summary",
+        "type": "Clinical Note",
+        "date": "2026-08-12",
+        "summary": "Stable vitals and no major clinical concerns.",
+    },
+    {
+        "id": "record_302",
+        "patientId": "patient_current",
+        "title": "ECG review",
+        "type": "Diagnostic Report",
+        "date": "2026-08-27",
+        "summary": "Normal sinus rhythm observed.",
+    },
+]
+
+SEED_REPORTS = [
+    {
+        "id": "report_401",
+        "patientId": "patient_current",
+        "name": "CBC Report",
+        "date": "2026-09-03",
+        "status": "Reviewed",
+        "summary": "All values within expected range.",
+    },
+    {
+        "id": "report_402",
+        "patientId": "patient_current",
+        "name": "Lipid Profile",
+        "date": "2026-09-08",
+        "status": "Abnormal",
+        "summary": "Moderately elevated LDL noted.",
+    },
+]
+
+SEED_INTAKES = [
+    {
+        "id": "intake_501",
+        "patientId": "patient_current",
+        "submittedAt": "2026-09-10T09:15:00Z",
+        "purpose": "General check-up",
+        "status": "Completed",
+    },
+]
 
 
 # Data Models
@@ -193,6 +289,189 @@ def health_check():
         "status": "healthy",
         "service": "JIVYYA Medical OCR",
         "paddleocr_available": PADDLE_AVAILABLE,
+    }
+
+
+@app.get("/api/health")
+def api_health():
+    return {
+        "status": "healthy",
+        "service": "JIVYYA FastAPI backend",
+        "features": [
+            "abha_auth",
+            "documents",
+            "assistant",
+            "clinical_data",
+            "ocr",
+        ],
+    }
+
+
+@app.post("/api/auth/abdm/complete-login")
+async def complete_abha_login(payload: Dict[str, Any] = Body(...)):
+    profile = payload.get("profile") or {}
+    identifier = (
+        profile.get("abhaAddress")
+        or profile.get("abhaAddress")
+        or profile.get("abhaNumber")
+        or profile.get("identifier")
+        or "patient@jivyya.local"
+    )
+    ticket = f"abha_ticket_{uuid4().hex}"
+    return {
+        "token": ticket,
+        "status": "ok",
+        "message": "ABHA profile accepted",
+        "profile": {
+            "identifier": identifier,
+            "fullName": profile.get("fullName") or "Patient User",
+            "mobile": profile.get("mobile") or "",
+            "abhaAddress": profile.get("abhaAddress") or "",
+            "abhaNumber": profile.get("abhaNumber") or "",
+        },
+    }
+
+
+@app.get("/api/documents")
+async def list_documents(patientId: str = "patient_current"):
+    docs = patient_documents.get(patientId, [])
+    return {
+        "success": True,
+        "patientId": patientId,
+        "documents": docs,
+        "count": len(docs),
+    }
+
+
+@app.post("/api/documents/upload")
+async def upload_document(file: UploadFile = File(...), patientId: str = Form("patient_current"), documentType: str = Form("upload")):
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="Filename is required.")
+
+    contents = await file.read()
+    file_id = f"doc_{uuid4().hex}"
+    metadata = {
+        "id": file_id,
+        "patientId": patientId,
+        "fileName": file.filename,
+        "mimeType": file.content_type or "application/octet-stream",
+        "fileSize": len(contents),
+        "type": documentType,
+        "status": "completed",
+        "uploadedAt": datetime.now(timezone.utc).isoformat(),
+        "extractedData": {
+            "fileName": file.filename,
+            "documentType": documentType,
+            "status": "Uploaded & Verified",
+            "extractedAt": datetime.now(timezone.utc).isoformat(),
+        },
+    }
+    uploaded_files[file_id] = {
+        "file_id": file_id,
+        "patientId": patientId,
+        "filename": file.filename,
+        "content_type": file.content_type or "application/octet-stream",
+        "content": contents,
+        "uploadedAt": metadata["uploadedAt"],
+    }
+    patient_documents.setdefault(patientId, []).insert(0, metadata)
+
+    return {
+        "success": True,
+        "document": metadata,
+    }
+
+
+@app.delete("/api/documents/{document_id}")
+async def delete_document(document_id: str):
+    for patient_id, docs in list(patient_documents.items()):
+        before = len(docs)
+        patient_documents[patient_id] = [doc for doc in docs if doc.get("id") != document_id]
+        if len(patient_documents[patient_id]) != before:
+            uploaded_files.pop(document_id, None)
+            return {"success": True, "deletedId": document_id}
+    uploaded_files.pop(document_id, None)
+    return {"success": True, "deletedId": document_id}
+
+
+@app.get("/api/files/{file_id}")
+async def stream_file(file_id: str):
+    item = uploaded_files.get(file_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="File not found")
+
+    return StreamingResponse(
+        io.BytesIO(item["content"]),
+        media_type=item["content_type"],
+        headers={"Content-Disposition": f'inline; filename="{item["filename"]}"'},
+    )
+
+
+@app.get("/api/data/appointments")
+async def get_appointments():
+    return {"data": SEED_APPOINTMENTS, "count": len(SEED_APPOINTMENTS)}
+
+
+@app.get("/api/data/prescriptions")
+async def get_prescriptions():
+    return {"data": SEED_PRESCRIPTIONS, "count": len(SEED_PRESCRIPTIONS)}
+
+
+@app.get("/api/data/records")
+async def get_records():
+    return {"data": SEED_RECORDS, "count": len(SEED_RECORDS)}
+
+
+@app.get("/api/data/reports")
+async def get_reports():
+    return {"data": SEED_REPORTS, "count": len(SEED_REPORTS)}
+
+
+@app.get("/api/data/intake")
+async def get_intake():
+    return {"data": SEED_INTAKES, "count": len(SEED_INTAKES)}
+
+
+@app.get("/api/data/seed")
+async def get_seed():
+    return {
+        "appointments": SEED_APPOINTMENTS,
+        "prescriptions": SEED_PRESCRIPTIONS,
+        "records": SEED_RECORDS,
+        "reports": SEED_REPORTS,
+        "intake": SEED_INTAKES,
+    }
+
+
+@app.get("/api/assistant/conversations")
+async def list_conversations():
+    return {"data": [], "count": 0}
+
+
+@app.post("/api/assistant/conversations")
+async def create_conversation(payload: Dict[str, Any] = Body(...)):
+    return {
+        "id": payload.get("id") or f"conv_{uuid4().hex}",
+        "patientId": payload.get("patientId") or "patient_current",
+        "title": payload.get("title") or "New Chat",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.post("/api/assistant/messages")
+async def send_assistant_message(payload: Dict[str, Any] = Body(...)):
+    content = payload.get("content") or ""
+    response = (
+        "Your JIVYYA assistant is ready to help with appointments, prescriptions, records and lab reports."
+        if content.strip()
+        else "I am ready to help."
+    )
+    return {
+        "message": {
+            "id": f"msg_{uuid4().hex}",
+            "conversationId": payload.get("conversationId") or "conv_default",
+            "content": response,
+        }
     }
 
 

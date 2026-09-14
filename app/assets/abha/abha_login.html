@@ -58,7 +58,7 @@
   <script>
     // Bridge to Flutter via the JavaScriptChannel named "AbhaBridge".
     function postToFlutter(payload) {
-      var channel = window.AbhBridge;
+      var channel = window.AbhaBridge;
       if (channel && typeof channel.postMessage === "function") {
         channel.postMessage(JSON.stringify(payload));
         return true;

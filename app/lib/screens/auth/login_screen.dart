@@ -1,8 +1,8 @@
 import "package:flutter/material.dart";
 import "package:clerk_flutter/clerk_flutter.dart";
 import "../../config/clerk_config.dart";
-import "../../services/oauth_service.dart";
 import "../../services/abha_service.dart";
+import "../../services/oauth_service.dart";
 import "../../theme/app_theme.dart";
 
 /// Patient Login Screen
@@ -57,10 +57,44 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _handleAbhaSignIn(BuildContext context) async {
+    setState(() {
+      _isAbhaSigningIn = true;
+      _errorMessage = null;
+    });
+
+    final authState = ClerkAuth.of(context);
+
+    await AbhaService.signInWithAbha(
+      context,
+      authState,
+      onError: (err) {
+        if (mounted) {
+          setState(() {
+            _errorMessage = err;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(err),
+              backgroundColor: AppTheme.errorRed,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
+    );
+
+    if (mounted) {
+      setState(() {
+        _isAbhaSigningIn = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.bgPage,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

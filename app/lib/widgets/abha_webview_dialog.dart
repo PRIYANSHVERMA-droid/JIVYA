@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../config/abha_config.dart';
 import '../theme/app_theme.dart';
@@ -172,8 +174,27 @@ class _AbhaWebViewDialogState extends State<AbhaWebViewDialog> {
                   ),
                 ),
               )
-            : WebViewWidget(controller: _controller),
+            : _buildWebView(),
       ),
     );
+  }
+
+  /// On some Android devices/WebView builds, heavy JS-driven content (like
+  /// the Eka Care ABHA widget) can repaint to a solid black frame after a
+  /// navigation such as OTP submission when using the default
+  /// SurfaceTexture-based WebView rendering. Hybrid composition renders the
+  /// WebView as a regular platform view instead, which avoids that black
+  /// screen at a small performance cost.
+  Widget _buildWebView() {
+    final platform = _controller.platform;
+    if (Platform.isAndroid && platform is AndroidWebViewController) {
+      return WebViewWidget.fromPlatformCreationParams(
+        params: AndroidWebViewWidgetCreationParams(
+          controller: platform,
+          displayWithHybridComposition: true,
+        ),
+      );
+    }
+    return WebViewWidget(controller: _controller);
   }
 }

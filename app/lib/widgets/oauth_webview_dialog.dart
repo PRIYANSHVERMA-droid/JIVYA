@@ -1,5 +1,8 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:io';
+
+import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../theme/app_theme.dart';
 
 /// Modal WebView Dialog to handle OAuth SSO authentication (e.g. Google Sign-In)
@@ -175,8 +178,27 @@ class _OAuthWebViewDialogState extends State<OAuthWebViewDialog> {
                   ),
                 ),
               )
-            : WebViewWidget(controller: _controller),
+            : _buildWebView(),
       ),
     );
+  }
+
+  /// On some Android devices/WebView builds, a solid black frame can be
+  /// rendered instead of page content (particularly right after a
+  /// navigation/redirect, e.g. following an OTP/SSO submission) when using
+  /// the default SurfaceTexture-based WebView rendering. Hybrid composition
+  /// renders the WebView as a regular platform view instead, avoiding that
+  /// black screen at a small performance cost.
+  Widget _buildWebView() {
+    final platform = _controller.platform;
+    if (Platform.isAndroid && platform is AndroidWebViewController) {
+      return WebViewWidget.fromPlatformCreationParams(
+        params: AndroidWebViewWidgetCreationParams(
+          controller: platform,
+          displayWithHybridComposition: true,
+        ),
+      );
+    }
+    return WebViewWidget(controller: _controller);
   }
 }

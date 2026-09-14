@@ -3,14 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// JIVYYA Unified Healthcare Design System Tokens for Flutter
 class AppTheme {
-  // Brand Colors
-  static const Color primarySky = Color(0xFF0284C7);
-  static const Color primaryDark = Color(0xFF0369A1);
-  static const Color primaryLight = Color(0xFFE0F2FE);
+  // Website-aligned JIVYYA atmosphere: warm ivory, deep petrol, and teal.
+  static const Color primarySky = Color(0xFF14A99D);
+  static const Color primaryDark = Color(0xFF0B302C);
+  static const Color primaryLight = Color(0xFFEDF8F6);
 
   // Clinical Colors
-  static const Color clinicalTeal = Color(0xFF0F766E);
-  static const Color clinicalLight = Color(0xFFCCFBF1);
+  static const Color clinicalTeal = Color(0xFF103733);
+  static const Color clinicalLight = Color(0xFFD6EFEB);
 
   // Role Badge Colors
   static const Color doctorBlue = Color(0xFF2563EB);
@@ -24,11 +24,11 @@ class AppTheme {
   static const Color infoBlue = Color(0xFF0284C7);
 
   // Neutrals
-  static const Color bgPage = Color(0xFFF8FAFC);
+  static const Color bgPage = Color(0xFFF5F1E8);
   static const Color bgSurface = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF64748B);
-  static const Color borderLight = Color(0xFFE2E8F0);
+  static const Color textPrimary = Color(0xFF111715);
+  static const Color textSecondary = Color(0xFF53615D);
+  static const Color borderLight = Color(0xFFDDE3DF);
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -57,7 +57,7 @@ class AppTheme {
         color: bgSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: borderLight, width: 1),
         ),
       ),
@@ -67,7 +67,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),

@@ -65,8 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          backgroundColor: Colors.white,
-          elevation: 2,
+          backgroundColor: AppTheme.bgSurface,
+          elevation: 0,
           indicatorColor: AppTheme.primaryLight,
           destinations: const [
             NavigationDestination(
@@ -136,6 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppTheme.bgPage,
       appBar: AppBar(
+        backgroundColor: AppTheme.bgSurface,
         titleSpacing: 20,
         title: Row(
           children: [

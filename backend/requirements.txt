@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
+python-dotenv
+httpx
+# Optional (OCR); server falls back to heuristics if unavailable
+# paddleocr
+# paddlepaddle

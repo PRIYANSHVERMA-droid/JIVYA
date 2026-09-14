@@ -2,7 +2,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-/// Configuration management for Jivyya REST & MongoDB API backend.
+/// Configuration management for the shared Jivyya website API.
 class ApiConfig {
   static String get baseUrl {
     // 1. Compiler define
