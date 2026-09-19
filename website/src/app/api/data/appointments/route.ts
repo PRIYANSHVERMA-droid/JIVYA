@@ -97,26 +97,37 @@ if (!globalThis._memoryAppointments) {
 }
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const patientId = searchParams.get("patientId");
-  const doctorId = searchParams.get("doctorId");
-  const status = searchParams.get("status");
+  try {
+    const { searchParams } = new URL(request.url);
+    const patientId = searchParams.get("patientId");
+    const doctorId = searchParams.get("doctorId");
+    const status = searchParams.get("status");
 
-  await seedInitialDataIfEmpty();
-  const query: Record<string, any> = {};
-  if (patientId) query.patientId = patientId;
-  if (doctorId) query.doctorId = doctorId;
-  if (status) query.status = status;
+    await seedInitialDataIfEmpty();
+    const query: Record<string, any> = {};
+    if (patientId) query.patientId = patientId;
+    if (doctorId) query.doctorId = doctorId;
+    if (status) query.status = status;
 
-  const db = await getDatabase();
-  const rawAppointments = await db
-    .collection<MongoAppointment>(COLLECTIONS.APPOINTMENTS)
-    .find(query)
-    .sort({ date: 1, time: 1 })
-    .toArray();
+    const db = await getDatabase();
+    const rawAppointments = await db
+      .collection<MongoAppointment>(COLLECTIONS.APPOINTMENTS)
+      .find(query)
+      .sort({ date: 1, time: 1 })
+      .toArray();
 
-  const appointments = rawAppointments.map(({ _id, ...rest }) => rest);
-  return NextResponse.json({ success: true, appointments });
+    const appointments = rawAppointments.map(({ _id, ...rest }) => rest);
+    return NextResponse.json({ success: true, appointments });
+  } catch (error: unknown) {
+    console.error("[Appointments GET Error]:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: "MongoDB is unavailable. Check MONGODB_URI, MONGODB_DB_NAME, and Atlas Network Access.",
+      },
+      { status: 503 }
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {
