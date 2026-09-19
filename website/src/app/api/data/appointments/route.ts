@@ -102,38 +102,20 @@ export async function GET(request: NextRequest) {
   const doctorId = searchParams.get("doctorId");
   const status = searchParams.get("status");
 
-  let appointments = [...(globalThis._memoryAppointments || [])];
+  await seedInitialDataIfEmpty();
+  const query: Record<string, any> = {};
+  if (patientId) query.patientId = patientId;
+  if (doctorId) query.doctorId = doctorId;
+  if (status) query.status = status;
 
-  try {
-    await seedInitialDataIfEmpty().catch(() => {});
-    const query: Record<string, any> = {};
-    if (patientId) query.patientId = patientId;
-    if (doctorId) query.doctorId = doctorId;
-    if (status) query.status = status;
+  const db = await getDatabase();
+  const rawAppointments = await db
+    .collection<MongoAppointment>(COLLECTIONS.APPOINTMENTS)
+    .find(query)
+    .sort({ date: 1, time: 1 })
+    .toArray();
 
-    const db = await getDatabase();
-    const rawAppointments = await db
-      .collection<MongoAppointment>(COLLECTIONS.APPOINTMENTS)
-      .find(query)
-      .sort({ date: 1, time: 1 })
-      .toArray();
-
-    if (rawAppointments && rawAppointments.length > 0) {
-      const dbApts = rawAppointments.map(({ _id, ...rest }) => rest);
-      const map = new Map<string, any>();
-      appointments.forEach((a) => map.set(a.id, a));
-      dbApts.forEach((a) => map.set(a.id, a));
-      appointments = Array.from(map.values());
-    }
-  } catch (error: any) {
-    console.warn("[Appointments GET] MongoDB unreachable, returning memory store:", error?.message || error);
-  }
-
-  // Filter if needed
-  if (patientId) appointments = appointments.filter((a) => a.patientId === patientId);
-  if (doctorId) appointments = appointments.filter((a) => a.doctorId === doctorId);
-  if (status) appointments = appointments.filter((a) => a.status === status);
-
+  const appointments = rawAppointments.map(({ _id, ...rest }) => rest);
   return NextResponse.json({ success: true, appointments });
 }
 
@@ -150,19 +132,8 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date(),
     };
 
-    // Always save to global in-memory store immediately
-    globalThis._memoryAppointments = [
-      newAppointment,
-      ...(globalThis._memoryAppointments || []).filter((a) => a.id !== newAppointment.id),
-    ];
-
-    // Try persisting to MongoDB in background
-    try {
-      const db = await getDatabase();
-      await db.collection(COLLECTIONS.APPOINTMENTS).insertOne(newAppointment);
-    } catch (dbErr: any) {
-      console.warn("[Appointments POST] MongoDB persist failed, preserved in-memory:", dbErr?.message || dbErr);
-    }
+    const db = await getDatabase();
+    await db.collection(COLLECTIONS.APPOINTMENTS).insertOne(newAppointment);
 
     return NextResponse.json({ success: true, appointment: newAppointment }, { status: 201 });
   } catch (error: any) {
@@ -180,23 +151,17 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Appointment ID required" }, { status: 400 });
     }
 
-    if (globalThis._memoryAppointments) {
-      globalThis._memoryAppointments = globalThis._memoryAppointments.map((a) =>
-        a.id === id ? { ...a, ...updates, updatedAt: new Date() } : a
-      );
+    const db = await getDatabase();
+    const updatedAt = new Date();
+    const result = await db.collection(COLLECTIONS.APPOINTMENTS).updateOne(
+      { id },
+      { $set: { ...updates, updatedAt } }
+    );
+    if (result.matchedCount === 0) {
+      return NextResponse.json({ success: false, error: "Appointment not found" }, { status: 404 });
     }
 
-    try {
-      const db = await getDatabase();
-      await db.collection(COLLECTIONS.APPOINTMENTS).updateOne(
-        { id },
-        { $set: { ...updates, updatedAt: new Date() } }
-      );
-    } catch {
-      // ignore
-    }
-
-    const updated = globalThis._memoryAppointments?.find((a) => a.id === id) || { id, ...updates };
+    const updated = await db.collection<MongoAppointment>(COLLECTIONS.APPOINTMENTS).findOne({ id });
     return NextResponse.json({ success: true, appointment: updated });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

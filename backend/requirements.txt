@@ -4,6 +4,7 @@ python-multipart
 pillow
 python-dotenv
 httpx
+motor
 # Optional (OCR); server falls back to heuristics if unavailable
 # paddleocr
 # paddlepaddle

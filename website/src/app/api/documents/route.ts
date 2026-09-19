@@ -89,16 +89,12 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date(),
     };
 
-    try {
-      const db = await getDatabase();
-      await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).updateOne(
-        { id: doc.id },
-        { $set: docRecord },
-        { upsert: true }
-      );
-    } catch (dbErr: any) {
-      console.warn("[Documents POST] MongoDB persist failed, continuing:", dbErr?.message || dbErr);
-    }
+    const db = await getDatabase();
+    await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).updateOne(
+      { id: doc.id },
+      { $set: docRecord },
+      { upsert: true }
+    );
 
     return NextResponse.json({ success: true, document: docRecord }, { status: 201 });
   } catch (error: any) {

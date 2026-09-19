@@ -1,9 +1,8 @@
 import { MongoClient, Db, GridFSBucket } from "mongodb";
 
-const DEFAULT_URI = "mongodb://localhost:27017/jivya";
 const DEFAULT_DB_NAME = "jivya";
 
-const uri = process.env.MONGODB_URI || DEFAULT_URI;
+const uri = process.env.MONGODB_URI?.trim();
 const dbName = process.env.MONGODB_DB_NAME || DEFAULT_DB_NAME;
 
 const options = {
@@ -12,36 +11,39 @@ const options = {
   connectTimeoutMS: 5000,
 };
 
-let client: MongoClient;
-let clientPromise: Promise<MongoClient>;
+let client: MongoClient | undefined;
+let clientPromise: Promise<MongoClient> | undefined;
 
 declare global {
   // eslint-disable-next-line no-var
   var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-if (process.env.NODE_ENV === "development") {
-  // In development mode, use a global variable so that the value
-  // is preserved across module reloads caused by HMR.
-  if (!global._mongoClientPromise) {
-    client = new MongoClient(uri, options);
-    global._mongoClientPromise = client.connect().catch((err) => {
-      console.warn("[MongoDB] Failed to connect to MongoDB in development:", err.message);
-      throw err;
-    });
+function getClientPromise(): Promise<MongoClient> {
+  if (!uri) {
+    throw new Error("MONGODB_URI is required. Configure MongoDB Atlas before starting the website.");
   }
-  clientPromise = global._mongoClientPromise;
-} else {
-  // In production mode, it's best to not use a global variable.
-  client = new MongoClient(uri, options);
-  clientPromise = client.connect();
+
+  if (process.env.NODE_ENV === "development") {
+    if (!global._mongoClientPromise) {
+      client = new MongoClient(uri, options);
+      global._mongoClientPromise = client.connect();
+    }
+    return global._mongoClientPromise;
+  }
+
+  if (!clientPromise) {
+    client = new MongoClient(uri, options);
+    clientPromise = client.connect();
+  }
+  return clientPromise;
 }
 
 /**
  * Returns the connected MongoClient instance
  */
 export async function getMongoClient(): Promise<MongoClient> {
-  return await clientPromise;
+  return await getClientPromise();
 }
 
 /**
