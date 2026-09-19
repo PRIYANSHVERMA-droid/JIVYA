@@ -12,6 +12,7 @@ export interface SendAssistantMessageRequest {
   language: string;
   action?: string;
   mode?: "general" | "recent_appointment" | "booking_assistant";
+  messages?: Array<{ role: string; content: string }>;
   context?: Record<string, any>;
   bookingDetails?: Record<string, any>;
 }

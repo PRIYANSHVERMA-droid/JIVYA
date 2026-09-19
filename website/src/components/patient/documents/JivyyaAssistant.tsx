@@ -347,6 +347,10 @@ export function JivyyaAssistant({
         language,
         action,
         mode: chatMode,
+        messages: messages.map((m) => ({
+          role: m.role,
+          content: m.content,
+        })),
         context: {
           ...patientContext,
           mode: chatMode,
@@ -356,22 +360,9 @@ export function JivyyaAssistant({
       setMessages((current) => [...current, result.message]);
       speak(result.message.content, result.message.id);
       setSelectedDocs([]);
-    } catch {
-      // Intelligent fallback using patient's real selected details
-      const fallbackReply = generateAssistantFallbackReply(
-        content.trim() || action || "",
-        patientContext,
-        chatMode
-      );
-      const fallbackMsg: AssistantMessage = {
-        id: `asst-${Date.now()}`,
-        role: "assistant",
-        content: fallbackReply,
-        createdAt: new Date().toISOString(),
-      };
-      setMessages((current) => [...current, fallbackMsg]);
-      speak(fallbackReply, fallbackMsg.id);
-      setSelectedDocs([]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "JIVYYA Intelligence is temporarily unavailable. Please try again.");
+      setFailedRequest({ content: content.trim() || action || "", action });
     } finally {
       setBusy(false);
     }

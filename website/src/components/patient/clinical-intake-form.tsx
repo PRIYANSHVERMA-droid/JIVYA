@@ -439,6 +439,10 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
           action: query,
           mode: "booking_assistant",
           bookingDetails: bookingPayload,
+          messages: assistantMessages.map((m) => ({
+            role: m.sender === "user" ? "user" : "assistant",
+            content: m.text,
+          })),
           context: {
             ...bookingPayload,
             mode: "booking_assistant",

@@ -10,56 +10,71 @@ import { AssistantMessage, AssistantSafetySignal } from "@/types/assistant";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://rounds-gone-treasury-initially.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://deserve-everything-beans-enb.trycloudflare.com";
 
-async function getExternalAssistantHeaders() {
-  const { getToken } = await auth().catch(() => ({ getToken: async () => null }));
-  const token = await getToken();
+interface ClinicalChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
 
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+interface ClinicalChatResponse {
+  response: string;
+  extracted_information?: {
+    entities: Array<{
+      id: string;
+      text: string;
+      label: string;
+      start: number;
+      end: number;
+      assertion: string;
+    }>;
+    relations: Array<{
+      subject: string;
+      relation: string;
+      object: string;
+    }>;
+  };
+  safety?: {
+    red_flag: boolean;
+    reason: string | null;
+    action_recommended: string | null;
   };
 }
 
-async function callExternalAssistantMessage(sessionId: string | undefined, patientId: string, message: string) {
+async function callExternalAssistantMessage(
+  messageText: string,
+  history: Array<{ role: string; content: string }> = []
+): Promise<ClinicalChatResponse> {
   const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
-  const origin = `${baseUrl.replace(/\/$/, "")}/`;
-  let activeSessionId = sessionId;
+  const origin = baseUrl.replace(/\/$/, "");
 
-  if (!activeSessionId) {
-    const startResponse = await fetch(new URL("/conversation/start", origin), {
-      method: "POST",
-      headers: await getExternalAssistantHeaders(),
-      body: JSON.stringify({ patient_id: patientId || "demo-patient" }),
-      cache: "no-store",
-    });
-    const startPayload = await startResponse.json().catch(() => null);
-    if (!startResponse.ok || !startPayload?.session_id) {
-      throw new Error(startPayload?.detail || startPayload?.error || "Assistant conversation could not be started");
-    }
-    activeSessionId = startPayload.session_id;
-  }
-
-  if (!activeSessionId) {
-    throw new Error("Assistant conversation could not be started");
-  }
-
-  const response = await fetch(
-    new URL(`/conversation/${encodeURIComponent(activeSessionId)}/message`, origin),
+  // Build conversation array for the model
+  const conversation: ClinicalChatMessage[] = [
+    ...history.slice(-10).map((m): ClinicalChatMessage => ({
+      role: (m.role === "patient" ? "user" : m.role) as "user" | "assistant",
+      content: String(m.content || "").trim(),
+    })),
     {
-      method: "POST",
-      headers: await getExternalAssistantHeaders(),
-      body: JSON.stringify({ message }),
-      cache: "no-store",
-    }
-  );
+      role: "user",
+      content: String(messageText).trim(),
+    },
+  ].filter((m): m is ClinicalChatMessage => m.content.length > 0);
+
+  const response = await fetch(`${origin}/api/clinical/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ conversation }),
+    cache: "no-store",
+  });
+
   const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(payload?.detail || payload?.error || "Assistant API unavailable");
+  if (!response.ok || !payload) {
+    throw new Error(payload?.detail || payload?.error || `Assistant model error (${response.status})`);
   }
 
-  return { ...payload, session_id: payload?.session_id || activeSessionId };
+  return payload;
 }
 
 function isExternalAssistantFailure(payload: any) {
@@ -261,7 +276,7 @@ export async function POST(request: NextRequest) {
   try {
     const { userId } = await auth().catch(() => ({ userId: null }));
     const body = await request.json();
-    const { content, action, message, context = {}, mode, bookingDetails } = body;
+    const { content, action, message, context = {}, mode, bookingDetails, messages: clientMessages } = body;
 
     const messageText = (content || message || action || "").trim();
     const patientId = body.patientId || userId || "pat-current";
@@ -272,53 +287,52 @@ export async function POST(request: NextRequest) {
     }
 
     let assistantReply: string | undefined;
+    let externalSafety: any = null;
+    let extractedInfo: any = null;
     let resolvedConversationId = conversationId || `conv_${Date.now()}`;
 
-    // Determine target mode
-    const effectiveMode: "booking_assistant" | "recent_appointment" | "general" =
-      mode || context.mode || (context.isBookingFlow ? "booking_assistant" : "general");
-
-    const effectiveBookingContext = bookingDetails || context.bookingDetails || context;
-
-    // In booking_assistant mode, strictly generate scoped booking response
-    if (effectiveMode === "booking_assistant") {
-      assistantReply = generateBookingAssistantReply(messageText, effectiveBookingContext);
-    } else {
-      // For general / recent appointment, attempt external model if available
+    // Collect prior conversation messages to maintain multi-turn context with the model
+    let priorMessages: Array<{ role: string; content: string }> = [];
+    if (Array.isArray(clientMessages) && clientMessages.length > 0) {
+      priorMessages = clientMessages.map((m: any) => ({
+        role: m.role === "patient" ? "user" : m.role,
+        content: m.content || m.text || "",
+      }));
+    } else if (conversationId) {
       try {
-        const externalResult = await callExternalAssistantMessage(
-          conversationId,
-          patientId,
-          messageText
-        );
-
-        if (externalResult && !isExternalAssistantFailure(externalResult)) {
-          if (externalResult.session_id) resolvedConversationId = externalResult.session_id;
-          if (typeof externalResult.assistant_message === "string" && externalResult.assistant_message.trim()) {
-            assistantReply = externalResult.assistant_message;
-          }
+        const db = await getDatabase();
+        const existing = await db
+          .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
+          .findOne({ id: conversationId });
+        if (existing && Array.isArray(existing.messages)) {
+          priorMessages = existing.messages.map((m) => ({
+            role: m.role === "patient" ? "user" : m.role,
+            content: m.content,
+          }));
         }
-      } catch (extError) {
-        console.warn("[External Assistant API unreachable, using contextual intelligence]:", extError);
+      } catch (dbReadErr) {
+        console.warn("[MongoDB read history error]:", dbReadErr);
       }
+    }
 
-      // If external model didn't reply, route to smart contextual generator
-      if (!assistantReply) {
-        const isAppointmentQuery =
-          effectiveMode === "recent_appointment" ||
-          messageText.toLowerCase().includes("appointment") ||
-          messageText.toLowerCase().includes("doctor") ||
-          messageText.toLowerCase().includes("token") ||
-          messageText.toLowerCase().includes("visit") ||
-          messageText.toLowerCase().includes("room 102") ||
-          messageText.toLowerCase().includes("dr. rajesh");
-
-        if (isAppointmentQuery && (context.doctorName || context.primaryConcern)) {
-          assistantReply = generateRecentAppointmentReply(messageText, context);
-        } else {
-          assistantReply = generateGeneralHealthReply(messageText, context);
-        }
+    // The external clinical model is the only source of assistant replies.
+    try {
+      const modelResult = await callExternalAssistantMessage(messageText, priorMessages);
+      if (modelResult && typeof modelResult.response === "string" && modelResult.response.trim()) {
+        assistantReply = modelResult.response.trim();
+        externalSafety = modelResult.safety;
+        extractedInfo = modelResult.extracted_information;
       }
+    } catch (extError) {
+      console.error("[External Assistant Model unreachable]:", extError);
+    }
+
+    // Never synthesize a hardcoded chat response when the model did not answer.
+    if (!assistantReply) {
+      return NextResponse.json(
+        { error: "JIVYYA Intelligence is temporarily unavailable. Please try again." },
+        { status: 503 }
+      );
     }
 
     const createdAt = new Date();
@@ -328,12 +342,25 @@ export async function POST(request: NextRequest) {
       content: messageText,
       createdAt: createdAt.toISOString(),
     };
+
+    const safetySignal =
+      externalSafety?.red_flag
+        ? {
+            title: "Clinical Safety Warning",
+            message:
+              externalSafety.reason ||
+              externalSafety.action_recommended ||
+              "Emergency symptoms detected. Immediate medical evaluation is recommended.",
+            actionLabel: "Urgent Medical Care Advised",
+          }
+        : detectSafetySignal(messageText);
+
     const assistantMessage: AssistantMessage = {
       id: `msg_${Date.now() + 1}`,
       role: "assistant",
       content: assistantReply,
       createdAt: new Date().toISOString(),
-      safetySignal: detectSafetySignal(messageText),
+      safetySignal,
     };
     let updatedSummary = `Pre-Consultation AI Chatbot Summary:\n• ${messageText}`;
 

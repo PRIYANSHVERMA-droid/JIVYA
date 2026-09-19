@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://rounds-gone-treasury-initially.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://deserve-everything-beans-enb.trycloudflare.com";
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;

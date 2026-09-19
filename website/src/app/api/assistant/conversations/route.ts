@@ -5,7 +5,7 @@ import { COLLECTIONS, MongoConversation } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://rounds-gone-treasury-initially.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://deserve-everything-beans-enb.trycloudflare.com";
 
 async function getExternalAssistantHeaders() {
   const { getToken } = await auth().catch(() => ({ getToken: async () => null }));

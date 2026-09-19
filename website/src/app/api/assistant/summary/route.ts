@@ -5,7 +5,7 @@ import { COLLECTIONS, MongoClinicalSummary, MongoConversation } from "@/lib/db/m
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://rounds-gone-treasury-initially.trycloudflare.com";
+const DEFAULT_ASSISTANT_API_BASE_URL = "https://deserve-everything-beans-enb.trycloudflare.com";
 
 async function getExternalAssistantHeaders() {
   const { getToken } = await auth().catch(() => ({ getToken: async () => null }));
@@ -17,21 +17,30 @@ async function getExternalAssistantHeaders() {
   };
 }
 
-async function fetchExternalSummary(sessionId: string) {
+async function fetchExternalSummary(conversationMessages: Array<{ role: string; content: string }>) {
   const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
-  const origin = `${baseUrl.replace(/\/$/, "")}/`;
+  const origin = baseUrl.replace(/\/$/, "");
 
   try {
-    const res = await fetch(new URL(`/conversation/${encodeURIComponent(sessionId)}/summary`, origin), {
-      method: "GET",
+    const conversation = conversationMessages.map((m) => ({
+      role: m.role === "patient" ? "user" : m.role,
+      content: m.content,
+    }));
+
+    const res = await fetch(`${origin}/api/clinical/analyze`, {
+      method: "POST",
       headers: await getExternalAssistantHeaders(),
+      body: JSON.stringify({ conversation }),
       cache: "no-store",
     });
 
     if (res.ok) {
       const payload = await res.json().catch(() => null);
-      if (payload && (payload.summary || payload.clinical_summary || payload.ai_summary)) {
-        return payload.summary || payload.clinical_summary || payload.ai_summary;
+      if (payload?.structured_summary?.doctor_facing_summary) {
+        return payload.structured_summary.doctor_facing_summary;
+      }
+      if (payload?.structured_summary) {
+        return JSON.stringify(payload.structured_summary);
       }
     }
   } catch (err) {
@@ -58,8 +67,15 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ success: true, summary: clean });
       }
 
-      // Check external assistant API
-      const externalSummary = await fetchExternalSummary(conversationId);
+      // Check conversation directly
+      const conv = await db
+        .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
+        .findOne({ id: conversationId });
+
+      // Check the external assistant API using the stored conversation.
+      const externalSummary = await fetchExternalSummary(
+        conv?.messages?.map((message) => ({ role: message.role, content: message.content })) || []
+      );
       if (externalSummary) {
         return NextResponse.json({
           success: true,
@@ -71,10 +87,6 @@ export async function GET(request: NextRequest) {
         });
       }
 
-      // Check conversation directly
-      const conv = await db
-        .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
-        .findOne({ id: conversationId });
       if (conv?.summary) {
         return NextResponse.json({ success: true, summary: { aiChatSummary: conv.summary } });
       }

@@ -68,12 +68,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const modelConversation = conversation.map((m: any) => ({
+      role: m.role === "patient" ? "user" : m.role,
+      content: m.text || m.content || "",
+    }));
+
     const response = await callModel6(
-      "/generate-summary",
+      "/api/clinical/analyze",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ conversation }),
+        body: JSON.stringify({ conversation: modelConversation }),
       },
       MODEL_6_TIMEOUT_MS
     );
@@ -87,7 +92,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (typeof payload?.summary !== "string" || !payload.summary.trim()) {
+    const summaryText =
+      payload?.structured_summary?.doctor_facing_summary ||
+      payload?.summary ||
+      (typeof payload?.structured_summary === "string" ? payload.structured_summary : null) ||
+      (payload?.extracted_information?.text ? `Clinical Summary: ${payload.extracted_information.text}` : null);
+
+    if (!summaryText) {
       console.error("[Clinical Summary API Invalid Response]:", payload);
       return NextResponse.json(
         { error: "Clinical summary service returned an invalid response." },
@@ -95,7 +106,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ summary: payload.summary });
+    return NextResponse.json({ summary: summaryText });
   } catch (error) {
     console.error("[Clinical Summary Request Error]:", error);
     const message = error instanceof Error && error.name === "AbortError"
