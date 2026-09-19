@@ -58,38 +58,82 @@ function generateAssistantFallbackReply(
     allergies: string;
     tokenNumber: number;
     appointmentSlot: string | null;
-  }
+  },
+  chatMode: "general" | "recent_appointment" = "general"
 ): string {
   const q = query.toLowerCase();
   const meds = context.medications && context.medications.toLowerCase() !== "none" ? context.medications : null;
   const conditions = context.chronicConditions.length > 0 && !context.chronicConditions.includes("None of the above") ? context.chronicConditions.join(", ") : null;
 
-  if (q.includes("question") || q.includes("ask") || q.includes("help me ask")) {
-    let specificTests = "ECG, routine blood work, or imaging";
-    if (context.doctorSpecialty.includes("Cardio")) specificTests = "12-lead ECG, Echocardiogram, Lipid profile, Cardiac enzymes";
-    else if (context.doctorSpecialty.includes("Neuro")) specificTests = "MRI Brain / Spine, EEG, Nerve Conduction Study";
-    else if (context.doctorSpecialty.includes("Pulmon") || context.doctorSpecialty.includes("Chest")) specificTests = "Chest X-Ray, Spirometry (PFT), Pulse Oximetry analysis";
-    else if (context.doctorSpecialty.includes("Ortho")) specificTests = "Digital X-Ray of the joint, Serum Calcium & Vitamin D3, MRI";
-    else if (context.doctorSpecialty.includes("Derma") || context.doctorSpecialty.includes("Skin")) specificTests = "Dermoscopy, Allergy patch panel, Skin biopsy";
-    else if (context.doctorSpecialty.includes("Pediatr")) specificTests = "Pediatric vitals review, CBC, CRP, Urine routine";
-    else if (context.doctorSpecialty.includes("Gastro")) specificTests = "Ultrasound Abdomen, LFT, Serum Amylase, Endoscopy review";
-    else specificTests = "Complete Blood Count, Fasting Blood Sugar, Renal/Liver panel";
+  const isAppointmentQuery =
+    chatMode === "recent_appointment" ||
+    q.includes("appointment") ||
+    q.includes("visit") ||
+    q.includes("doctor") ||
+    q.includes("token") ||
+    q.includes("dr.") ||
+    q.includes("rajesh") ||
+    q.includes("room 102");
 
-    return `Here are 3 high-impact clinical questions prepared for ${context.doctorName} regarding your ${context.primaryConcern}:\n1. "Given my ${context.primaryConcern.toLowerCase()} (${context.duration}), what is the most likely diagnosis or differential diagnosis?"\n2. "Are diagnostic tests (${specificTests}) indicated today before starting therapy?"\n3. "What lifestyle, diet, or medication precautions should I follow${meds ? ` with my current medications (${meds})` : ""}${conditions ? ` given my history of ${conditions}` : ""}?"`;
+  if (isAppointmentQuery) {
+    if (q.includes("question") || q.includes("ask") || q.includes("help me ask")) {
+      let specificTests = "ECG, routine blood work, or imaging";
+      if (context.doctorSpecialty.includes("Cardio")) specificTests = "12-lead ECG, Echocardiogram, Lipid profile, Cardiac enzymes";
+      else if (context.doctorSpecialty.includes("Neuro")) specificTests = "MRI Brain / Spine, EEG, Nerve Conduction Study";
+      else if (context.doctorSpecialty.includes("Pulmon") || context.doctorSpecialty.includes("Chest")) specificTests = "Chest X-Ray, Spirometry (PFT), Pulse Oximetry analysis";
+      else if (context.doctorSpecialty.includes("Ortho")) specificTests = "Digital X-Ray of the joint, Serum Calcium & Vitamin D3, MRI";
+      else if (context.doctorSpecialty.includes("Derma") || context.doctorSpecialty.includes("Skin")) specificTests = "Dermoscopy, Allergy patch panel, Skin biopsy";
+      else if (context.doctorSpecialty.includes("Pediatr")) specificTests = "Pediatric vitals review, CBC, CRP, Urine routine";
+      else if (context.doctorSpecialty.includes("Gastro")) specificTests = "Ultrasound Abdomen, LFT, Serum Amylase, Endoscopy review";
+      else specificTests = "Complete Blood Count, Fasting Blood Sugar, Renal/Liver panel";
+
+      return `Here are 3 high-impact clinical questions prepared for ${context.doctorName} regarding your ${context.primaryConcern}:\n1. "Given my ${context.primaryConcern.toLowerCase()} (${context.duration}), what is the most likely diagnosis or differential diagnosis?"\n2. "Are diagnostic tests (${specificTests}) indicated today before starting therapy?"\n3. "What lifestyle, diet, or medication precautions should I follow${meds ? ` with my current medications (${meds})` : ""}${conditions ? ` given my history of ${conditions}` : ""}?"`;
+    }
+    if (q.includes("prepare") || q.includes("appointment") || q.includes("visit") || q.includes("bring") || q.includes("document")) {
+      return `To prepare for your visit with ${context.doctorName} (${context.doctorSpecialty}):\n• Location: ${context.doctorLocation} (${context.doctorRoom})\n• Consultation Fee: ${context.doctorFee} (payable at OPD reception)\n• Documents to bring: Government ID / ABHA Health Card, past test reports/imaging, and daily medication strips${meds ? ` (${meds})` : ""}.\n• Arrival: Please report 10 minutes before your slot with Token #${context.tokenNumber}.`;
+    }
+    if (q.includes("symptom") || q.includes("summar") || q.includes("tell me my symptoms")) {
+      return `Here are your recorded clinical intake details:\n• Chief Concern: ${context.primaryConcern} (Duration: ${context.duration}, Severity: ${context.severityRating}/10)\n• Description: "${context.symptomDetails || 'Standard clinical intake'}"\n• Chronic History: ${conditions || "None declared"}\n• Daily Medications: ${meds || "None"}\n• Known Allergies: ${context.allergies || "None"}\n• Attending Clinician: ${context.doctorName} (${context.doctorSpecialty}, ${context.doctorRoom}).`;
+    }
+    if (q.includes("fast") || q.includes("diet") || q.includes("eat") || q.includes("food")) {
+      return `For standard consultations with ${context.doctorSpecialty}, regular light meals and water are fine. However, if ${context.doctorName} requests fasting blood sugar or lipid panels, you may be asked to maintain an 8-10 hour fast before blood collection at the hospital laboratory.`;
+    }
+    if (q.includes("fee") || q.includes("cost") || q.includes("pay") || q.includes("price")) {
+      return `The consultation fee for ${context.doctorName} is **${context.doctorFee}**.\n• Location: ${context.doctorLocation} (${context.doctorRoom})\n• Degree & Credentials: ${context.doctorDegree}\n• Payment can be made at the OPD counter via Cash, Card, or UPI.`;
+    }
+    return `Regarding your recent appointment with **${context.doctorName}** (${context.doctorRoom}, ${context.doctorSpecialty}):\n• Recorded Concern: ${context.primaryConcern} (${context.duration})\n• Queue Token: #${context.tokenNumber}\n• OPD Fee: ${context.doctorFee}\n\nYou can ask about doctor questions, visit preparation, documents to carry, or dietary precautions!`;
   }
-  if (q.includes("prepare") || q.includes("appointment") || q.includes("visit") || q.includes("bring") || q.includes("document")) {
-    return `To prepare for your visit with ${context.doctorName} (${context.doctorSpecialty}):\n• Location: ${context.doctorLocation} (${context.doctorRoom})\n• Consultation Fee: ${context.doctorFee} (payable at OPD reception)\n• Documents to bring: Government ID / ABHA Health Card, past test reports/imaging, and daily medication strips${meds ? ` (${meds})` : ""}.\n• Arrival: Please report 10 minutes before your slot with Token #${context.tokenNumber}.`;
+
+  // General conversational health queries
+  if (q.match(/^(hi|hello|hey|namaste|greetings|good morning|good afternoon|good evening)\b/)) {
+    return `Namaste ${context.patientName || "there"}! 👋 I am your JIVYYA AI Health Companion.\n\nI can assist you with:\n• Explaining symptoms, conditions, and medical terms\n• Wellness, diet, sleep, and lifestyle recommendations\n• Understanding your lab reports & prescriptions\n• Navigating your upcoming doctor consultations\n\nHow can I help you today?`;
   }
-  if (q.includes("symptom") || q.includes("summar") || q.includes("tell me my symptoms")) {
-    return `Here are your recorded clinical intake details:\n• Chief Concern: ${context.primaryConcern} (Duration: ${context.duration}, Severity: ${context.severityRating}/10)\n• Description: "${context.symptomDetails || 'Standard clinical intake'}"\n• Chronic History: ${conditions || "None declared"}\n• Daily Medications: ${meds || "None"}\n• Known Allergies: ${context.allergies || "None"}\n• Attending Clinician: ${context.doctorName} (${context.doctorSpecialty}, ${context.doctorRoom}).`;
+
+  if (q.includes("who are you") || q.includes("what can you do") || q.includes("help")) {
+    return `I am your personal JIVYYA Clinical AI Assistant. You can chat with me normally about symptoms, wellness tips, lab tests, and medical guidance. If you'd like to check details for your recent visit with ${context.doctorName}, you can also select "Recent Appointment" at the top!`;
   }
-  if (q.includes("fast") || q.includes("diet") || q.includes("eat") || q.includes("food")) {
-    return `For standard consultations with ${context.doctorSpecialty}, regular light meals and water are fine. However, if ${context.doctorName} requests fasting blood sugar or lipid panels, you may be asked to maintain an 8-10 hour fast before blood collection at the hospital laboratory.`;
+
+  if (q.includes("headache") || q.includes("migraine")) {
+    return `Headaches can be caused by tension, eye strain, dehydration, stress, or lack of sleep.\n\n• **Immediate Relief:** Rest in a calm, dimly lit room, stay well hydrated, and apply a gentle cool compress.\n• ⚠️ **When to seek urgent care:** If your headache is sudden, explosive, or accompanied by neck stiffness, high fever, or numbness.`;
   }
-  if (q.includes("fee") || q.includes("cost") || q.includes("pay") || q.includes("price")) {
-    return `The consultation fee for ${context.doctorName} is **${context.doctorFee}**.\n• Location: ${context.doctorLocation} (${context.doctorRoom})\n• Degree & Credentials: ${context.doctorDegree}\n• Payment can be made at the OPD counter via Cash, Card, or UPI.`;
+
+  if (q.includes("fever") || q.includes("temperature")) {
+    return `A fever is your body's immune reaction to fighting an infection.\n\n• Stay well hydrated with water, ORS, or warm soups.\n• Rest and keep your surroundings comfortably cool.\n• ⚠️ **Consult a doctor** if fever remains above 102°F, lasts longer than 3 days, or is accompanied by difficulty breathing or a stiff neck.`;
   }
-  return `Regarding "${query}": Your clinical notes for "${context.primaryConcern}" are linked to your ABHA profile and ready for ${context.doctorName} in ${context.doctorRoom} (${context.doctorLocation}). Please feel free to ask about appointment preparation, doctor questions, or dietary precautions!`;
+
+  if (q.includes("blood pressure") || q.includes("hypertension") || q.includes("bp")) {
+    return `Healthy blood pressure management includes:\n• Reducing excess dietary sodium (table salt, papads, pickles, processed foods)\n• Eating potassium-rich fruits and vegetables\n• Regular 30-minute daily walking or light exercise\n• Stress reduction and maintaining regular sleep patterns\n• Consistent medication adherence as prescribed by your doctor.`;
+  }
+
+  if (q.includes("diet") || q.includes("nutrition") || q.includes("food")) {
+    return `A balanced, wholesome diet is built on:\n• Ample vegetables and fiber-rich greens\n• Healthy proteins (lentils, paneer, eggs, pulses)\n• Complex carbohydrates (millets, oats, brown rice) in moderate portions\n• Drinking 2 to 2.5 liters of clean water daily\n• Limiting deep-fried snacks and refined sugar.`;
+  }
+
+  if (q.includes("report") || q.includes("lab") || q.includes("test")) {
+    return `You can upload medical documents or lab reports using the paperclip icon below. I can help summarize clinical parameters like Hemoglobin, WBC count, Blood Glucose, or Lipid panels!`;
+  }
+
+  return `I understand your query: "${query}". As your JIVYYA health assistant, I'm here to support your daily wellness and explain medical questions.\n\nFeel free to ask more details, or switch to "Recent Appointment" if you need specific guidance for your consultation with ${context.doctorName}!`;
 }
 
 const isAskableDoc = (document: PatientDocument) =>
@@ -111,6 +155,7 @@ export function JivyyaAssistant({
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const [open, setOpen] = React.useState(false);
+  const [chatMode, setChatMode] = React.useState<"general" | "recent_appointment">("general");
   const [messages, setMessages] = React.useState<AssistantMessage[]>([]);
   const [conversationId, setConversationId] = React.useState<string>();
   const [input, setInput] = React.useState("");
@@ -301,7 +346,11 @@ export function JivyyaAssistant({
         documentIds: selectedDocs.map((document) => document.id),
         language,
         action,
-        context: patientContext,
+        mode: chatMode,
+        context: {
+          ...patientContext,
+          mode: chatMode,
+        },
       });
       setConversationId(result.conversationId);
       setMessages((current) => [...current, result.message]);
@@ -311,7 +360,8 @@ export function JivyyaAssistant({
       // Intelligent fallback using patient's real selected details
       const fallbackReply = generateAssistantFallbackReply(
         content.trim() || action || "",
-        patientContext
+        patientContext,
+        chatMode
       );
       const fallbackMsg: AssistantMessage = {
         id: `asst-${Date.now()}`,
@@ -610,8 +660,78 @@ export function JivyyaAssistant({
         </div>
       </header>
 
-      {/* Active Visit Context Banner (Implies patient selected details) */}
-      {activeAppointment && (
+      {/* Mode Selector Tab Bar */}
+      <div className="shrink-0 flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] bg-slate-100/60 dark:bg-[#0d1613]/70 px-4 py-1.5 text-xs">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setChatMode("general")}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-medium transition cursor-pointer ${
+              chatMode === "general"
+                ? "bg-white dark:bg-[#1a2924] text-slate-900 dark:text-white shadow-sm border border-black/[0.06] dark:border-white/10 font-semibold"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#14a99d] dark:text-[#38c9ba]" />
+            <span>General Health Chat</span>
+          </button>
+
+          {activeAppointment && (
+            <button
+              type="button"
+              onClick={() => setChatMode("recent_appointment")}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-medium transition cursor-pointer ${
+                chatMode === "recent_appointment"
+                  ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/25 font-semibold"
+                  : "text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10"
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Recent Appointment</span>
+              <span className="text-[10px] opacity-80 font-mono">#{tokenNumber}</span>
+            </button>
+          )}
+        </div>
+
+        {chatMode === "recent_appointment" && (
+          <button
+            type="button"
+            onClick={() => setChatMode("general")}
+            className="text-[10px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer"
+          >
+            Back to General
+          </button>
+        )}
+      </div>
+
+      {/* Option banner to discuss recent appointment in General Mode */}
+      {chatMode === "general" && activeAppointment && (
+        <div className="mx-4 mt-2 p-2.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-transparent dark:from-[#132922] dark:to-transparent border border-emerald-500/20 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-1.5 rounded-xl bg-emerald-600 text-white shrink-0">
+              <Stethoscope className="w-3.5 h-3.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate">
+                Upcoming Visit: <span className="font-bold text-slate-900 dark:text-white">{doctorName}</span> ({doctorSpecialty}) &bull; Token #{tokenNumber}
+              </p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                Need questions to ask, what to bring, or fasting advice?
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setChatMode("recent_appointment")}
+            className="shrink-0 px-2.5 py-1 rounded-xl bg-white dark:bg-[#111a17] text-[11px] font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-[#19332a] transition cursor-pointer shadow-xs"
+          >
+            Discuss Visit &rarr;
+          </button>
+        </div>
+      )}
+
+      {/* Active Visit Context Banner in Recent Appointment Mode */}
+      {chatMode === "recent_appointment" && activeAppointment && (
         <div className="mx-4 mt-2 p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent dark:from-emerald-950/40 dark:to-transparent border border-emerald-500/20 flex items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <div className="p-1.5 rounded-xl bg-emerald-600 text-white shrink-0">
@@ -627,7 +747,7 @@ export function JivyyaAssistant({
             </div>
           </div>
           <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-white dark:bg-[#111a17] px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800 shrink-0">
-            Active Visit
+            Recent Visit Mode
           </span>
         </div>
       )}
@@ -640,31 +760,56 @@ export function JivyyaAssistant({
         {/* Welcome */}
         {messages.length === 0 && (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-[#14a99d]/25 dark:border-[#38c9ba]/20 bg-gradient-to-br from-[#14a99d]/10 via-[#14a99d]/5 to-transparent dark:from-[#17221f] dark:to-[#111a17] p-4 text-sm text-slate-800 dark:text-[#ecf3f0] shadow-sm space-y-2.5">
-              <div className="flex items-center justify-between">
-                <p className="font-bold text-slate-900 dark:text-white text-sm">
-                  Namaste {effectivePatientName}! 👋
+            {chatMode === "general" ? (
+              /* General Health Assistant Welcome */
+              <div className="rounded-2xl border border-[#14a99d]/25 dark:border-[#38c9ba]/20 bg-gradient-to-br from-[#14a99d]/10 via-[#14a99d]/5 to-transparent dark:from-[#17221f] dark:to-[#111a17] p-4 text-sm text-slate-800 dark:text-[#ecf3f0] shadow-sm space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-slate-900 dark:text-white text-sm">
+                    Namaste {effectivePatientName}! 👋
+                  </p>
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#14a99d]/15 text-[#0f766e] dark:text-[#38c9ba] font-mono">
+                    AI Health Companion
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  I&apos;m your personal JIVYYA clinical and health assistant. You can converse normally with me about any health questions, symptoms, dietary advice, or understanding medical reports.
                 </p>
+
                 {activeAppointment && (
+                  <div className="p-2.5 rounded-xl bg-white/80 dark:bg-[#111a17] border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span className="block text-[9px] uppercase font-bold text-emerald-700 dark:text-emerald-400">Scheduled Consultation</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200 text-[11px]">
+                        {doctorName} &bull; Token #{tokenNumber}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setChatMode("recent_appointment")}
+                      className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                    >
+                      Ask about appointment &rarr;
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* Recent Appointment Assistant Welcome */
+              <div className="rounded-2xl border border-emerald-500/25 dark:border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent dark:from-[#17221f] dark:to-[#111a17] p-4 text-sm text-slate-800 dark:text-[#ecf3f0] shadow-sm space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-slate-900 dark:text-white text-sm">
+                    Recent Appointment: {doctorName}
+                  </p>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">
                     Token #{tokenNumber}
                   </span>
-                )}
-              </div>
+                </div>
 
-              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                {activeAppointment ? (
-                  <>
-                    I have your clinical intake on file for <strong>{doctorName}</strong> ({doctorSpecialty}). You can ask me what questions to ask the doctor, visit preparation, or symptom review.
-                  </>
-                ) : (
-                  <>
-                    I&apos;m your personal JIVYYA clinical assistant. Ask me questions about symptoms, lab reports, or pre-visit preparations!
-                  </>
-                )}
-              </p>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  I have your clinical intake on file for <strong>{doctorName}</strong> ({doctorSpecialty}). Ask me what questions to ask the doctor, visit preparation, documents to carry, or symptom review.
+                </p>
 
-              {activeAppointment && (
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-500/20 text-[11px]">
                   <div className="p-2 rounded-xl bg-white/80 dark:bg-[#111a17] border border-emerald-100 dark:border-white/5">
                     <span className="block text-[9px] uppercase font-bold text-slate-400">Chief Concern</span>
@@ -679,45 +824,90 @@ export function JivyyaAssistant({
                     </span>
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div>
               <p className="mb-2.5 text-xs font-medium text-slate-500 dark:text-[#a0b0ab]">
-                Choose a topic to begin
+                {chatMode === "general" ? "Suggested health topics" : "Recent appointment questions"}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {[
-                  {
-                    label: `Questions for ${doctorName.split(",")[0]}`,
-                    icon: Stethoscope,
-                    action: `Help me ask ${doctorName.split(",")[0]}`,
-                  },
-                  {
-                    label: "Prepare for my visit",
-                    icon: Calendar,
-                    action: "Prepare for my appointment",
-                  },
-                  {
-                    label: "Review my symptoms & intake",
-                    icon: HeartPulse,
-                    action: "Tell me my symptoms",
-                  },
-                  {
-                    label: "Do I need to fast?",
-                    icon: Sparkles,
-                    action: "Do I need to fast before visit?",
-                  },
-                  {
-                    label: "Explain my medical reports",
-                    icon: FileText,
-                    action: "Explain my report",
-                  },
-                ].map((item) => (
+                {(chatMode === "general"
+                  ? [
+                      {
+                        label: "Common causes of headaches",
+                        icon: HeartPulse,
+                        action: "What are common reasons for mild headaches and when should I see a doctor?",
+                      },
+                      {
+                        label: "Tips for healthy blood pressure",
+                        icon: Sparkles,
+                        action: "What daily lifestyle habits help maintain healthy blood pressure?",
+                      },
+                      {
+                        label: "Healthy diet & nutrition advice",
+                        icon: Sparkles,
+                        action: "What is a balanced, healthy daily diet?",
+                      },
+                      {
+                        label: "Explain my medical reports",
+                        icon: FileText,
+                        action: "Explain my report",
+                      },
+                      ...(activeAppointment
+                        ? [
+                            {
+                              label: `Questions for ${doctorName.split(",")[0]}`,
+                              icon: Stethoscope,
+                              action: `Help me ask ${doctorName.split(",")[0]}`,
+                              onSelect: () => setChatMode("recent_appointment"),
+                            },
+                            {
+                              label: "Prepare for upcoming visit",
+                              icon: Calendar,
+                              action: "Prepare for my appointment",
+                              onSelect: () => setChatMode("recent_appointment"),
+                            },
+                          ]
+                        : []),
+                    ]
+                  : [
+                      {
+                        label: `Questions for ${doctorName.split(",")[0]}`,
+                        icon: Stethoscope,
+                        action: `Help me ask ${doctorName.split(",")[0]}`,
+                      },
+                      {
+                        label: "Prepare for my visit",
+                        icon: Calendar,
+                        action: "Prepare for my appointment",
+                      },
+                      {
+                        label: "Review my symptoms & intake",
+                        icon: HeartPulse,
+                        action: "Tell me my symptoms",
+                      },
+                      {
+                        label: "Do I need to fast?",
+                        icon: Sparkles,
+                        action: "Do I need to fast before visit?",
+                      },
+                      {
+                        label: "What documents should I bring?",
+                        icon: FileText,
+                        action: "What documents or reports should I bring?",
+                      },
+                    ]
+                ).map((item) => (
                   <button
                     key={item.label}
                     type="button"
-                    onClick={() => send(item.action, item.action)}
+                    onClick={() => {
+                      if ("onSelect" in item && typeof item.onSelect === "function") {
+                        item.onSelect();
+                      }
+                      send(item.action, item.action);
+                    }}
                     className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-black/[0.08] dark:border-white/[0.1] bg-white/80 dark:bg-[#17221f] px-3 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-[#ecf3f0] shadow-sm transition hover:border-[#14a99d]/40 dark:hover:border-[#38c9ba]/40 hover:bg-slate-50 dark:hover:bg-[#1d2b27] cursor-pointer"
                   >
                     <item.icon className="h-4 w-4 shrink-0 text-[#14a99d] dark:text-[#38c9ba]" />

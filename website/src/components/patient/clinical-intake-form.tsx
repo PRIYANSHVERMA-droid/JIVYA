@@ -406,6 +406,29 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
     if (!textToSend) setAssistantInput("");
     setIsAssistantTyping(true);
 
+    const bookingPayload = {
+      patientName,
+      primaryConcern: chosenConcern,
+      symptomDetails,
+      duration,
+      preferredDate,
+      preferredTime,
+      date: preferredDate,
+      time: preferredTime,
+      severityRating: 5,
+      doctorName: selectedDoctor.name,
+      specialty: selectedDoctor.specialty,
+      department: selectedDoctor.department,
+      fee: selectedDoctor.fee,
+      location: selectedDoctor.location,
+      roomNumber: selectedDoctor.roomNumber,
+      distance: selectedDoctor.distance,
+      degree: selectedDoctor.degree,
+      chronicConditions: selectedConditions,
+      medications,
+      allergies: selectedAllergies,
+    };
+
     try {
       const res = await fetch("/api/assistant/messages", {
         method: "POST",
@@ -414,23 +437,12 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
           content: query,
           message: query,
           action: query,
+          mode: "booking_assistant",
+          bookingDetails: bookingPayload,
           context: {
-            patientName,
-            primaryConcern: chosenConcern,
-            symptomDetails,
-            duration,
-            severityRating: 5,
-            doctorName: selectedDoctor.name,
-            specialty: selectedDoctor.specialty,
-            department: selectedDoctor.department,
-            fee: selectedDoctor.fee,
-            location: selectedDoctor.location,
-            roomNumber: selectedDoctor.roomNumber,
-            distance: selectedDoctor.distance,
-            degree: selectedDoctor.degree,
-            chronicConditions: selectedConditions,
-            medications,
-            allergies: selectedAllergies,
+            ...bookingPayload,
+            mode: "booking_assistant",
+            isBookingFlow: true,
           },
         }),
       });
@@ -458,7 +470,7 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
         throw new Error("Assistant response failed");
       }
     } catch {
-      // Resilient local intelligent clinical fallback
+      // Resilient local intelligent clinical fallback strictly scoped to this booking
       const fallbackReply = generateLocalClinicalResponse(query, chosenConcern, selectedDoctor);
       setAssistantMessages((prev) => [
         ...prev,
@@ -476,7 +488,9 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
 
   const generateLocalClinicalResponse = (query: string, concern: string, doctor: AvailableDoctor) => {
     const q = query.toLowerCase();
-    if (q.includes("question") || q.includes("ask")) {
+    const docLastName = doctor.name.split(" ").slice(-1)[0] || doctor.name;
+
+    if (q.includes("question") || q.includes("ask") || q.includes("help me ask")) {
       let diagnosticTests = "ECG, Blood panel, or X-ray";
       if (doctor.specialty.includes("Cardio")) diagnosticTests = "12-lead ECG, 2D Echocardiogram, Lipid profile, Cardiac enzymes";
       else if (doctor.specialty.includes("Neuro")) diagnosticTests = "Brain / Cervical MRI, EEG, Nerve Conduction Study";
@@ -487,21 +501,26 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
       else if (doctor.specialty.includes("Gastro")) diagnosticTests = "Ultrasound Abdomen, Liver Function Tests (LFT), Endoscopy review";
       else diagnosticTests = "Complete Blood Count (CBC), Blood Glucose, Metabolic / Organ Function panel";
 
-      return `Here are 3 high-impact questions to ask ${doctor.name} during your OPD consultation:\n1. "Based on my ${concern.toLowerCase()} lasting ${duration}, what is the most likely clinical diagnosis?"\n2. "Are diagnostic investigations (${diagnosticTests}) required today before prescribing therapy?"\n3. "What lifestyle, diet, or medication precautions should I begin immediately?"`;
+      return `Here are 3 clinically tailored questions to ask ${doctor.name} during your OPD consultation on ${preferredDate} at ${preferredTime}:\n\n1. "Based on my ${concern.toLowerCase()} lasting ${duration}, what is the primary diagnosis or differential diagnosis?"\n2. "Are diagnostic investigations (${diagnosticTests}) required today before prescribing therapy?"\n3. "What lifestyle, dietary, or medication precautions should I follow immediately?"`;
     }
-    if (q.includes("document") || q.includes("bring") || q.includes("carry")) {
-      return `Please carry to ${doctor.roomNumber} (${doctor.location}):\n• Your Government ID / Ayushman Bharat ABHA Health Card\n• Prior lab reports, imaging films, or discharge summaries from the last 6 months\n• Active prescription strips (${medications.trim() && medications.toLowerCase() !== "none" ? `noted: ${medications}` : "all current medications"})\n• Digital OPD Consultation Slip (generated at Stage 5).`;
+    if (q.includes("document") || q.includes("bring") || q.includes("carry") || q.includes("report")) {
+      return `Please carry to ${doctor.roomNumber} (${doctor.location}) for your visit with ${doctor.name}:\n• Your Government ID / Ayushman Bharat ABHA Health Card\n• Prior lab reports, imaging films, or prescription slips from the last 6 months\n• Active prescription medications (${medications.trim() && medications.toLowerCase() !== "none" ? `noted: ${medications}` : "all daily medications"})\n• Digital OPD Consultation Slip (which will be issued in the next step).`;
     }
-    if (q.includes("fast") || q.includes("diet") || q.includes("eat") || q.includes("food")) {
-      return `For your visit with ${doctor.name} (${doctor.specialty}), standard light meals and water are fine. However, if ${doctor.specialty} requests fasting blood sugar or lipid panels, you may be asked to maintain an 8-10 hour fast before blood collection at the hospital laboratory.`;
+    if (q.includes("fast") || q.includes("diet") || q.includes("eat") || q.includes("food") || q.includes("water") || q.includes("drink")) {
+      return `For your visit with ${doctor.name} (${doctor.specialty}):\n• Standard light meals and water are fine before your consultation.\n• If ${doctor.specialty} recommends fasting blood sugar, lipid profiles, or abdominal ultrasound, an 8-10 hour fast may be required at the laboratory following your doctor visit.\n• Continue taking your regular prescribed medications with water.`;
     }
-    if (q.includes("fee") || q.includes("cost") || q.includes("pay") || q.includes("price")) {
-      return `The consultation fee for ${doctor.name} is **${doctor.fee}**.\n• Location: **${doctor.location}** (${doctor.roomNumber}, ${doctor.distance})\n• Degree & Credentials: ${doctor.degree}\n• Payment can be settled at the OPD reception via Cash, Card, or UPI before entry.`;
+    if (q.includes("fee") || q.includes("cost") || q.includes("pay") || q.includes("price") || q.includes("money") || q.includes("charge")) {
+      return `The consultation fee for ${doctor.name} is **${doctor.fee}**.\n• Location: **${doctor.location}** (${doctor.roomNumber}, ${doctor.distance})\n• Degree & Credentials: ${doctor.degree}\n• Payment can be settled at the OPD reception via UPI, Debit/Credit Card, or Cash before entering ${doctor.roomNumber}.`;
     }
-    if (q.includes("symptom") || q.includes("summar")) {
-      return `Your selected clinical intake summary:\n• Chief Concern: ${concern} (Duration: ${duration})\n• Reported Details: "${symptomDetails || 'Standard clinical intake'}"\n• Chronic History: ${selectedConditions.join(", ") || "None declared"}\n• Daily Medications: ${medications || "None"}\n• Known Allergies: ${selectedAllergies.join(", ") || "None"}\n• Matched Physician: ${doctor.name} (${doctor.specialty}, ${doctor.roomNumber}).`;
+    if (q.includes("slot") || q.includes("time") || q.includes("date") || q.includes("when") || q.includes("room") || q.includes("where") || q.includes("location")) {
+      return `Appointment booking summary:\n• Doctor: ${doctor.name} (${doctor.specialty})\n• OPD Room: ${doctor.roomNumber}\n• Hospital Location: ${doctor.location} (${doctor.distance})\n• Scheduled Slot: ${preferredDate} at ${preferredTime}\n• Please report to the nursing station 10 minutes prior to your slot.`;
     }
-    return `Regarding "${query}": Your intake information for "${concern}" has been linked to your ABHA profile and is ready for ${doctor.name}'s review in ${doctor.roomNumber} (${doctor.location}). Please click "Confirm & Generate Appointment Receipt" to finalize your appointment.`;
+    if (q.includes("symptom") || q.includes("summar") || q.includes("intake") || q.includes("concern")) {
+      return `Clinical intake recorded for this appointment booking:\n• Chief Concern: ${concern} (Duration: ${duration})\n• Reported Symptoms: "${symptomDetails || 'Standard clinical intake'}"\n• Chronic History: ${selectedConditions.join(", ") || "None declared"}\n• Daily Medications: ${medications || "None"}\n• Known Allergies: ${selectedAllergies.join(", ") || "None"}\n• Matched Physician: ${doctor.name} (${doctor.specialty}, ${doctor.roomNumber}).`;
+    }
+
+    // Strict boundary enforcement: The bot introduced during booking only talks about the appointment being booked
+    return `I am your dedicated appointment booking assistant for your upcoming consultation with **${doctor.name}** (${doctor.specialty}) for **${concern}**.\n\nI can only assist with questions directly related to preparing for this appointment—such as:\n• What questions to ask Dr. ${docLastName}\n• Documents or lab reports to carry to ${doctor.roomNumber}\n• Fasting and dietary preparation\n• Consultation fee (${doctor.fee}) and payment methods\n• Schedule details for ${preferredDate} at ${preferredTime}\n\nHow can I help you prepare for this visit?`;
   };
 
   // Stage 4 to Stage 5: Confirm and Create Appointment Receipt
@@ -1383,13 +1402,13 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
               </div>
               <div>
                 <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  JIVYA Clinical AI Pre-Visit Assistant
-                  <span className="text-[9px] bg-emerald-500/30 text-emerald-300 px-1.5 py-0.2 rounded-full border border-emerald-400/20">
-                    Live
+                  Appointment Booking Assistant
+                  <span className="text-[9px] bg-emerald-500/30 text-emerald-300 px-1.5 py-0.2 rounded-full border border-emerald-400/20 font-mono">
+                    Booking Only
                   </span>
                 </h4>
                 <p className="text-[11px] text-slate-300">
-                  Ask clinical questions, review fasting guidelines, or prepare questions for {selectedDoctor.name}.
+                  Dedicated to your consultation with <strong>{selectedDoctor.name}</strong> ({selectedDoctor.roomNumber}) on {preferredDate} at {preferredTime}.
                 </p>
               </div>
             </div>
@@ -1436,7 +1455,7 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
             {isAssistantTyping && (
               <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 p-2">
                 <Bot className="w-4 h-4 text-emerald-600 animate-spin" />
-                <span>JIVYA Assistant is analyzing clinical guidance...</span>
+                <span>Appointment Booking Assistant is reviewing your visit details...</span>
               </div>
             )}
           </div>
@@ -1445,9 +1464,10 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
           <div className="flex flex-wrap gap-1.5">
             {[
               `Questions for ${selectedDoctor.name}`,
-              "What reports should I bring?",
-              "Do I need to fast?",
-              "Summarize my symptoms",
+              `What to bring to ${selectedDoctor.roomNumber}`,
+              `Fasting instructions for ${selectedDoctor.specialty}`,
+              `Consultation fee (${selectedDoctor.fee})`,
+              "Review my booking details",
             ].map((chip) => (
               <button
                 key={chip}
@@ -1461,30 +1481,35 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
           </div>
 
           {/* Input Box */}
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              placeholder={`Ask Jivya AI anything about your ${chosenConcern.toLowerCase()} or visit...`}
-              value={assistantInput}
-              onChange={(e) => setAssistantInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleSendAssistantMessage();
-                }
-              }}
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-[#ecf3f0] bg-white dark:bg-[#17221f] focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              disabled={!assistantInput.trim() || isAssistantTyping}
-              onClick={() => handleSendAssistantMessage()}
-              className="min-w-[40px] px-3"
-            >
-              <Send className="w-4 h-4" />
-            </Button>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                placeholder={`Ask about your visit with ${selectedDoctor.name}, fasting, what to bring, or fees...`}
+                value={assistantInput}
+                onChange={(e) => setAssistantInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSendAssistantMessage();
+                  }
+                }}
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-[#ecf3f0] bg-white dark:bg-[#17221f] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                disabled={!assistantInput.trim() || isAssistantTyping}
+                onClick={() => handleSendAssistantMessage()}
+                className="min-w-[40px] px-3"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+            <p className="text-[10px] text-slate-400 dark:text-slate-500 px-1">
+              * Dedicated booking assistant: Answers only questions regarding this consultation with {selectedDoctor.name}.
+            </p>
           </div>
 
           {/* Action Bar */}
