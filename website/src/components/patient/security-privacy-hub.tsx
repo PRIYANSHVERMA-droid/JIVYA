@@ -635,7 +635,7 @@ export function SecurityPrivacyHub({
 
           {/* Eka Care ABDM M3 Consent Widget Mount */}
           <EkaM3ConsentWidget
-            clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
+            clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || ""}
             env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
             role="mis"
             patientAbhaId={abhaAddress}

@@ -1,6 +1,6 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { getDatabase } from "@/lib/db/mongodb";
+import { getDatabase } from "@/lib/db/store";
 import { COLLECTIONS } from "@/lib/db/models";
 
 export async function POST(req: Request) {
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Update application in MongoDB hospital_applications collection
+    // Update application in hospital_applications collection
     try {
       const db = await getDatabase();
       await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).updateOne(
@@ -126,7 +126,7 @@ export async function POST(req: Request) {
         }
       );
 
-      // Also provision hospital tenant in MongoDB hospital_tenants
+      // Also provision hospital tenant in hospital_tenants
       await db.collection(COLLECTIONS.HOSPITAL_TENANTS).updateOne(
         { id: hospitalId },
         {
@@ -152,7 +152,7 @@ export async function POST(req: Request) {
         { upsert: true }
       );
     } catch (dbErr) {
-      console.warn("[MongoDB Approval Update Warning]:", dbErr);
+      console.warn("[Approval Update Warning]:", dbErr);
     }
 
     return NextResponse.json({
@@ -167,7 +167,7 @@ export async function POST(req: Request) {
       invitationId,
       invitationError,
       approvedAt,
-      message: `Hospital "${hospitalName}" approved. Tenant "${hospitalId}" provisioned in MongoDB with Clerk invitation dispatched to ${normalizedEmail}.`,
+      message: `Hospital "${hospitalName}" approved. Tenant "${hospitalId}" provisioned with Clerk invitation dispatched to ${normalizedEmail}.`,
     });
   } catch (error: any) {
     console.error("Error approving hospital application:", error);

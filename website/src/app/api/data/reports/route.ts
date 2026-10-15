@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabase } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoDiagnosticReport } from "@/lib/db/models";
+import { getDatabase } from "@/lib/db/store";
+import { COLLECTIONS, DiagnosticReportRecord } from "@/lib/db/models";
 import { seedInitialDataIfEmpty } from "@/lib/db/seed";
 
 export const dynamic = "force-dynamic";
@@ -17,16 +17,15 @@ export async function GET(request: NextRequest) {
     if (category) query.category = category;
 
     const db = await getDatabase();
-    const rawReports = await db
-      .collection<MongoDiagnosticReport>(COLLECTIONS.DIAGNOSTIC_REPORTS)
+    const reports = await db
+      .collection<DiagnosticReportRecord>(COLLECTIONS.DIAGNOSTIC_REPORTS)
       .find(query)
       .sort({ date: -1 })
       .toArray();
 
-    const reports = rawReports.map(({ _id, ...rest }) => rest);
     return NextResponse.json({ success: true, reports });
   } catch (error: any) {
-    console.error("[MongoDB Diagnostic Reports GET Error]:", error);
+    console.error("[Diagnostic Reports GET Error]:", error);
     return NextResponse.json({ success: false, error: error.message, reports: [] }, { status: 500 });
   }
 }
@@ -36,7 +35,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const db = await getDatabase();
 
-    const newReport: MongoDiagnosticReport = {
+    const newReport: DiagnosticReportRecord = {
       ...body,
       id: body.id || `rep-${Date.now()}`,
       date: body.date || new Date().toISOString().split("T")[0],
@@ -45,12 +44,11 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date(),
     };
 
-    await db.collection<MongoDiagnosticReport>(COLLECTIONS.DIAGNOSTIC_REPORTS).insertOne(newReport);
+    await db.collection<DiagnosticReportRecord>(COLLECTIONS.DIAGNOSTIC_REPORTS).insertOne(newReport);
 
-    const { _id, ...clean } = newReport;
-    return NextResponse.json({ success: true, report: clean }, { status: 201 });
+    return NextResponse.json({ success: true, report: newReport }, { status: 201 });
   } catch (error: any) {
-    console.error("[MongoDB Diagnostic Reports POST Error]:", error);
+    console.error("[Diagnostic Reports POST Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

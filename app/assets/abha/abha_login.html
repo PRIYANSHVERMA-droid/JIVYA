@@ -137,12 +137,17 @@
     // has loaded, with a config object that contains clientId / env / flow.
     window.initJivyyaAbha = function (config) {
       config = config || {};
-      var clientId = config.clientId || "EC_1789067028716";
+      var clientId = config.clientId || "";
       var env = config.env || "production";
       var flow = config.flow || "login";
 
       var slot = document.getElementById("abdm-slot");
       if (!slot) return;
+
+      if (!clientId) {
+        slot.innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444;font-family:sans-serif;">ABDM Client ID not configured. Please specify EKA_CLIENT_ID in your configuration.</div>';
+        return;
+      }
 
       if (slot.firstChild) slot.innerHTML = "";
       slot.appendChild(renderLoading());

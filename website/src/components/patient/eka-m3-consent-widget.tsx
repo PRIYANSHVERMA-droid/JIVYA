@@ -12,7 +12,7 @@ interface EkaM3ConsentWidgetProps {
 }
 
 export function EkaM3ConsentWidget({
-  clientId = "EC_1789067028716",
+  clientId = process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "",
   env = "sandbox",
   role = "mis",
   patientAbhaId = "",

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { HospitalApplication } from "@/types/healthcare";
-import { getDatabase } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoHospitalApplication } from "@/lib/db/models";
+import { getDatabase } from "@/lib/db/store";
+import { COLLECTIONS, HospitalApplicationRecord } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +39,7 @@ const LEGACY_IDS = new Set([
 ]);
 
 export async function GET() {
-  let mongoApps: HospitalApplication[] = [];
-  let mongoConnected = false;
+  let storedApps: HospitalApplication[] = [];
 
   try {
     const db = await getDatabase();
@@ -54,18 +53,17 @@ export async function GET() {
     }).catch(() => {});
 
     const rawApps = await db
-      .collection<MongoHospitalApplication>(COLLECTIONS.HOSPITAL_APPLICATIONS)
+      .collection<HospitalApplicationRecord>(COLLECTIONS.HOSPITAL_APPLICATIONS)
       .find({})
       .sort({ submittedAt: -1 })
       .toArray();
 
-    mongoApps = rawApps.map(({ _id, ...rest }) => rest as HospitalApplication);
-    mongoConnected = true;
+    storedApps = rawApps.map(({ _id, ...rest }: any) => rest as HospitalApplication);
   } catch (error: any) {
-    console.warn("[MongoDB Applications GET Failover to Server Memory]:", error?.message || error);
+    console.warn("[Hospital Applications GET]:", error?.message || error);
   }
 
-  // Combine server in-memory apps with MongoDB apps so nothing is ever lost
+  // Combine server in-memory apps with stored apps so nothing is ever lost
   const memoryApps = (global._inMemoryHospitalApps || []).filter(
     (item) => !LEGACY_IDS.has(item.id) && !LEGACY_IDS.has(item.referenceId)
   );
@@ -78,8 +76,8 @@ export async function GET() {
     if (key) mergedMap.set(key, app);
   }
 
-  // 2. MongoDB apps (override/enrich)
-  for (const app of mongoApps) {
+  // 2. Database apps (override/enrich)
+  for (const app of storedApps) {
     if (LEGACY_IDS.has(app.id) || LEGACY_IDS.has(app.referenceId)) continue;
     const key = app.referenceId || app.id;
     if (key) mergedMap.set(key, app);
@@ -92,7 +90,6 @@ export async function GET() {
   return NextResponse.json({
     success: true,
     applications,
-    mongoConnected,
   });
 }
 
@@ -191,10 +188,10 @@ export async function POST(req: Request) {
           submittedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
         };
 
-    // 1. ALWAYS store in server memory first
+    // 1. Store in server memory
     saveInMemory(newApplication);
 
-    // 2. Try to persist in MongoDB Atlas
+    // 2. Persist in database store
     try {
       const db = await getDatabase();
       await db.collection(COLLECTIONS.HOSPITAL_APPLICATIONS).updateOne(
@@ -211,7 +208,7 @@ export async function POST(req: Request) {
         { upsert: true }
       );
     } catch (dbError: any) {
-      console.warn("[MongoDB Application POST Failover - saved to server memory]:", dbError?.message || dbError);
+      console.warn("[Hospital Application POST store warning]:", dbError?.message || dbError);
     }
 
     return NextResponse.json({

@@ -39,7 +39,7 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
 
   const loadPrescriptions = React.useCallback(async () => {
     try {
-      // 1. Fetch remote prescriptions from MongoDB
+      // 1. Fetch remote prescriptions from server database
       let remoteRx: Prescription[] = [];
       try {
         const res = await fetch("/api/data/prescriptions");
@@ -87,8 +87,8 @@ export function PrescriptionsView({ patientName }: PrescriptionsViewProps) {
         if (!matchingRx) {
           const generatedRx: Prescription = {
             id: `rx-${apt.id}`,
-            patientId: apt.patientId || "pat-current",
-            doctorId: "doc-current",
+            patientId: apt.patientId || "",
+            doctorId: apt.doctorId || "",
             doctorName: apt.doctorName,
             date: apt.date || new Date().toISOString().split("T")[0],
             medications: [

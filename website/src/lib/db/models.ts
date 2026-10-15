@@ -1,4 +1,3 @@
-import { ObjectId } from "mongodb";
 import {
   PatientDocument,
   Appointment,
@@ -33,42 +32,39 @@ export const COLLECTIONS = {
 export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];
 
 /**
- * MongoDB Document representation for Stored Medical Document & Images
+ * Healthcare Document Record for Stored Medical Documents & Images
  */
-export interface MongoPatientDocument extends Omit<PatientDocument, "id"> {
-  _id?: ObjectId;
-  id: string; // Uniform string ID for API consistency (e.g. DOC-123456)
-  gridFsFileId: string; // ObjectId string referencing fs.files / GridFS bucket
+export interface PatientDocumentRecord extends Omit<PatientDocument, "id"> {
+  id: string; // Uniform string ID (e.g. DOC-123456)
+  gridFsFileId?: string; // Legacy file ID alias
+  fileId?: string;
   uploadedBy?: string; // Clerk user ID
   createdAt: Date;
   updatedAt: Date;
 }
 
 /**
- * MongoDB representation for Appointments
+ * Appointment Record
  */
-export interface MongoAppointment extends Omit<Appointment, "id"> {
-  _id?: ObjectId;
+export interface AppointmentRecord extends Omit<Appointment, "id"> {
   id: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 /**
- * MongoDB representation for Prescriptions
+ * Prescription Record
  */
-export interface MongoPrescription extends Omit<Prescription, "id"> {
-  _id?: ObjectId;
+export interface PrescriptionRecord extends Omit<Prescription, "id"> {
   id: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 /**
- * MongoDB representation for Medical Records
+ * Medical Record
  */
-export interface MongoMedicalRecord extends Omit<MedicalRecord, "id"> {
-  _id?: ObjectId;
+export interface MedicalRecordRecord extends Omit<MedicalRecord, "id"> {
   id: string;
   doctorSummary?: string;
   createdAt: Date;
@@ -76,20 +72,18 @@ export interface MongoMedicalRecord extends Omit<MedicalRecord, "id"> {
 }
 
 /**
- * MongoDB representation for Diagnostic Reports
+ * Diagnostic Report Record
  */
-export interface MongoDiagnosticReport extends Omit<DiagnosticReport, "id"> {
-  _id?: ObjectId;
+export interface DiagnosticReportRecord extends Omit<DiagnosticReport, "id"> {
   id: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 /**
- * MongoDB representation for Clinical Intake
+ * Clinical Intake Record
  */
-export interface MongoClinicalIntake extends Omit<ClinicalIntakeData, "intakeId"> {
-  _id?: ObjectId;
+export interface ClinicalIntakeRecord extends Omit<ClinicalIntakeData, "intakeId"> {
   intakeId: string;
   patientId: string;
   createdAt: Date;
@@ -97,10 +91,9 @@ export interface MongoClinicalIntake extends Omit<ClinicalIntakeData, "intakeId"
 }
 
 /**
- * MongoDB representation for Chatbot Conversations & Messages
+ * Chatbot Conversation Record
  */
-export interface MongoConversation {
-  _id?: ObjectId;
+export interface ConversationRecord {
   id: string; // Conversation ID (e.g. conv_12345)
   patientId: string;
   title?: string;
@@ -111,10 +104,9 @@ export interface MongoConversation {
 }
 
 /**
- * MongoDB representation for Clinical Summaries (Chatbot & Doctor)
+ * Clinical Summary Record (Chatbot & Doctor)
  */
-export interface MongoClinicalSummary {
-  _id?: ObjectId;
+export interface ClinicalSummaryRecord {
   id: string;
   patientId: string;
   appointmentId?: string;
@@ -134,10 +126,9 @@ export interface MongoClinicalSummary {
 }
 
 /**
- * MongoDB representation for Super Admin Hospital Applications
+ * Super Admin Hospital Application Record
  */
-export interface MongoHospitalApplication extends Omit<HospitalApplication, "id"> {
-  _id?: ObjectId;
+export interface HospitalApplicationRecord extends Omit<HospitalApplication, "id"> {
   id: string;
   createdAt: Date;
   updatedAt: Date;

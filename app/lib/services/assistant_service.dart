@@ -1,4 +1,4 @@
-// Assistant Service for JIVYYA AI Chatbot with MongoDB Persistence
+// Assistant Service for JIVYYA AI Chatbot with Server Persistence
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -36,7 +36,7 @@ class AssistantService extends ChangeNotifier {
     _currentConversation = conversation;
     notifyListeners();
 
-    // Async register conversation in MongoDB
+    // Async register conversation on server
     try {
       http.post(
         Uri.parse('${ApiConfig.baseUrl}/api/assistant/conversations'),
@@ -93,7 +93,7 @@ class AssistantService extends ChangeNotifier {
     try {
       ChatMessageModel? remoteResponse;
 
-      // 1. Send message to MongoDB assistant backend
+      // 1. Send message to assistant backend
       try {
         final res = await http.post(
           Uri.parse('${ApiConfig.baseUrl}/api/assistant/messages'),
@@ -180,7 +180,7 @@ class AssistantService extends ChangeNotifier {
     } else if (lowerMessage.contains('report') || lowerMessage.contains('lab') || lowerMessage.contains('test')) {
       response = 'Your diagnostic reports are saved in your digital health locker. You can upload new reports anytime, and I can explain the findings or summarize them for your doctor.';
     } else if (lowerMessage.contains('pain') || lowerMessage.contains('symptom') || lowerMessage.contains('hurt')) {
-      response = 'I have noted your symptoms and recorded them into your digital pre-consultation summary in MongoDB. How long have you experienced this, and how would you rate the severity on a scale of 1 to 10?';
+      response = 'I have noted your symptoms and recorded them into your digital pre-consultation summary. How long have you experienced this, and how would you rate the severity on a scale of 1 to 10?';
     } else {
       response = 'I am your JIVYYA Health Assistant. I can help explain your medical documents, prepare for upcoming appointments, and record clinical summaries for your doctor.';
     }

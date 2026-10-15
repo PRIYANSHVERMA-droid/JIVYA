@@ -5,9 +5,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 ///
 /// Values are obtained from .env or --dart-define for parity with `ClerkConfig`.
 class AbhaConfig {
-  /// Default Eka Care ABDM client id (from client-config.md).
-  static const String _defaultClientId = 'EC_1789067028716';
-
   /// Default ABDM environment (`production` for live patient login).
   static const String _defaultEnv = 'production';
 
@@ -19,7 +16,7 @@ class AbhaConfig {
     final fromDotEnv = dotenv.env['EKA_CLIENT_ID'];
     if (fromDotEnv != null && fromDotEnv.isNotEmpty) return fromDotEnv;
 
-    return _defaultClientId;
+    return '';
   }
 
   /// ABDM environment: `production` or `sandbox`.

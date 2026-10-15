@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
-import { getDatabase, getGridFSBucket } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoPatientDocument } from "@/lib/db/models";
+import { getDatabase, getFileStore } from "@/lib/db/store";
+import { COLLECTIONS, PatientDocumentRecord } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +11,7 @@ export async function GET(
   try {
     const { id } = await context.params;
     const db = await getDatabase();
-    const doc = await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).findOne({ id });
+    const doc = await db.collection<PatientDocumentRecord>(COLLECTIONS.DOCUMENTS).findOne({ id });
 
     if (!doc) {
       return NextResponse.json({ success: false, error: "Document not found" }, { status: 404 });
@@ -37,11 +36,12 @@ export async function GET(
         storageUrl: doc.storageUrl,
         thumbnailUrl: doc.thumbnailUrl,
         extractedData: doc.extractedData,
-        gridFsFileId: doc.gridFsFileId,
+        gridFsFileId: doc.gridFsFileId || doc.fileId,
+        fileId: doc.fileId || doc.gridFsFileId,
       },
     });
   } catch (error: any) {
-    console.error("[MongoDB Get Document Error]:", error);
+    console.error("[Get Document Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
@@ -53,21 +53,18 @@ export async function DELETE(
   try {
     const { id } = await context.params;
     const db = await getDatabase();
-    const bucket = await getGridFSBucket("medical_files");
 
-    const doc = await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).findOne({ id });
+    const doc = await db.collection<PatientDocumentRecord>(COLLECTIONS.DOCUMENTS).findOne({ id });
 
     if (!doc) {
       return NextResponse.json({ success: false, error: "Document not found" }, { status: 404 });
     }
 
-    // Delete file from GridFS if gridFsFileId exists
-    if (doc.gridFsFileId && ObjectId.isValid(doc.gridFsFileId)) {
-      try {
-        await bucket.delete(new ObjectId(doc.gridFsFileId));
-      } catch (gridFsErr) {
-        console.warn("[GridFS Delete Warning]:", gridFsErr);
-      }
+    // Delete stored file if it exists
+    const fileId = doc.gridFsFileId || doc.fileId || doc.id;
+    if (fileId) {
+      const fileStore = getFileStore();
+      await fileStore.deleteFile(fileId);
     }
 
     // Delete metadata document
@@ -75,7 +72,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true, message: "Document deleted successfully" });
   } catch (error: any) {
-    console.error("[MongoDB Delete Document Error]:", error);
+    console.error("[Delete Document Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
@@ -98,7 +95,7 @@ export async function PATCH(
     }
 
     const db = await getDatabase();
-    const result = await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).updateOne(
+    const result = await db.collection<PatientDocumentRecord>(COLLECTIONS.DOCUMENTS).updateOne(
       { id },
       { $set: updates }
     );
@@ -109,7 +106,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
-    console.error("[MongoDB Update Document Error]:", error);
+    console.error("[Update Document Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

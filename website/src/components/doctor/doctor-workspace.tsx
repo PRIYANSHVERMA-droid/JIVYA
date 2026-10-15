@@ -43,7 +43,7 @@ import {
 import { Appointment, PatientQueueItem, DiagnosticReport, Prescription, PatientDocument } from "@/types/healthcare";
 import { IntakeBriefModal } from "@/components/patient/intake-brief-modal";
 
-export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
+export function DoctorWorkspace({ doctorName, doctorId }: { doctorName: string; doctorId?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabFromUrl = searchParams.get("tab") || "overview";
@@ -125,7 +125,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
 
   const refreshAppointments = React.useCallback(async () => {
     try {
-      // 1. Fetch remote appointments from MongoDB database
+      // 1. Fetch remote appointments from database
       const res = await fetch("/api/data/appointments");
       let allApts: Appointment[] = [];
 
@@ -149,7 +149,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       allApts.sort((a, b) => (b.id > a.id ? 1 : -1));
       setAppointments(allApts);
 
-      // 2. Fetch AI summaries from MongoDB
+      // 2. Fetch AI summaries from database
       try {
         const sumRes = await fetch("/api/data/summaries");
         if (sumRes.ok) {
@@ -298,10 +298,11 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
   const handleCompleteConsultation = async () => {
     if (!selectedPatient) return;
 
-    const patientId = selectedAppointment?.patientId || selectedPatient.patientId || "pat-current";
+    const patientId = selectedAppointment?.patientId || selectedPatient.patientId || "";
     const appointmentId = selectedAppointment?.id || selectedPatient.appointmentId;
+    const resolvedDoctorId = doctorId || selectedAppointment?.doctorId || "";
 
-    // 1. Store Doctor's Clinical Summary in MongoDB
+    // 1. Store Doctor's Clinical Summary in database
     try {
       await fetch("/api/data/summaries", {
         method: "POST",
@@ -314,21 +315,21 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
           clinicalNotes,
           doctorSummary: clinicalNotes || `Diagnosis: ${diagnosis}. Consultation concluded by ${doctorName}.`,
           doctorName,
-          doctorId: "doc-current",
+          doctorId: resolvedDoctorId,
         }),
       });
     } catch (err) {
-      console.warn("[DoctorWorkspace] Failed to store doctor summary in MongoDB:", err);
+      console.warn("[DoctorWorkspace] Failed to store doctor summary in database:", err);
     }
 
-    // 2. Store Medical Record in MongoDB
+    // 2. Store Medical Record in database
     try {
       await fetch("/api/data/records", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patientId,
-          doctorId: "doc-current",
+          doctorId: resolvedDoctorId,
           doctorName,
           date: new Date().toISOString().split("T")[0],
           diagnosis: diagnosis || "Consultation Completed",
@@ -338,10 +339,10 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         }),
       });
     } catch (err) {
-      console.warn("[DoctorWorkspace] Failed to store medical record in MongoDB:", err);
+      console.warn("[DoctorWorkspace] Failed to store medical record in database:", err);
     }
 
-    // 3. Store Prescription in MongoDB & local storage (always issued on consultation completion)
+    // 3. Store Prescription in database & local storage (always issued on consultation completion)
     const effectiveMedications =
       rxList.length > 0
         ? rxList
@@ -362,7 +363,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       id: `rx-${Date.now()}`,
       appointmentId,
       patientId,
-      doctorId: "doc-current",
+      doctorId: resolvedDoctorId,
       doctorName: selectedAppointment?.doctorName || doctorName,
       date: new Date().toISOString().split("T")[0],
       medications: effectiveMedications,
@@ -383,7 +384,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         body: JSON.stringify(rxPayload),
       });
     } catch (err) {
-      console.warn("[DoctorWorkspace] Failed to store prescription in MongoDB:", err);
+      console.warn("[DoctorWorkspace] Failed to store prescription in database:", err);
     }
 
     if (typeof window !== "undefined") {
@@ -414,7 +415,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       uploadedAt: new Date().toISOString(),
       documentDate: rxPayload.date,
       patientId,
-      hospitalId: "hosp-001",
+      hospitalId: (selectedAppointment as any)?.hospitalId || undefined,
       storageUrl: "/dashboard/patient/prescriptions",
       extractedData: {
         documentTitle: `Prescription - ${effectiveDoctorName}`,
@@ -450,7 +451,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
         body: JSON.stringify(prescriptionDoc),
       });
     } catch (docErr) {
-      console.warn("[DoctorWorkspace] Failed to store prescription document in MongoDB:", docErr);
+      console.warn("[DoctorWorkspace] Failed to store prescription document in database:", docErr);
     }
 
     if (typeof window !== "undefined") {
@@ -458,7 +459,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
       window.dispatchEvent(new Event("storage"));
     }
 
-    // 4. Update appointment status in MongoDB & local storage
+    // 4. Update appointment status in database & local storage
     if (selectedAppointment) {
       const updatedApt: Appointment = {
         ...selectedAppointment,
@@ -490,7 +491,7 @@ export function DoctorWorkspace({ doctorName }: { doctorName: string }) {
           }),
         });
       } catch (err) {
-        console.warn("[DoctorWorkspace] Failed to update appointment status in MongoDB:", err);
+        console.warn("[DoctorWorkspace] Failed to update appointment status in database:", err);
       }
     }
 

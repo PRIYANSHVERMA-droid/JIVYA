@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Readable } from "stream";
-import { getDatabase, getGridFSBucket } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoPatientDocument } from "@/lib/db/models";
+import { auth } from "@clerk/nextjs/server";
+import { getDatabase, getFileStore } from "@/lib/db/store";
+import { COLLECTIONS, PatientDocumentRecord } from "@/lib/db/models";
 import { DocumentType, DocumentFileKind, ExtractedMedicalData } from "@/types/healthcare";
 
 export const dynamic = "force-dynamic";
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
 
-function generateExtractedData(fileName: string, kind: DocumentFileKind, type?: DocumentType): ExtractedMedicalData {
+function generateExtractedData(fileName: string, _kind: DocumentFileKind, type?: DocumentType): ExtractedMedicalData {
   const baseTitle = fileName.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
   const isPrescription = type === "prescription" || /rx|presc/i.test(fileName);
   const isLab = type === "lab_report" || type === "diagnostic_report" || /lab|blood|cbc|lipid/i.test(fileName);
@@ -29,11 +29,16 @@ function generateExtractedData(fileName: string, kind: DocumentFileKind, type?: 
 
 export async function POST(request: NextRequest) {
   try {
+    const { userId } = await auth().catch(() => ({ userId: null }));
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
-    const patientId = (formData.get("patientId") as string) || "pat-current";
+    const patientId = (formData.get("patientId") as string) || userId;
     const documentType = (formData.get("documentType") as DocumentType) || "other";
-    const hospitalId = (formData.get("hospitalId") as string) || "hosp-001";
+    const hospitalId = (formData.get("hospitalId") as string) || undefined;
+
+    if (!patientId) {
+      return NextResponse.json({ success: false, error: "Patient ID is required" }, { status: 400 });
+    }
 
     if (!file) {
       return NextResponse.json({ success: false, error: "No file provided" }, { status: 400 });
@@ -54,37 +59,24 @@ export async function POST(request: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Get MongoDB Database and GridFS Bucket
-    const db = await getDatabase();
-    const bucket = await getGridFSBucket("medical_files");
-
-    // Upload to GridFS via stream
-    const uploadStream = bucket.openUploadStream(file.name, {
-      metadata: {
-        contentType: mimeType,
-        patientId,
-        documentType,
-        hospitalId,
-        fileSize: file.size,
-        uploadedAt: new Date(),
-      },
+    // Save file buffer in memory file store
+    const fileId = `file_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    const fileStore = getFileStore();
+    await fileStore.saveFile(fileId, file.name, buffer, mimeType, {
+      patientId,
+      documentType,
+      hospitalId,
+      fileSize: file.size,
+      uploadedAt: new Date(),
     });
 
-    await new Promise<void>((resolve, reject) => {
-      const readable = Readable.from(buffer);
-      readable.pipe(uploadStream)
-        .on("finish", () => resolve())
-        .on("error", (err) => reject(err));
-    });
-
-    const gridFsFileId = uploadStream.id.toString();
     const docId = `DOC-${Date.now()}`;
-    const storageUrl = `/api/files/${gridFsFileId}`;
+    const storageUrl = `/api/files/${fileId}`;
     const thumbnailUrl = isImage ? storageUrl : undefined;
 
     const extractedData = generateExtractedData(file.name, kind, documentType);
 
-    const docRecord: MongoPatientDocument = {
+    const docRecord: PatientDocumentRecord = {
       id: docId,
       name: file.name,
       kind,
@@ -101,12 +93,14 @@ export async function POST(request: NextRequest) {
       storageUrl,
       thumbnailUrl,
       extractedData,
-      gridFsFileId,
+      gridFsFileId: fileId,
+      fileId,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).insertOne(docRecord);
+    const db = await getDatabase();
+    await db.collection<PatientDocumentRecord>(COLLECTIONS.DOCUMENTS).insertOne(docRecord);
 
     return NextResponse.json(
       {
@@ -129,16 +123,17 @@ export async function POST(request: NextRequest) {
           thumbnailUrl: docRecord.thumbnailUrl,
           extractedData: docRecord.extractedData,
           gridFsFileId: docRecord.gridFsFileId,
+          fileId: docRecord.fileId,
         },
       },
       { status: 201 }
     );
   } catch (error: any) {
-    console.error("[MongoDB Document Upload Error]:", error);
+    console.error("[Document Upload Error]:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to upload document to MongoDB GridFS",
+        error: error.message || "Failed to upload document",
       },
       { status: 500 }
     );

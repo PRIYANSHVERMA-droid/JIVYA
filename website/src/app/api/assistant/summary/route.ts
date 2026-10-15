@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { getDatabase } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoClinicalSummary, MongoConversation } from "@/lib/db/models";
-
-export const dynamic = "force-dynamic";
-
-const DEFAULT_ASSISTANT_API_BASE_URL = "https://deserve-everything-beans-enb.trycloudflare.com";
+import { getDatabase } from "@/lib/db/store";
+import { COLLECTIONS, ClinicalSummaryRecord, ConversationRecord } from "@/lib/db/models";
 
 async function getExternalAssistantHeaders() {
   const { getToken } = await auth().catch(() => ({ getToken: async () => null }));
@@ -18,7 +14,8 @@ async function getExternalAssistantHeaders() {
 }
 
 async function fetchExternalSummary(conversationMessages: Array<{ role: string; content: string }>) {
-  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
+  const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || "";
+  if (!baseUrl) return null;
   const origin = baseUrl.replace(/\/$/, "");
 
   try {
@@ -60,16 +57,15 @@ export async function GET(request: NextRequest) {
 
     if (conversationId) {
       const summary = await db
-        .collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES)
+        .collection<ClinicalSummaryRecord>(COLLECTIONS.CLINICAL_SUMMARIES)
         .findOne({ conversationId });
       if (summary) {
-        const { _id, ...clean } = summary;
-        return NextResponse.json({ success: true, summary: clean });
+        return NextResponse.json({ success: true, summary });
       }
 
       // Check conversation directly
       const conv = await db
-        .collection<MongoConversation>(COLLECTIONS.CONVERSATIONS)
+        .collection<ConversationRecord>(COLLECTIONS.CONVERSATIONS)
         .findOne({ id: conversationId });
 
       // Check the external assistant API using the stored conversation.
@@ -94,37 +90,51 @@ export async function GET(request: NextRequest) {
 
     if (patientId) {
       const summaries = await db
-        .collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES)
+        .collection<ClinicalSummaryRecord>(COLLECTIONS.CLINICAL_SUMMARIES)
         .find({ patientId })
         .sort({ updatedAt: -1 })
         .toArray();
-      return NextResponse.json({ success: true, summaries: summaries.map(({ _id, ...rest }) => rest) });
+      return NextResponse.json({ success: true, summaries });
     }
 
     return NextResponse.json({ success: false, error: "conversationId or patientId required" }, { status: 400 });
   } catch (error: any) {
-    console.error("[MongoDB Assistant Summary GET Error]:", error);
+    console.error("[Assistant Summary GET Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const { userId } = await auth().catch(() => ({ userId: null }));
     const body = await request.json();
     const { conversationId, patientId, text, messages, primaryConcern } = body;
-    const resolvedPatientId = patientId || "pat-current";
+    const resolvedPatientId = patientId || userId;
+    if (!resolvedPatientId) {
+      return NextResponse.json({ success: false, error: "Patient ID is required" }, { status: 400 });
+    }
     const resolvedConvId = conversationId || `conv_${Date.now()}`;
-
-    const baseUrl = process.env.JIVYYA_ASSISTANT_API_BASE_URL || DEFAULT_ASSISTANT_API_BASE_URL;
-    const origin = `${baseUrl.replace(/\/$/, "")}/`;
 
     let generatedSummary = text || "";
 
-    // 1. Attempt to generate via external Cloudflare AI endpoint if not provided
-    if (!generatedSummary && conversationId) {
-      const ext = await fetchExternalSummary(conversationId);
+    // 1. Attempt to generate via external AI endpoint if not provided
+    if (!generatedSummary && messages && Array.isArray(messages) && messages.length > 0) {
+      const ext = await fetchExternalSummary(messages);
       if (ext) {
         generatedSummary = typeof ext === "string" ? ext : JSON.stringify(ext);
+      }
+    }
+
+    if (!generatedSummary && conversationId) {
+      const db = await getDatabase();
+      const conv = await db
+        .collection<ConversationRecord>(COLLECTIONS.CONVERSATIONS)
+        .findOne({ id: conversationId });
+      if (conv?.messages && conv.messages.length > 0) {
+        const ext = await fetchExternalSummary(conv.messages);
+        if (ext) {
+          generatedSummary = typeof ext === "string" ? ext : JSON.stringify(ext);
+        }
       }
     }
 
@@ -136,7 +146,7 @@ export async function POST(request: NextRequest) {
       generatedSummary = "Clinical consultation summary automatically indexed.";
     }
 
-    const summaryRecord: MongoClinicalSummary = {
+    const summaryRecord: ClinicalSummaryRecord = {
       id: `cs-${resolvedConvId}`,
       patientId: resolvedPatientId,
       conversationId: resolvedConvId,
@@ -149,13 +159,13 @@ export async function POST(request: NextRequest) {
 
     try {
       const db = await getDatabase();
-      await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
+      await db.collection<ClinicalSummaryRecord>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
         { conversationId: resolvedConvId },
         { $set: summaryRecord },
         { upsert: true }
       );
     } catch (dbErr) {
-      console.warn("[MongoDB summary upsert error]:", dbErr);
+      console.warn("[Summary upsert error]:", dbErr);
     }
 
     return NextResponse.json({ success: true, summary: summaryRecord }, { status: 200 });

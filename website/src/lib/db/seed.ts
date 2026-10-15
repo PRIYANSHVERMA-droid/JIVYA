@@ -1,4 +1,4 @@
-import { getDatabase } from "./mongodb";
+import { getDatabase } from "./store";
 import { COLLECTIONS } from "./models";
 
 export async function seedInitialDataIfEmpty() {
@@ -6,98 +6,96 @@ export async function seedInitialDataIfEmpty() {
     const db = await getDatabase();
     const now = new Date();
 
-    // Keep a stable demo patient so all seeded clinical data has a real profile.
-    await db.collection(COLLECTIONS.PATIENTS).updateOne(
-      { id: "pat-current" },
-      {
-        $setOnInsert: {
-          id: "pat-current",
-          firstName: "Aarav",
-          lastName: "Mehta",
-          fullName: "Aarav Mehta",
-          dateOfBirth: "1993-04-18",
-          age: 32,
-          gender: "Male",
-          email: "aarav.mehta@example.com",
-          phone: "+91 98765 43210",
-          bloodGroup: "O+",
-          allergies: ["No known drug allergies"],
-          chronicConditions: ["Primary essential hypertension"],
-          emergencyContact: {
-            name: "Priya Mehta",
-            relationship: "Spouse",
-            phone: "+91 98765 43211",
-          },
-          hospitalId: "hosp-jivya-care",
-          createdAt: now,
-          updatedAt: now,
+    // 1. Patient profile
+    const patients = db.collection(COLLECTIONS.PATIENTS);
+    const existingPatient = await patients.findOne({ id: "pat-current" });
+    if (!existingPatient) {
+      await patients.insertOne({
+        id: "pat-current",
+        firstName: "Aarav",
+        lastName: "Mehta",
+        fullName: "Aarav Mehta",
+        dateOfBirth: "1993-04-18",
+        age: 32,
+        gender: "Male",
+        email: "aarav.mehta@example.com",
+        phone: "+91 98765 43210",
+        bloodGroup: "O+",
+        allergies: ["No known drug allergies"],
+        chronicConditions: ["Primary essential hypertension"],
+        emergencyContact: {
+          name: "Priya Mehta",
+          relationship: "Spouse",
+          phone: "+91 98765 43211",
         },
-      },
-      { upsert: true }
-    );
+        hospitalId: "hosp-jivya-care",
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
 
-    await db.collection(COLLECTIONS.HOSPITAL_TENANTS).updateOne(
-      { id: "hosp-jivya-care" },
-      {
-        $setOnInsert: {
-          id: "hosp-jivya-care",
-          code: "JIV-HOSP-0001",
-          name: "JIVYYA Care Hospital",
-          legalName: "JIVYYA Care Health Services Private Limited",
-          type: "Multi-specialty Hospital",
-          registrationNumber: "JIV-REG-2026-0001",
-          facility: {
-            address: "42 Health Avenue",
-            city: "Bengaluru",
-            state: "Karnataka",
-            pinCode: "560001",
-            country: "India",
-            bedsCount: 120,
-            consultationRoomsCount: 18,
-            hasEmergency247: true,
-            hasInpatient: true,
-            hasOutpatient: true,
-            hasDiagnostic: true,
-          },
-          departments: [
-            { id: "dept-cardiology", hospitalId: "hosp-jivya-care", name: "Cardiology", code: "CARD", status: "active" },
-            { id: "dept-medicine", hospitalId: "hosp-jivya-care", name: "General Medicine", code: "MED", status: "active" },
-            { id: "dept-pathology", hospitalId: "hosp-jivya-care", name: "Pathology", code: "PATH", status: "active" },
-          ],
-          operations: {
-            opdWorkingHours: "08:00 AM - 08:00 PM",
-            departmentTimings: "Monday - Saturday",
-            avgDailyPatientVolume: "250-300",
-            expectedDoctorCount: 35,
-            expectedStaffCount: 90,
-            hasDigitalCheckIn: true,
-            hasTokenQueue: true,
-            hasDocumentScanning: true,
-            hasAiHistory: true,
-            hasAbhaIntegration: true,
-          },
-          adminContact: {
-            fullName: "Neha Kapoor",
-            designation: "Hospital Administrator",
-            email: "admin@jivyyacare.example.com",
-            phone: "+91 98765 40000",
-          },
-          status: "active",
-          setupProgress: 100,
-          createdAt: now.toISOString(),
+    // 2. Hospital Tenant
+    const tenants = db.collection(COLLECTIONS.HOSPITAL_TENANTS);
+    const existingTenant = await tenants.findOne({ id: "hosp-jivya-care" });
+    if (!existingTenant) {
+      await tenants.insertOne({
+        id: "hosp-jivya-care",
+        code: "JIV-HOSP-0001",
+        name: "JIVYYA Care Hospital",
+        legalName: "JIVYYA Care Health Services Private Limited",
+        type: "Multi-specialty Hospital",
+        registrationNumber: "JIV-REG-2026-0001",
+        facility: {
+          address: "42 Health Avenue",
+          city: "Bengaluru",
+          state: "Karnataka",
+          pinCode: "560001",
+          country: "India",
+          bedsCount: 120,
+          consultationRoomsCount: 18,
+          hasEmergency247: true,
+          hasInpatient: true,
+          hasOutpatient: true,
+          hasDiagnostic: true,
         },
-      },
-      { upsert: true }
-    );
+        departments: [
+          { id: "dept-cardiology", hospitalId: "hosp-jivya-care", name: "Cardiology", code: "CARD", status: "active" },
+          { id: "dept-medicine", hospitalId: "hosp-jivya-care", name: "General Medicine", code: "MED", status: "active" },
+          { id: "dept-pathology", hospitalId: "hosp-jivya-care", name: "Pathology", code: "PATH", status: "active" },
+        ],
+        operations: {
+          opdWorkingHours: "08:00 AM - 08:00 PM",
+          departmentTimings: "Monday - Saturday",
+          avgDailyPatientVolume: "250-300",
+          expectedDoctorCount: 35,
+          expectedStaffCount: 90,
+          hasDigitalCheckIn: true,
+          hasTokenQueue: true,
+          hasDocumentScanning: true,
+          hasAiHistory: true,
+          hasAbhaIntegration: true,
+        },
+        adminContact: {
+          fullName: "Neha Kapoor",
+          designation: "Hospital Administrator",
+          email: "admin@jivyyacare.example.com",
+          phone: "+91 98765 40000",
+        },
+        status: "active",
+        setupProgress: 100,
+        createdAt: now.toISOString(),
+      });
+    }
 
-    // Check appointments
-    const appointmentsCount = await db.collection(COLLECTIONS.APPOINTMENTS).countDocuments();
+    // 3. Appointments
+    const appointments = db.collection(COLLECTIONS.APPOINTMENTS);
+    const appointmentsCount = await appointments.countDocuments();
     if (appointmentsCount === 0) {
-      await db.collection(COLLECTIONS.APPOINTMENTS).insertMany([
+      await appointments.insertMany([
         {
           id: "apt-101",
           patientId: "pat-current",
-          patientName: "Patient",
+          patientName: "Aarav Mehta",
           patientAge: 32,
           patientGender: "Male",
           doctorId: "doc-1",
@@ -116,7 +114,7 @@ export async function seedInitialDataIfEmpty() {
         {
           id: "apt-102",
           patientId: "pat-current",
-          patientName: "Patient",
+          patientName: "Aarav Mehta",
           patientAge: 32,
           patientGender: "Male",
           doctorId: "doc-2",
@@ -135,10 +133,11 @@ export async function seedInitialDataIfEmpty() {
       ]);
     }
 
-    // Check prescriptions
-    const prescriptionsCount = await db.collection(COLLECTIONS.PRESCRIPTIONS).countDocuments();
+    // 4. Prescriptions
+    const prescriptions = db.collection(COLLECTIONS.PRESCRIPTIONS);
+    const prescriptionsCount = await prescriptions.countDocuments();
     if (prescriptionsCount === 0) {
-      await db.collection(COLLECTIONS.PRESCRIPTIONS).insertMany([
+      await prescriptions.insertMany([
         {
           id: "RX-8492",
           patientId: "pat-current",
@@ -169,10 +168,11 @@ export async function seedInitialDataIfEmpty() {
       ]);
     }
 
-    // Check records
-    const recordsCount = await db.collection(COLLECTIONS.MEDICAL_RECORDS).countDocuments();
+    // 5. Medical Records
+    const records = db.collection(COLLECTIONS.MEDICAL_RECORDS);
+    const recordsCount = await records.countDocuments();
     if (recordsCount === 0) {
-      await db.collection(COLLECTIONS.MEDICAL_RECORDS).insertMany([
+      await records.insertMany([
         {
           id: "rec-501",
           patientId: "pat-current",
@@ -189,14 +189,15 @@ export async function seedInitialDataIfEmpty() {
       ]);
     }
 
-    // Check reports
-    const reportsCount = await db.collection(COLLECTIONS.DIAGNOSTIC_REPORTS).countDocuments();
+    // 6. Diagnostic Reports
+    const reports = db.collection(COLLECTIONS.DIAGNOSTIC_REPORTS);
+    const reportsCount = await reports.countDocuments();
     if (reportsCount === 0) {
-      await db.collection(COLLECTIONS.DIAGNOSTIC_REPORTS).insertMany([
+      await reports.insertMany([
         {
           id: "rep-201",
           patientId: "pat-current",
-          patientName: "Patient",
+          patientName: "Aarav Mehta",
           testName: "Complete Blood Count (CBC) & Lipid Profile",
           category: "Pathology",
           date: new Date().toISOString().split("T")[0],
@@ -216,6 +217,6 @@ export async function seedInitialDataIfEmpty() {
       ]);
     }
   } catch (error) {
-    console.warn("[MongoDB Seed] Skipping seed due to connection state:", error);
+    console.warn("[Data Seed] Skipping seed initialization:", error);
   }
 }

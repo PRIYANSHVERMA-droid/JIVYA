@@ -46,7 +46,7 @@ export function DocumentsView({ patientName }: DocumentsViewProps) {
       });
     };
 
-    // Asynchronously synchronize with MongoDB and sync prescriptions
+    // Asynchronously synchronize with server and sync prescriptions
     loadDocs();
 
     window.addEventListener("jivyya_document_created", loadDocs);

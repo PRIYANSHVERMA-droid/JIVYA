@@ -1,4 +1,4 @@
-﻿class AppointmentModel {
+class AppointmentModel {
   final String id;
   final String doctorName;
   final String doctorSpecialty;
@@ -93,5 +93,93 @@ class DiagnosticReportModel {
     required this.date,
     required this.status,
     required this.summary,
+  });
+}
+
+enum ConsultationStatus {
+  pendingReview,
+  clinicianVerified,
+  inProgress,
+}
+
+class ClinicalConsultationModel {
+  final String id;
+  final String title;
+  final String date;
+  final String time;
+  final ConsultationStatus status;
+  final String? doctorName;
+  final String? doctorDegree;
+  final String findingsSummary;
+  final int findingsCount;
+  final String? followUpDate;
+  final String? tag;
+  final bool isEncrypted;
+
+  const ClinicalConsultationModel({
+    required this.id,
+    required this.title,
+    required this.date,
+    required this.time,
+    required this.status,
+    this.doctorName,
+    this.doctorDegree,
+    required this.findingsSummary,
+    this.findingsCount = 0,
+    this.followUpDate,
+    this.tag,
+    this.isEncrypted = true,
+  });
+
+  bool get isPending => status == ConsultationStatus.pendingReview;
+  bool get isVerified => status == ConsultationStatus.clinicianVerified;
+}
+
+enum FindingStatus {
+  reported,
+  denied,
+  unclear,
+  notYetAsked,
+}
+
+class ClinicalFindingModel {
+  final String title;
+  final String ayushTerm;
+  final String attributes;
+  final FindingStatus status;
+  final int confidencePercentage;
+  final String? sourceMessageRef;
+  final String? probeNote;
+
+  const ClinicalFindingModel({
+    required this.title,
+    required this.ayushTerm,
+    required this.attributes,
+    required this.status,
+    required this.confidencePercentage,
+    this.sourceMessageRef,
+    this.probeNote,
+  });
+}
+
+class HealthTimelineItem {
+  final String id;
+  final String title;
+  final String date;
+  final String statusLabel;
+  final String description;
+  final String? doctorName;
+  final String? attachedPdf;
+  final String iconType;
+
+  const HealthTimelineItem({
+    required this.id,
+    required this.title,
+    required this.date,
+    required this.statusLabel,
+    required this.description,
+    this.doctorName,
+    this.attachedPdf,
+    required this.iconType,
   });
 }

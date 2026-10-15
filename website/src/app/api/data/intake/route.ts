@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabase } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoClinicalIntake } from "@/lib/db/models";
+import { auth } from "@clerk/nextjs/server";
+import { getDatabase } from "@/lib/db/store";
+import { COLLECTIONS, ClinicalIntakeRecord } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
@@ -15,40 +16,45 @@ export async function GET(request: NextRequest) {
     if (intakeId) query.intakeId = intakeId;
 
     const db = await getDatabase();
-    const rawIntakes = await db
-      .collection<MongoClinicalIntake>(COLLECTIONS.CLINICAL_INTAKES)
+    const intakes = await db
+      .collection<ClinicalIntakeRecord>(COLLECTIONS.CLINICAL_INTAKES)
       .find(query)
       .sort({ createdAt: -1 })
       .toArray();
 
-    const intakes = rawIntakes.map(({ _id, ...rest }) => rest);
     return NextResponse.json({ success: true, intakes });
   } catch (error: any) {
-    console.error("[MongoDB Clinical Intake GET Error]:", error);
+    console.error("[Clinical Intake GET Error]:", error);
     return NextResponse.json({ success: false, error: error.message, intakes: [] }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const { userId } = await auth().catch(() => ({ userId: null }));
     const body = await request.json();
+    const patientId = body.patientId || userId;
+
+    if (!patientId) {
+      return NextResponse.json({ success: false, error: "Patient ID is required" }, { status: 400 });
+    }
+
     const db = await getDatabase();
 
-    const newIntake: MongoClinicalIntake = {
+    const newIntake: ClinicalIntakeRecord = {
       ...body,
       intakeId: body.intakeId || `intake-${Date.now()}`,
       submittedAt: body.submittedAt || new Date().toISOString(),
-      patientId: body.patientId || "pat-current",
+      patientId,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    await db.collection<MongoClinicalIntake>(COLLECTIONS.CLINICAL_INTAKES).insertOne(newIntake);
+    await db.collection<ClinicalIntakeRecord>(COLLECTIONS.CLINICAL_INTAKES).insertOne(newIntake);
 
-    const { _id, ...clean } = newIntake;
-    return NextResponse.json({ success: true, intake: clean }, { status: 201 });
+    return NextResponse.json({ success: true, intake: newIntake }, { status: 201 });
   } catch (error: any) {
-    console.error("[MongoDB Clinical Intake POST Error]:", error);
+    console.error("[Clinical Intake POST Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

@@ -95,7 +95,8 @@ export function createQueuedFile(file: File, kind: "image" | "pdf", pageCount?: 
 export async function uploadMedicalDocument(
   file: File,
   documentType?: DocumentType,
-  onProgress?: (progress: UploadProgress) => void
+  onProgress?: (progress: UploadProgress) => void,
+  patientId?: string
 ): Promise<DocumentUploadResult> {
   const validation = await validateFile(file);
   if (!validation.valid) {
@@ -109,7 +110,7 @@ export async function uploadMedicalDocument(
     fileId: file.name,
     status: "uploading",
     progress: 20,
-    message: "Streaming file to MongoDB GridFS...",
+    message: "Uploading file to server...",
   });
 
   let newDoc: PatientDocument | undefined;
@@ -118,7 +119,7 @@ export async function uploadMedicalDocument(
     const formData = new FormData();
     formData.append("file", file);
     if (documentType) formData.append("documentType", documentType);
-    formData.append("patientId", "pat-current");
+    if (patientId) formData.append("patientId", patientId);
 
     const res = await fetch("/api/documents/upload", {
       method: "POST",
@@ -132,7 +133,7 @@ export async function uploadMedicalDocument(
       }
     }
   } catch (err) {
-    console.warn("[DocumentService] Direct MongoDB upload error, using local fallback:", err);
+    console.warn("[DocumentService] Direct server upload error, using local fallback:", err);
   }
 
   if (!newDoc) {
@@ -166,8 +167,8 @@ export async function uploadMedicalDocument(
       status: "ready_for_review",
       uploadedAt: new Date().toISOString(),
       documentDate: new Date().toISOString().split("T")[0],
-      patientId: "pat-current",
-      hospitalId: "hosp-001",
+      patientId: patientId || "",
+      hospitalId: undefined,
       storageUrl: effectiveStorageUrl,
       thumbnailUrl: effectiveThumbnailUrl,
       extractedData: generateBasicExtractedData(file.name, kind, documentType),
@@ -327,8 +328,8 @@ export function createPrescriptionPatientDocument(rx: Prescription): PatientDocu
     status: "processed",
     uploadedAt: new Date().toISOString(),
     documentDate: docDate,
-    patientId: rx.patientId || "pat-current",
-    hospitalId: "hosp-001",
+    patientId: rx.patientId || "",
+    hospitalId: (rx as any).hospitalId,
     storageUrl: "/dashboard/patient/prescriptions",
     extractedData: {
       documentTitle: `Prescription - ${rx.doctorName}`,
@@ -401,12 +402,13 @@ export function syncPrescriptionsToDocuments(): PatientDocument[] {
   }
 }
 
-export async function fetchPatientDocuments(patientId: string = "pat-current"): Promise<PatientDocument[]> {
+export async function fetchPatientDocuments(patientId?: string): Promise<PatientDocument[]> {
   // Sync any local prescriptions to documents first
   syncPrescriptionsToDocuments();
 
   try {
-    const res = await fetch(`/api/documents?patientId=${encodeURIComponent(patientId)}`);
+    const url = patientId ? `/api/documents?patientId=${encodeURIComponent(patientId)}` : "/api/documents";
+    const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
       if (data.success && Array.isArray(data.documents)) {
@@ -424,7 +426,7 @@ export async function fetchPatientDocuments(patientId: string = "pat-current"): 
       }
     }
   } catch (err) {
-    console.warn("[DocumentService] Failed to fetch documents from MongoDB API, using local storage:", err);
+    console.warn("[DocumentService] Failed to fetch documents from server API, using local storage:", err);
   }
   return getStoredPatientDocuments();
 }
@@ -452,7 +454,7 @@ export async function deleteDocument(id: string): Promise<void> {
   try {
     await fetch(`/api/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
   } catch (err) {
-    console.warn("[DocumentService] Failed to delete from MongoDB API:", err);
+    console.warn("[DocumentService] Failed to delete from server API:", err);
   }
   deleteStoredPatientDocument(id);
 }

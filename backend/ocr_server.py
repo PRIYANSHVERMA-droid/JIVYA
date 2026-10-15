@@ -15,29 +15,14 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from PIL import Image
-from gridfs.errors import NoFile
 from dotenv import load_dotenv
-from mongodb import MongoStore
 
 load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
-mongo = MongoStore()
-
-
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    await mongo.connect()
-    try:
-        yield
-    finally:
-        await mongo.close()
-
 
 app = FastAPI(
     title="JIVYYA Medical OCR Backend",
     description="FastAPI OCR service using PaddleOCR and Medical Information Structurer",
     version="1.0.0",
-    lifespan=lifespan,
 )
 
 # Enable CORS for Next.js frontend (localhost:3000)
@@ -314,7 +299,6 @@ def api_health():
     return {
         "status": "healthy",
         "service": "JIVYYA FastAPI backend",
-        "mongodb_connected": mongo.enabled,
         "features": [
             "abha_auth",
             "documents",
@@ -352,7 +336,7 @@ async def complete_abha_login(payload: Dict[str, Any] = Body(...)):
 
 @app.get("/api/documents")
 async def list_documents(patientId: str = "patient_current"):
-    docs = await mongo.list_documents(patientId) if mongo.enabled else patient_documents.get(patientId, [])
+    docs = patient_documents.get(patientId, [])
     return {
         "success": True,
         "patientId": patientId,
@@ -393,7 +377,6 @@ async def upload_document(file: UploadFile = File(...), patientId: str = Form("p
         "uploadedAt": metadata["uploadedAt"],
     }
     patient_documents.setdefault(patientId, []).insert(0, metadata)
-    await mongo.save_document(metadata, contents)
 
     return {
         "success": True,
@@ -403,8 +386,6 @@ async def upload_document(file: UploadFile = File(...), patientId: str = Form("p
 
 @app.delete("/api/documents/{document_id}")
 async def delete_document(document_id: str):
-    if mongo.enabled:
-        await mongo.delete_document(document_id)
     for patient_id, docs in list(patient_documents.items()):
         before = len(docs)
         patient_documents[patient_id] = [doc for doc in docs if doc.get("id") != document_id]
@@ -417,25 +398,6 @@ async def delete_document(document_id: str):
 
 @app.get("/api/files/{file_id}")
 async def stream_file(file_id: str):
-    if mongo.enabled:
-        try:
-            stream, file_info = await mongo.open_file(file_id)
-
-            async def chunks():
-                while True:
-                    chunk = await stream.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    yield chunk
-
-            return StreamingResponse(
-                chunks(),
-                media_type=file_info.get("metadata", {}).get("contentType", "application/octet-stream"),
-                headers={"Content-Disposition": f'inline; filename="{file_info["filename"]}"'},
-            )
-        except (NoFile, ValueError):
-            raise HTTPException(status_code=404, detail="File not found")
-
     item = uploaded_files.get(file_id)
     if item is None:
         raise HTTPException(status_code=404, detail="File not found")

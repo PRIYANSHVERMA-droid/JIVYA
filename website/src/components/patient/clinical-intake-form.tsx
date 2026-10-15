@@ -37,9 +37,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Appointment, ClinicalIntakeData } from "@/types/healthcare";
 import { saveStoredAppointment } from "@/data/mock";
+import { useUser } from "@clerk/nextjs";
 
 interface ClinicalIntakeFormProps {
   patientName: string;
+  patientId?: string;
   onCancel: () => void;
   onSuccess: (appointment: Appointment) => void;
 }
@@ -276,7 +278,8 @@ interface AssistantMsg {
   time: string;
 }
 
-export function ClinicalIntakeForm({ patientName, onCancel, onSuccess }: ClinicalIntakeFormProps) {
+export function ClinicalIntakeForm({ patientName, patientId, onCancel, onSuccess }: ClinicalIntakeFormProps) {
+  const { user } = useUser();
   const [step, setStep] = React.useState<number>(1);
   const totalSteps = 5;
 
@@ -585,7 +588,7 @@ Feel free to ask me anything about what questions to ask ${selectedDoctor.name},
 
     const newAppointment: Appointment = {
       id: `apt-${Date.now()}`,
-      patientId: "pat-current",
+      patientId: patientId || user?.id || "",
       patientName,
       patientAge: 32,
       patientGender: "Male",

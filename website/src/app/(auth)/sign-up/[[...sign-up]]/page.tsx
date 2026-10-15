@@ -137,7 +137,7 @@ function SignUpContent() {
               <div className="w-full flex justify-center transform origin-top scale-[0.82] sm:scale-[0.85] -mb-14 overflow-visible">
                 <EkaM1Widget
                   key={`eka-${resolvedTheme}`}
-                  clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "EC_1789067028716"}
+                  clientId={process.env.NEXT_PUBLIC_EKA_CLIENT_ID || ""}
                   env={process.env.NEXT_PUBLIC_EKA_ENV || "production"}
                   containerId="abdm-signup-slot"
                   onSuccessRedirect="/dashboard/patient"

@@ -1,4 +1,4 @@
-// Document Service for Medical Document Management with MongoDB Backend Integration
+// Document Service for Medical Document Management with Server API Integration
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -31,7 +31,7 @@ class DocumentService extends ChangeNotifier {
     return sorted.take(limit).toList();
   }
 
-  /// Synchronizes patient documents from MongoDB backend
+  /// Synchronizes patient documents from server backend
   Future<void> fetchDocuments(String patientId) async {
     _isLoading = true;
     _errorMessage = null;
@@ -63,7 +63,7 @@ class DocumentService extends ChangeNotifier {
     }
   }
 
-  /// Uploads image or document file to MongoDB GridFS backend via multipart request
+  /// Uploads image or document file to server backend via multipart request
   Future<void> uploadDocument({
     required String patientId,
     required File file,
@@ -83,7 +83,7 @@ class DocumentService extends ChangeNotifier {
 
       MedicalDocumentModel? remoteDoc;
 
-      // Attempt multipart upload to MongoDB GridFS
+      // Attempt multipart upload to server API
       try {
         final request = http.MultipartRequest(
           'POST',
@@ -111,12 +111,12 @@ class DocumentService extends ChangeNotifier {
           }
         }
       } catch (uploadErr) {
-        debugPrint('[DocumentService] MongoDB upload network error, falling back locally: $uploadErr');
+        debugPrint('[DocumentService] Upload network error, falling back locally: $uploadErr');
       }
 
       onProgress?.call(0.9);
 
-      // If remote upload succeeded, use the MongoDB document record
+      // If remote upload succeeded, use the server document record
       // Otherwise fall back to local presentation model
       final document = remoteDoc ??
           MedicalDocumentModel(
@@ -150,7 +150,7 @@ class DocumentService extends ChangeNotifier {
     }
   }
 
-  /// Deletes a document from MongoDB backend and local list
+  /// Deletes a document from server backend and local list
   Future<void> deleteDocument(String documentId) async {
     _documents.removeWhere((d) => d.id == documentId);
     notifyListeners();

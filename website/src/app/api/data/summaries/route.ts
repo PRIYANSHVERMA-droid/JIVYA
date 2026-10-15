@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabase } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoClinicalSummary } from "@/lib/db/models";
+import { auth } from "@clerk/nextjs/server";
+import { getDatabase } from "@/lib/db/store";
+import { COLLECTIONS, ClinicalSummaryRecord } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
@@ -17,28 +18,34 @@ export async function GET(request: NextRequest) {
     if (source) query.source = source;
 
     const db = await getDatabase();
-    const raw = await db
-      .collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES)
+    const summaries = await db
+      .collection<ClinicalSummaryRecord>(COLLECTIONS.CLINICAL_SUMMARIES)
       .find(query)
       .sort({ updatedAt: -1 })
       .toArray();
 
-    const summaries = raw.map(({ _id, ...rest }) => rest);
     return NextResponse.json({ success: true, summaries });
   } catch (error: any) {
-    console.error("[MongoDB Clinical Summaries GET Error]:", error);
+    console.error("[Clinical Summaries GET Error]:", error);
     return NextResponse.json({ success: false, error: error.message, summaries: [] }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const { userId } = await auth().catch(() => ({ userId: null }));
     const body = await request.json();
+    const patientId = body.patientId || userId;
+
+    if (!patientId) {
+      return NextResponse.json({ success: false, error: "Patient ID is required" }, { status: 400 });
+    }
+
     const db = await getDatabase();
 
-    const summaryRecord: MongoClinicalSummary = {
+    const summaryRecord: ClinicalSummaryRecord = {
       id: body.id || `sum-${Date.now()}`,
-      patientId: body.patientId || "pat-current",
+      patientId,
       appointmentId: body.appointmentId,
       conversationId: body.conversationId,
       source: body.source || "doctor",
@@ -56,19 +63,18 @@ export async function POST(request: NextRequest) {
     };
 
     if (body.appointmentId) {
-      await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
+      await db.collection<ClinicalSummaryRecord>(COLLECTIONS.CLINICAL_SUMMARIES).updateOne(
         { appointmentId: body.appointmentId },
         { $set: summaryRecord },
         { upsert: true }
       );
     } else {
-      await db.collection<MongoClinicalSummary>(COLLECTIONS.CLINICAL_SUMMARIES).insertOne(summaryRecord);
+      await db.collection<ClinicalSummaryRecord>(COLLECTIONS.CLINICAL_SUMMARIES).insertOne(summaryRecord);
     }
 
-    const { _id, ...clean } = summaryRecord as any;
-    return NextResponse.json({ success: true, summary: clean }, { status: 201 });
+    return NextResponse.json({ success: true, summary: summaryRecord }, { status: 201 });
   } catch (error: any) {
-    console.error("[MongoDB Clinical Summaries POST Error]:", error);
+    console.error("[Clinical Summaries POST Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

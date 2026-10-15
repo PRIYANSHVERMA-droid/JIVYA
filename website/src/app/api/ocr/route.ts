@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const OCR_BACKEND_URL = process.env.OCR_API_URL || "http://127.0.0.1:8000/ocr";
+const OCR_BACKEND_URL = process.env.OCR_API_URL;
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,32 +16,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-// 1. Try local FastAPI / PaddleOCR / Donut backend first if running
-    try {
-      const backendFormData = new FormData();
-      backendFormData.append("file", file);
+    // 1. Try dedicated FastAPI OCR backend if configured
+    if (OCR_BACKEND_URL) {
+      try {
+        const backendFormData = new FormData();
+        backendFormData.append("file", file);
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
 
-      const backendResponse = await fetch(OCR_BACKEND_URL, {
-        method: "POST",
-        body: backendFormData,
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (backendResponse.ok) {
-        const data = await backendResponse.json();
-        return NextResponse.json({
-          success: true,
-          source: "fastapi_ocr_model",
-          data,
+        const backendResponse = await fetch(OCR_BACKEND_URL, {
+          method: "POST",
+          body: backendFormData,
+          signal: controller.signal,
         });
+
+        clearTimeout(timeoutId);
+
+        if (backendResponse.ok) {
+          const data = await backendResponse.json();
+          return NextResponse.json({
+            success: true,
+            source: "fastapi_ocr_model",
+            data,
+          });
+        }
+      } catch {
+        // Configured server not available, fall through to Cloud AI Model
       }
-    } catch {
-      // Local server not available, fall through to Cloud AI Model
     }
 
     // 2. Try Google Gemini Vision AI model if API key is configured

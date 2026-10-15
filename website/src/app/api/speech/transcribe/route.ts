@@ -2,10 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_SPEECH_API_URL = "http://127.0.0.1:8000/api/speech/transcribe";
-
 export async function POST(request: NextRequest) {
   try {
+    const speechApiUrl = process.env.SPEECH_API_URL;
+    if (!speechApiUrl) {
+      return NextResponse.json(
+        { error: "Speech transcription service is not configured (missing SPEECH_API_URL)." },
+        { status: 503 }
+      );
+    }
+
     const formData = await request.formData();
     const audio = formData.get("file") || formData.get("audio");
 
@@ -16,10 +22,11 @@ export async function POST(request: NextRequest) {
     const upstreamFormData = new FormData();
     upstreamFormData.append("file", audio, audio.name || "voice-message.webm");
 
-    const response = await fetch(
-      process.env.SPEECH_API_URL || DEFAULT_SPEECH_API_URL,
-      { method: "POST", body: upstreamFormData, cache: "no-store" }
-    );
+    const response = await fetch(speechApiUrl, {
+      method: "POST",
+      body: upstreamFormData,
+      cache: "no-store",
+    });
     const payload = await response.json().catch(() => null);
 
     if (!response.ok) {

@@ -285,28 +285,30 @@ export async function processDocumentWithOCR(file: File): Promise<OCRProcessingR
     console.warn("[OCR Service] /api/ocr error, trying direct backend fallback:", proxyError);
   }
 
-  // Direct backend call attempt (http://127.0.0.1:8000/ocr)
-  try {
-    const directUrl = process.env.NEXT_PUBLIC_OCR_API_URL || "http://127.0.0.1:8000/ocr";
-    const directRes = await fetch(directUrl, {
-      method: "POST",
-      body: formData,
-    });
+  // Direct backend call attempt if NEXT_PUBLIC_OCR_API_URL is configured
+  const directUrl = process.env.NEXT_PUBLIC_OCR_API_URL;
+  if (directUrl) {
+    try {
+      const directRes = await fetch(directUrl, {
+        method: "POST",
+        body: formData,
+      });
 
-    if (directRes.ok) {
-      const rawData = await directRes.json();
-      const { structuredInfo, parameters } = normalizeOCRResponse(rawData);
-      return {
-        success: true,
-        structuredInfo,
-        parameters,
-        isSimulated: false,
-        source: "fastapi_direct",
-        rawJson: rawData,
-      };
+      if (directRes.ok) {
+        const rawData = await directRes.json();
+        const { structuredInfo, parameters } = normalizeOCRResponse(rawData);
+        return {
+          success: true,
+          structuredInfo,
+          parameters,
+          isSimulated: false,
+          source: "fastapi_direct",
+          rawJson: rawData,
+        };
+      }
+    } catch (directErr) {
+      console.warn("[OCR Service] Direct backend fetch failed:", directErr);
     }
-  } catch (directErr) {
-    console.warn("[OCR Service] Direct backend fetch failed:", directErr);
   }
 
   if (typeof window !== "undefined" && file.type.startsWith("image/")) {

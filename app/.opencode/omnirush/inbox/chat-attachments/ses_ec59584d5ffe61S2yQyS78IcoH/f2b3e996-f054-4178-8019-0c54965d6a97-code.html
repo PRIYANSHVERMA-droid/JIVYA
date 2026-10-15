@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#3c4a44", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#002116", "inverse-primary": "#89d6b7", "secondary-fixed": "#93f5d3", "error-container": "#ffdad6", "tertiary": "#3c4a45", "primary": "#00513c", "on-tertiary-fixed": "#111e1a", "on-background": "#121e19", "primary-fixed-dim": "#89d6b7", "tertiary-fixed": "#d6e6de", "on-secondary": "#ffffff", "primary-fixed": "#a4f2d2", "secondary": "#006b54", "surface-bright": "#effdf4", "primary-container": "#176b52", "on-tertiary": "#ffffff", "on-error-container": "#93000a", "on-primary": "#ffffff", "outline": "#6f7974", "error": "#ba1a1a", "outline-variant": "#bec9c2", "on-surface-variant": "#3f4944", "surface-container-high": "#ddebe3", "surface-container": "#e3f1e9", "on-surface": "#121e19", "inverse-surface": "#27332e", "on-secondary-container": "#007058", "tertiary-container": "#53625c", "on-tertiary-container": "#cdddd5", "on-error": "#ffffff", "on-primary-container": "#9be9c9", "on-primary-fixed-variant": "#00513c", "surface-dim": "#cfddd5", "on-secondary-fixed-variant": "#00513e", "on-secondary-fixed": "#002117", "surface-variant": "#d8e6de", "inverse-on-surface": "#e6f4ec", "surface-tint": "#176b52", "secondary-container": "#90f2d1", "surface": "#effdf4", "surface-container-low": "#e9f7ef", "background": "#effdf4", "secondary-fixed-dim": "#77d8b8", "surface-container-highest": "#d8e6de", "tertiary-fixed-dim": "#bacac3" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xxs": "0.25rem", "space-xxl": "2rem", "space-xl": "1.5rem", "margin": "1rem", "space-xs": "0.5rem", "space-lg": "1.25rem", "space-sm": "0.75rem", "space-md": "1rem", "gutter": "1rem" }, "fontFamily": { "label-md": ["Inter"], "body-md": ["Inter"], "body-lg": ["Inter"], "label-sm": ["Inter"], "body-sm": ["Inter"], "headline-sm": ["Inter"], "title-md": ["Inter"], "headline-lg": ["Inter"], "headline-md": ["Inter"], "label-lg": ["Inter"], "display": ["Inter"] }, "fontSize": { "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "600"}], "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}], "headline-lg": ["26px", {"lineHeight": "34px", "fontWeight": "600"}], "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "18px", "fontWeight": "500"}], "display": ["32px", {"lineHeight": "40px", "fontWeight": "700"}] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior-y:none;background-color:#effdf4;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] pt-safe"><div class="h-16 px-margin flex items-center justify-between gap-space-xs"><div class="flex items-center gap-space-xs"><button aria-label="Go Back" class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-primary active:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="jivyya logo.png" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Um4-xoWXmrMNV0vLGczEuxxebFwV4PVaj96-ein__Ag-g-vylG4cJQ98HnRgN-_LjXUWlyT9KNK3TR8PgTOmtjaP7iUgVgkCa5bbqEN64-yG0HlyekDjsnqzAXRSwG8133Spd3fJ4recJBYoy_aZ5675OlQNusIMHekae49PPZF21VZ-b5KUHLuTdfs41SH5ke_aPENdNKm_xp40R8LSBkXVfLs8SCPBdRW8C6VMntiIG-LCMf986jMBCTcdqFyoZH86iU6SsO"/><h1 class="font-title-md text-title-md text-on-surface truncate">Patient Intake Details</h1></div><div class="flex items-center gap-space-xs"><div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container/60"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-secondary-container font-semibold">Clinical</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 bg-surface"><div class="flex flex-col w-full pb-safe">
+<div class="px-margin pt-space-xs space-y-space-md">
+<!-- Provenance Banner & Regulatory Notice -->
+<section class="rounded-xl bg-amber-50/90 p-space-md shadow-sm">
+<div class="flex items-center justify-between gap-space-xs">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100/80">
+<span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-amber-900 tracking-wide uppercase">AI Draft • Awaiting Clinician Review</span>
+</div>
+<span class="material-symbols-outlined text-amber-700 text-[18px]">verified_user</span>
+</div>
+<p class="mt-space-xs font-body-sm text-body-sm text-amber-950/80 leading-relaxed">
+        AI-generated clinical draft. Findings are synthesized directly from verified patient intake dialogue using AYUSH ontology mapping. This is an assistive synthesis, not an autonomous diagnosis.
+      </p>
+</section>
+<!-- Consultation Provenance Metadata Card -->
+<section class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">folder_managed</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Session Identifier</span>
+<span class="font-title-md text-title-md text-on-surface">#JIV-2024-8842</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant">Taxonomy v2.4</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs mt-space-sm pt-space-xs">
+<div class="p-2 rounded-lg bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Recorded</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">26 Oct 2024, 10:32 AM</span>
+</div>
+<div class="p-2 rounded-lg bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Intake Modality</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Bilingual (EN / HI)</span>
+</div>
+</div>
+</section>
+<!-- Section 1: Chief Complaint (Apple Health Card Style) -->
+<section class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xxs">
+<span class="material-symbols-outlined text-primary text-[20px]">medical_services</span>
+<h2 class="font-title-md text-title-md text-on-surface">Primary Complaint</h2>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+          Reported
+        </span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low space-y-space-xxs">
+<p class="font-body-md text-body-md text-on-surface font-semibold">
+          Epigastric burning sensation with morning nausea
+        </p>
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="font-label-sm text-label-sm text-primary font-semibold">AYUSH: Amlapitta Pattern</span>
+<span class="text-outline">•</span>
+<span class="font-label-sm text-label-sm">Duration: 4 days</span>
+</div>
+</div>
+</section>
+<!-- Section 2: Clinical Findings & Evidence Ontology Trace -->
+<section class="space-y-space-xs">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-space-xxs">
+<span class="material-symbols-outlined text-primary text-[20px]">fact_check</span>
+<h2 class="font-title-md text-title-md text-on-surface">Verified Findings Matrix</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">6 Entities Identified</span>
+</div>
+<!-- Finding 1 -->
+<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs transition-all active:scale-[0.99]">
+<div class="flex items-start justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface">Epigastric Burning</span>
+<span class="font-label-sm text-label-sm text-primary px-1.5 py-0.5 rounded bg-surface-container">Daha</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Attributes: Nocturnal episodes, prominent post-prandial empty stomach exacerbation
+            </p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold shrink-0">
+            Reported
+          </span>
+</div>
+<div class="flex items-center justify-between pt-space-xxs">
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:text-primary-container" type="button">
+<span class="material-symbols-outlined text-[14px]">chat_bubble_outline</span>
+<span>Msg #3 [Jump to transcript]</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Confidence: 98%</span>
+</div>
+</article>
+<!-- Finding 2 -->
+<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs transition-all active:scale-[0.99]">
+<div class="flex items-start justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface">Sour Eructation &amp; Acid Regurgitation</span>
+<span class="font-label-sm text-label-sm text-primary px-1.5 py-0.5 rounded bg-surface-container">Amlodgara</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Frequency: 3 to 4 distinct episodes daily following meals
+            </p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold shrink-0">
+            Reported
+          </span>
+</div>
+<div class="flex items-center justify-between pt-space-xxs">
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:text-primary-container" type="button">
+<span class="material-symbols-outlined text-[14px]">chat_bubble_outline</span>
+<span>Msg #2 [Jump to transcript]</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Confidence: 96%</span>
+</div>
+</article>
+<!-- Finding 3 -->
+<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs transition-all active:scale-[0.99]">
+<div class="flex items-start justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface">Morning Nausea</span>
+<span class="font-label-sm text-label-sm text-primary px-1.5 py-0.5 rounded bg-surface-container">Hrillasa</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Intensity: Mild, subsides post hydration intake
+            </p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold shrink-0">
+            Reported
+          </span>
+</div>
+<div class="flex items-center justify-between pt-space-xxs">
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:text-primary-container" type="button">
+<span class="material-symbols-outlined text-[14px]">chat_bubble_outline</span>
+<span>Msg #6 [Jump to transcript]</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Confidence: 92%</span>
+</div>
+</article>
+<!-- Finding 4 -->
+<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs opacity-90 transition-all active:scale-[0.99]">
+<div class="flex items-start justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface">Dizziness &amp; Lightheadedness</span>
+<span class="font-label-sm text-label-sm text-tertiary px-1.5 py-0.5 rounded bg-surface-container">Bhrama</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Explicitly denied upon direct physician screening questionnaire
+            </p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold shrink-0">
+            Denied
+          </span>
+</div>
+<div class="flex items-center justify-between pt-space-xxs">
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:text-primary-container" type="button">
+<span class="material-symbols-outlined text-[14px]">chat_bubble_outline</span>
+<span>Msg #6 [Jump to transcript]</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Confidence: 99%</span>
+</div>
+</article>
+<!-- Finding 5 -->
+<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs transition-all active:scale-[0.99]">
+<div class="flex items-start justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface">Bowel Irregularity / Sluggish Evacuation</span>
+<span class="font-label-sm text-label-sm text-amber-800 px-1.5 py-0.5 rounded bg-amber-100/60">Vibandha</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Patient reported 'sometimes irregular' without qualifying stool consistency or exact frequency metrics.
+            </p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm text-label-sm font-semibold shrink-0">
+            Unclear
+          </span>
+</div>
+<div class="flex items-center justify-between pt-space-xxs">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-amber-800">
+<span class="material-symbols-outlined text-[14px]">help_outline</span>
+<span>Requires clinician probe</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Confidence: 64%</span>
+</div>
+</article>
+<!-- Finding 6 -->
+<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs transition-all active:scale-[0.99]">
+<div class="flex items-start justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface">Fever / Body Ache</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant px-1.5 py-0.5 rounded bg-surface-container">Jwara</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Omitted during automated intake; queued for primary care physician confirmation.
+            </p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold shrink-0">
+            Not Yet Asked
+          </span>
+</div>
+<div class="flex items-center justify-between pt-space-xxs">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Scheduled for clinician live intake</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">N/A</span>
+</div>
+</article>
+</section>
+<!-- Section 3: Associated AYUSH Attributes (Ahara & Vihara Context) -->
+<section class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center gap-space-xxs">
+<span class="material-symbols-outlined text-primary text-[20px]">spa</span>
+<h2 class="font-title-md text-title-md text-on-surface">Ahara &amp; Vihara Context</h2>
+</div>
+<div class="space-y-space-xs">
+<div class="flex items-start gap-space-xs p-space-sm rounded-lg bg-surface-container-low">
+<div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[16px]">local_fire_department</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Agni Evaluation</span>
+<p class="font-body-sm text-body-sm text-on-surface font-semibold mt-0.5">
+              Tikshnagni / Mandagni Imbalance Suspected
+            </p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Intense intermittent appetite coupled with sluggish post-meal digestion.
+            </p>
+</div>
+</div>
+<div class="flex items-start gap-space-xs p-space-sm rounded-lg bg-surface-container-low">
+<div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[16px]">restaurant</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Dietary Triggers (Nidana)</span>
+<p class="font-body-sm text-body-sm text-on-surface font-semibold mt-0.5">
+              High Intake of Pungent (Katu) &amp; Fried Items
+            </p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Frequent late-evening spicy street snacks reported 3 nights during the past week.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Missing Clinical Information (Attention Card) -->
+<section class="rounded-xl bg-amber-50 p-space-md shadow-sm">
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-amber-700 text-[22px] shrink-0">error_outline</span>
+<div class="space-y-1">
+<h3 class="font-title-md text-title-md text-amber-950 font-semibold">Missing Clinical Parameters</h3>
+<p class="font-body-sm text-body-sm text-amber-900 leading-snug">
+            Hydration volume (water intake per 24 hours) and Bristol stool consistency were not yet established during dialogue.
+          </p>
+<div class="flex items-center gap-space-xs pt-1">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-amber-950 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+              Recommended Action: Probe in clinical consult
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Action Deck -->
+<section class="pt-space-xs pb-space-lg space-y-space-xs">
+<button class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 active:bg-primary-container shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+<span>Submit to Clinician for Review</span>
+</button>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="h-11 rounded-xl bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 active:bg-surface-container-high shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+<span>Continue Intake</span>
+</button>
+<button class="h-11 rounded-xl bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 active:bg-surface-container-high shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+<span>Export Clinical PDF</span>
+</button>
+</div>
+</section>
+</div>
+</div></main></body></html>

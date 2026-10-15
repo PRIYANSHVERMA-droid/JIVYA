@@ -1,4 +1,4 @@
-// Service for patient healthcare records integrated with MongoDB REST endpoints
+// Service for patient healthcare records integrated with Server REST endpoints
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -27,8 +27,8 @@ class PatientDataService extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  /// Fetches all clinical data from the MongoDB backend for the current patient
-  Future<void> fetchAllData({String patientId = 'pat-current'}) async {
+  /// Fetches all clinical data from the server backend for the current patient
+  Future<void> fetchAllData({String? patientId}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -44,11 +44,12 @@ class PatientDataService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchAppointments({String patientId = 'pat-current'}) async {
+  Future<void> fetchAppointments({String? patientId}) async {
     try {
-      final res = await http
-          .get(Uri.parse('${ApiConfig.appointmentsUrl}?patientId=$patientId'))
-          .timeout(const Duration(seconds: 4));
+      final uri = (patientId != null && patientId.isNotEmpty)
+          ? Uri.parse('${ApiConfig.appointmentsUrl}?patientId=$patientId')
+          : Uri.parse(ApiConfig.appointmentsUrl);
+      final res = await http.get(uri).timeout(const Duration(seconds: 4));
 
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
@@ -74,15 +75,16 @@ class PatientDataService extends ChangeNotifier {
         }
       }
     } catch (e) {
-      debugPrint('[PatientDataService] Failed to load appointments from MongoDB: $e');
+      debugPrint('[PatientDataService] Failed to load appointments from server: $e');
     }
   }
 
-  Future<void> fetchPrescriptions({String patientId = 'pat-current'}) async {
+  Future<void> fetchPrescriptions({String? patientId}) async {
     try {
-      final res = await http
-          .get(Uri.parse('${ApiConfig.prescriptionsUrl}?patientId=$patientId'))
-          .timeout(const Duration(seconds: 4));
+      final uri = (patientId != null && patientId.isNotEmpty)
+          ? Uri.parse('${ApiConfig.prescriptionsUrl}?patientId=$patientId')
+          : Uri.parse(ApiConfig.prescriptionsUrl);
+      final res = await http.get(uri).timeout(const Duration(seconds: 4));
 
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
@@ -115,15 +117,16 @@ class PatientDataService extends ChangeNotifier {
         }
       }
     } catch (e) {
-      debugPrint('[PatientDataService] Failed to load prescriptions from MongoDB: $e');
+      debugPrint('[PatientDataService] Failed to load prescriptions from server: $e');
     }
   }
 
-  Future<void> fetchRecords({String patientId = 'pat-current'}) async {
+  Future<void> fetchRecords({String? patientId}) async {
     try {
-      final res = await http
-          .get(Uri.parse('${ApiConfig.recordsUrl}?patientId=$patientId'))
-          .timeout(const Duration(seconds: 4));
+      final uri = (patientId != null && patientId.isNotEmpty)
+          ? Uri.parse('${ApiConfig.recordsUrl}?patientId=$patientId')
+          : Uri.parse(ApiConfig.recordsUrl);
+      final res = await http.get(uri).timeout(const Duration(seconds: 4));
 
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
@@ -146,15 +149,16 @@ class PatientDataService extends ChangeNotifier {
         }
       }
     } catch (e) {
-      debugPrint('[PatientDataService] Failed to load records from MongoDB: $e');
+      debugPrint('[PatientDataService] Failed to load records from server: $e');
     }
   }
 
-  Future<void> fetchReports({String patientId = 'pat-current'}) async {
+  Future<void> fetchReports({String? patientId}) async {
     try {
-      final res = await http
-          .get(Uri.parse('${ApiConfig.reportsUrl}?patientId=$patientId'))
-          .timeout(const Duration(seconds: 4));
+      final uri = (patientId != null && patientId.isNotEmpty)
+          ? Uri.parse('${ApiConfig.reportsUrl}?patientId=$patientId')
+          : Uri.parse(ApiConfig.reportsUrl);
+      final res = await http.get(uri).timeout(const Duration(seconds: 4));
 
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
@@ -176,7 +180,7 @@ class PatientDataService extends ChangeNotifier {
         }
       }
     } catch (e) {
-      debugPrint('[PatientDataService] Failed to load reports from MongoDB: $e');
+      debugPrint('[PatientDataService] Failed to load reports from server: $e');
     }
   }
 }

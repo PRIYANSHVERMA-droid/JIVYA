@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:clerk_flutter/clerk_flutter.dart';
+import 'package:clerk_auth/clerk_auth.dart' as clerk;
 import 'package:provider/provider.dart';
 import 'config/clerk_config.dart';
 import 'screens/auth/login_screen.dart';
@@ -44,17 +45,74 @@ class JivyyaApp extends StatelessWidget {
           title: "JIVYYA Health",
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
-          home: ClerkAuthBuilder(
-            signedInBuilder: (context, authState) =>
-                HomeScreen(user: authState.client.user ?? authState.user),
-            signedOutBuilder: (context, authState) => const LoginScreen(),
-            signingInBuilder: (context, authState) => const _AuthLoadingScreen(),
-            signingUpBuilder: (context, authState) => const _AuthLoadingScreen(),
-            builder: (context, authState) => const _AuthLoadingScreen(),
-          ),
+          home: const AuthGate(),
         ),
       ),
     );
+  }
+}
+
+/// Dynamic Authentication Gate
+///
+/// Reliably resolves user session state across Clerk SDK beta data models,
+/// activates pending sessions upon successful login, and guarantees the app
+/// does not get stuck on a persistent loading spinner.
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _isActivating = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ClerkAuth.of(context);
+
+    // 1. Initial boot: show loading indicator while Clerk initializes from cache/network
+    if (authState.isNotAvailable) {
+      return const _AuthLoadingScreen();
+    }
+
+    // 2. Resolve user across all possible Clerk state locations
+    final clerk.User? user = authState.client.user ??
+        authState.user ??
+        (authState.client.sessions.isNotEmpty
+            ? authState.client.sessions.first.user
+            : null);
+
+    // 3. If an active session exists in client.sessions but activeSession / client.user is null,
+    // ensure the session is touched/activated asynchronously
+    if (user != null && authState.client.user == null && !_isActivating) {
+      final session = authState.client.activeSession ??
+          (authState.client.sessions.isNotEmpty
+              ? authState.client.sessions.first
+              : null);
+      if (session != null) {
+        _isActivating = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          try {
+            await authState.activate(session);
+            await authState.refreshClient();
+          } catch (_) {
+          } finally {
+            if (mounted) {
+              setState(() => _isActivating = false);
+            }
+          }
+        });
+      }
+    }
+
+    // 4. When authenticated, render HomeScreen
+    if (user != null) {
+      return HomeScreen(user: user);
+    }
+
+    // 5. When signed out or in the process of signing in, display LoginScreen
+    return const LoginScreen();
   }
 }
 

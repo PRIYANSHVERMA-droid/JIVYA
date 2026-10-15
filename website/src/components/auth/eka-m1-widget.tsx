@@ -102,7 +102,7 @@ function extractAbhaDetails(input: any) {
 }
 
 export function EkaM1Widget({
-  clientId = "EC_1789067028716",
+  clientId = process.env.NEXT_PUBLIC_EKA_CLIENT_ID || "",
   env = "production",
   onSuccessRedirect = "/dashboard/patient",
   containerId = "abdm-slot",

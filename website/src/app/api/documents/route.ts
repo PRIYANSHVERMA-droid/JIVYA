@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabase } from "@/lib/db/mongodb";
-import { COLLECTIONS, MongoPatientDocument } from "@/lib/db/models";
+import { auth } from "@clerk/nextjs/server";
+import { getDatabase } from "@/lib/db/store";
+import { COLLECTIONS, PatientDocumentRecord } from "@/lib/db/models";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
 
     const db = await getDatabase();
     const rawDocs = await db
-      .collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS)
+      .collection<PatientDocumentRecord>(COLLECTIONS.DOCUMENTS)
       .find(query)
       .sort({ createdAt: -1 })
       .limit(limit)
@@ -42,12 +43,13 @@ export async function GET(request: NextRequest) {
       storageUrl: doc.storageUrl,
       thumbnailUrl: doc.thumbnailUrl,
       extractedData: doc.extractedData,
-      gridFsFileId: doc.gridFsFileId,
+      gridFsFileId: doc.gridFsFileId || doc.fileId,
+      fileId: doc.fileId || doc.gridFsFileId,
     }));
 
     return NextResponse.json({ success: true, documents });
   } catch (error: any) {
-    console.error("[MongoDB Get Documents Error]:", error);
+    console.error("[Get Documents Error]:", error);
     return NextResponse.json(
       { success: false, error: error.message || "Failed to fetch documents", documents: [] },
       { status: 500 }
@@ -57,6 +59,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const { userId } = await auth().catch(() => ({ userId: null }));
     const body = await request.json();
     const doc = body.document || body;
 
@@ -67,7 +70,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const docRecord: MongoPatientDocument = {
+    const patientId = doc.patientId || userId;
+    if (!patientId) {
+      return NextResponse.json(
+        { success: false, error: "Patient ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const docRecord: PatientDocumentRecord = {
       id: doc.id,
       name: doc.name,
       kind: doc.kind || "pdf",
@@ -79,18 +90,19 @@ export async function POST(request: NextRequest) {
       status: doc.status || "processed",
       uploadedAt: doc.uploadedAt || new Date().toISOString(),
       documentDate: doc.documentDate || new Date().toISOString().split("T")[0],
-      patientId: doc.patientId || "pat-current",
-      hospitalId: doc.hospitalId || "hosp-001",
-      storageUrl: doc.storageUrl || "/dashboard/patient/prescriptions",
+      patientId,
+      hospitalId: doc.hospitalId,
+      storageUrl: doc.storageUrl,
       thumbnailUrl: doc.thumbnailUrl,
       extractedData: doc.extractedData,
-      gridFsFileId: doc.gridFsFileId || "",
+      gridFsFileId: doc.gridFsFileId || doc.fileId || "",
+      fileId: doc.fileId || doc.gridFsFileId || "",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
     const db = await getDatabase();
-    await db.collection<MongoPatientDocument>(COLLECTIONS.DOCUMENTS).updateOne(
+    await db.collection<PatientDocumentRecord>(COLLECTIONS.DOCUMENTS).updateOne(
       { id: doc.id },
       { $set: docRecord },
       { upsert: true }

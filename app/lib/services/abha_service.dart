@@ -182,6 +182,15 @@ class AbhaService {
       },
     );
     await authState.refreshClient();
+
+    // If an active session is present but user not populated, activate the session
+    final session = authState.client.activeSession ??
+        (authState.client.sessions.isNotEmpty ? authState.client.sessions.first : null);
+    if (session != null && authState.client.user == null) {
+      await authState.activate(session);
+      await authState.refreshClient();
+    }
+
     authState.update();
   }
 

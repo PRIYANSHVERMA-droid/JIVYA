@@ -29,6 +29,7 @@ import { clinicalSummaryService } from "@/services/clinicalSummaryService";
 import { INDIAN_LANGUAGES, useLanguage } from "@/context/language-context";
 import { usePrefersReducedMotion, useMediaQuery } from "@/hooks/use-capabilities";
 import { getStoredAppointments, saveStoredAppointment } from "@/data/mock";
+import { useUser } from "@clerk/nextjs";
 
 interface Props {
   availableDocuments?: PatientDocument[];
@@ -36,6 +37,7 @@ interface Props {
   className?: string;
   fullPage?: boolean;
   patientName?: string;
+  patientId?: string;
   activeAppointment?: Appointment | null;
 }
 
@@ -148,8 +150,10 @@ export function JivyyaAssistant({
   className = "",
   fullPage = false,
   patientName: propPatientName,
+  patientId: propPatientId,
   activeAppointment: propActiveAppointment,
 }: Props) {
+  const { user } = useUser();
   const { language, setLanguage, currentLangOption } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -410,11 +414,12 @@ export function JivyyaAssistant({
             }).catch(() => {});
           }
 
+          const resolvedPatientId = propPatientId || user?.id || activeAppointment?.patientId || "";
           fetch("/api/data/summaries", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              patientId: "pat-current",
+              patientId: resolvedPatientId,
               source: "chatbot",
               aiChatSummary: result.summary,
               clinicalNotes: result.summary,
