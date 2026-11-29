@@ -1,233 +1,241 @@
-# Jivyya Healthcare Monorepo
+# JIVYYA Healthcare Platform Monorepo
 
-Unified healthcare ecosystem monorepo powering:
-1. **`website/`**: Next.js 14+ clinical and administrative web portal with role-based dashboards (`doctor`, `admin`, `patient`).
-2. **`app/`**: Flutter patient application (Android, iOS & Web).
-3. **`shared/`**: Shared API contracts, role/RBAC specifications, and design system tokens.
+Unified digital healthcare ecosystem connecting patients, doctors, and hospital administrators across web, mobile, and clinical AI services:
+
+1. **`website/`**: Next.js 16 (React 19, App Router, TypeScript, Tailwind CSS) web portal with role-based workspaces (`patient`, `doctor`, `admin`, `super_admin`) and REST API routes.
+2. **`app/`**: Flutter 3.16+ patient application (Android, iOS & Web) featuring Clerk SSO, ABHA (ABDM) linking, AI clinical assistant, digital intake, appointments, prescriptions, and lab reports.
+3. **`backend/`**: FastAPI clinical backend & medical OCR/structuring service powered by PostgreSQL (SQLAlchemy 2.0 + Alembic), Clerk JWT verification, PaddleOCR, and pluggable storage (`local` / AWS S3).
+4. **`shared/`**: Cross-platform API contracts, RBAC specifications, and design system tokens.
+5. **`scripts/` & `docs/`**: PostgreSQL provisioning, automated AWS S3 backup/restore scripts, and disaster recovery documentation.
 
 ---
 
 ## 📁 Repository Structure
 
-```
-jivyya/
-├── website/                     # Next.js 14+ (App Router, TypeScript, Tailwind CSS, Clerk)
+```text
+JIVYA/
+├── website/                              # Next.js 16 Web Portal & API Gateway
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── (auth)/
-│   │   │   │   ├── sign-in/[[...sign-in]]/page.tsx
-│   │   │   │   └── sign-up/[[...sign-up]]/page.tsx
+│   │   │   ├── (auth)/                   # Clerk sign-in & sign-up routes
+│   │   │   ├── api/                      # REST endpoints (assistant, clinical-summary, data, documents, files, ocr, abdm, platform, webhooks)
 │   │   │   ├── dashboard/
-│   │   │   │   ├── page.tsx               # Dynamic role redirector
-│   │   │   │   ├── doctor/page.tsx        # Doctor clinical portal
-│   │   │   │   ├── admin/page.tsx         # Admin console
-│   │   │   │   └── patient/page.tsx       # Patient web portal
-│   │   │   ├── unauthorized/page.tsx      # Role access denied / 403 handler
-│   │   │   ├── layout.tsx                 # Root layout with ClerkProvider
-│   │   │   └── page.tsx                   # Landing page
-│   │   ├── middleware.ts                  # Clerk route matcher & RBAC enforcement
-│   │   └── types/globals.d.ts             # CustomJwtSessionClaims typing
-│   ├── .env.example                       # Web environment variables
+│   │   │   │   ├── page.tsx              # Dynamic role router
+│   │   │   │   ├── patient/              # Patient portal (appointments, assistant, documents, prescriptions, records, reports, security)
+│   │   │   │   ├── doctor/               # Doctor clinical workspace
+│   │   │   │   ├── admin/                # Hospital admin console & staff invitations (/invite)
+│   │   │   │   └── platform-admin/       # Super-admin hospital onboarding & approvals
+│   │   │   └── unauthorized/             # 403 / RBAC access denied handler
+│   │   ├── lib/
+│   │   │   ├── db/                       # PostgreSQL connection pool & repositories
+│   │   │   └── storage/                  # Local & S3 document storage adapters
+│   │   └── middleware.ts                 # Clerk authentication & RBAC route protection
+│   ├── scripts/                          # Cross-app PostgreSQL verification scripts
 │   └── package.json
 │
-├── app/                         # Flutter Patient App (Android, iOS & Web)
+├── app/                                  # Flutter Patient App (Android, iOS & Web)
 │   ├── lib/
-│   │   ├── config/
-│   │   │   └── clerk_config.dart          # Publishable key resolver (.env / --dart-define)
-│   │   ├── models/
-│   │   │   └── user_role.dart             # Role enum & metadata parser
-│   │   ├── screens/
-│   │   │   ├── auth/login_screen.dart     # Patient sign-in UI (Clerk authentication)
-│   │   │   └── home/home_screen.dart      # Patient home with dynamic role & sign out
-│   │   ├── services/
-│   │   │   └── auth_service.dart          # Clerk metadata extraction & user parsing
-│   │   ├── widgets/
-│   │   │   └── custom_app_bar.dart        # Reusable app header
-│   │   └── main.dart                      # ClerkAuth root provider
-│   ├── .env.example                       # App environment variables
+│   │   ├── config/                       # Clerk, API, and ABHA configuration
+│   │   ├── models/                       # Domain models (patient, intake, document, ABHA, chat, roles)
+│   │   ├── screens/                      # Auth, Home, Assistant, Intake, Appointments, Consultations, Documents, Prescriptions, Records, Reports, Profile
+│   │   ├── services/                     # Auth, Assistant, Document, Intake, Patient Data, OAuth & ABHA services
+│   │   ├── widgets/                      # Reusable UI components & ABHA/QR dialogs
+│   │   └── main.dart                     # App entry point & ClerkAuth provider
+│   ├── test/                             # Widget & assistant safety unit tests
 │   └── pubspec.yaml
 │
-├── shared/                      # Shared contracts and design tokens
-│   ├── api-contract.md          # Data models, headers, and API specifications
-│   ├── design-tokens.json       # Color palette, spacing, radii tokens
-│   └── roles-and-auth.md        # Detailed RBAC and publicMetadata guide
+├── backend/                              # FastAPI Clinical & Medical OCR Service
+│   ├── alembic/                          # Database schema migrations (001_initial_schema, etc.)
+│   ├── app/
+│   │   ├── core/                         # Settings (Pydantic) & Clerk JWT/RBAC verification
+│   │   ├── db/                           # SQLAlchemy 2.0 models, session pool & clinical repositories
+│   │   └── storage/                      # Pluggable binary storage adapters (Local & AWS S3)
+│   ├── tests/                            # Pytest suite (auth/JWT, RBAC, DB persistence, OCR, S3/local storage)
+│   ├── ocr_server.py                     # FastAPI application & PaddleOCR / heuristic structuring engine
+│   ├── alembic.ini
+│   └── requirements.txt
 │
-└── README.md                    # This document
+├── shared/                               # Cross-platform specifications
+│   ├── api-contract.md                   # Shared REST contracts & payload schemas
+│   ├── design-tokens.json                # Color palette, typography, spacing & radius tokens
+│   └── roles-and-auth.md                 # Unified Clerk identity & RBAC architecture
+│
+├── scripts/                              # Database operations & disaster recovery
+│   ├── setup_permanent_postgres.sql      # PostgreSQL database/role bootstrap script
+│   ├── backup_postgres_to_s3.py          # Automated pg_dump logical snapshot + S3 upload
+│   └── restore_postgres_from_s3.py       # Automated S3/local restore & verification drill
+│
+├── docs/
+│   └── backup_and_recovery.md            # Backup tiers, S3 IAM hardening & PITR guide
+│
+├── .env.example                          # Root platform environment variable template
+└── README.md
 ```
 
 ---
 
-## 🔑 Clerk Authentication Setup (Manual Setup)
+## 🔐 Unified Authentication & RBAC (Clerk)
 
-Both the Next.js web application and the Flutter application connect to the **SAME Clerk instance**. An account created or updated on one platform is instantly recognized by the other.
+Both `website/`, `app/`, and `backend/` share a single **Clerk** identity instance. Roles are stored in `user.publicMetadata.role` (read-only on clients, writable only via Clerk Backend API or Webhooks).
 
-### 1. Get Your Clerk API Keys (Manual Setup)
-1. Log in to your [Clerk Dashboard](https://dashboard.clerk.com).
-2. Select your application (`JIVYYA`).
-3. In the sidebar, navigate to **Configure > API Keys** (Manual Setup).
-4. Copy:
-   - **Publishable Key**: starts with `pk_test_...` (or `pk_live_...`)
-   - **Secret Key**: starts with `sk_test_...` (or `sk_live_...`)
+### Supported Roles
 
-### 2. Configure Clerk Session Token (Recommended for High Performance)
-To allow Next.js middleware to inspect roles without making additional backend queries:
-1. In Clerk Dashboard, navigate to **Configure > Sessions**.
-2. Click **Customize session token**.
-3. Add the `metadata` claim template:
+| Role | Access Scope | Web Route | Onboarding Flow |
+|---|---|---|---|
+| `patient` | Flutter App + Patient Web Portal | `/dashboard/patient` | Automatic on self-signup via `user.created` Clerk webhook |
+| `doctor` | Doctor Clinical Portal | `/dashboard/doctor` | Controlled email invitation from Admin Console (`/dashboard/admin/invite`) |
+| `admin` | Hospital Admin Console | `/dashboard/admin` | Controlled email invitation or hospital approval |
+| `super_admin` | Platform Governance Console | `/dashboard/platform-admin` | Provisioned at platform level to review/approve hospital applications |
+
+### Clerk Dashboard Setup
+1. **API Keys**: In [Clerk Dashboard](https://dashboard.clerk.com) → **Configure → API Keys**, copy your **Publishable Key** (`pk_test_...`) and **Secret Key** (`sk_test_...`).
+2. **Session Token Claims**: Navigate to **Configure → Sessions → Customize session token** and add:
    ```json
    {
      "metadata": "{{user.public_metadata}}"
    }
    ```
-4. Click **Save Changes**.
-
-### 3. Role Assignment Architecture
-
-JIVYYA uses an automated and controlled role assignment architecture via Clerk `publicMetadata.role`:
-
-- **Automatic Patient Role Assignment (Self-Registration):**
-  - When a patient registers via the normal sign-up flow (`/sign-up`), a Clerk webhook fires the `user.created` event to `/api/webhooks/clerk`.
-  - The webhook handler uses Svix signature verification and updates the user's metadata to `{ publicMetadata: { role: "patient" } }`.
-  - This ensures all self-registered accounts default to the `"patient"` role without manual admin intervention.
-
-- **Controlled Doctor & Admin Role Assignment (Admin Invitations):**
-  - Doctors and administrators **cannot self-assign** elevated roles.
-  - An existing administrator must invite them through the Admin Portal at `/dashboard/admin/invite`.
-  - The invitation endpoint (`/api/admin/invite-user`) verifies on the server side that the requester has `role === "admin"`, then creates a Clerk invitation via `clerkClient.invitations.createInvitation` with `publicMetadata: { role: <doctor | admin> }`.
-  - When the invitee accepts the email invitation and creates their account, they immediately receive their pre-configured role—never defaulting to `"patient"`.
-
-### 4. Clerk Webhook Registration (Required Setup)
-
-To enable automatic role assignment:
-1. Go to your [Clerk Dashboard](https://dashboard.clerk.com) -> **Configure** -> **Webhooks**.
-2. Click **Add Endpoint**.
-3. **Endpoint URL**:
-   - Deployed: `https://<your-domain>/api/webhooks/clerk`
-   - Local Testing: Use a tunnel tool such as ngrok (`https://<ngrok-id>.ngrok-free.app/api/webhooks/clerk`)
-4. **Subscribe to events**: Select `user.created`.
-5. Click **Create**.
-6. Copy the **Signing Secret** (starts with `whsec_`) and set it in your `.env.local` / deployment environment as `CLERK_WEBHOOK_SIGNING_SECRET`.
+3. **Webhook Registration**: Navigate to **Configure → Webhooks → Add Endpoint**:
+   - **URL**: `https://<your-domain>/api/webhooks/clerk` (use ngrok for local testing)
+   - **Events**: `user.created`
+   - Copy the **Signing Secret** (`whsec_...`) into `CLERK_WEBHOOK_SIGNING_SECRET`.
 
 ---
 
-## 🚀 Running the Next.js Website
+## 🗄️ Database & Storage Architecture
 
-### 1. Configure Environment Variables
-In the `website/` directory, create `.env.local`:
-```bash
-cd website
-cp .env.example .env.local
-```
-Edit `website/.env.local`:
-```env
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_your_actual_publishable_key
-CLERK_SECRET_KEY=sk_test_your_actual_secret_key
-
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
-```
-
-### 2. Install & Start Development Server
-```bash
-npm install
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+- **Authoritative Database (PostgreSQL)**: Single source of truth shared across the Next.js server (`pg`) and FastAPI backend (`SQLAlchemy 2.0` + `psycopg` v3). Core entities include `organizations`, `app_users`, `memberships`, `patients`, consultations, clinical summaries, structured findings, appointments, prescriptions, medical records, diagnostic reports, clinical intakes, and documents.
+- **Document & Media Storage**: Configurable via `STORAGE_TYPE`:
+  - `local` (default for dev): Streams binary uploads (JPG, PNG, HEIC, PDF) to `./storage/uploads`.
+  - `s3` (production): Stores encrypted clinical documents in private AWS S3 buckets (`AWS_S3_BUCKET`).
+- **ABDM / ABHA Integration**: Supports Ayushman Bharat Health Account (ABHA) M1 workflows via Eka Care SDK (`EKA_CLIENT_ID`).
 
 ---
 
-## 📱 Running the Flutter App
+## 🚀 Getting Started
 
-### 1. Configure Environment Variables
-In the `app/` directory, copy `.env.example` to `.env`:
+### Prerequisites
+- **Node.js** 20+ & `npm`
+- **Python** 3.11+
+- **PostgreSQL** 15+
+- **Flutter SDK** 3.16+ (Dart >= 3.2.0)
+
+### 1. Database Setup (PostgreSQL)
+
+Create the local database user and schema, then run Alembic migrations:
+
+```bash
+# Optional: bootstrap role & database via psql
+psql -U postgres -f scripts/setup_permanent_postgres.sql
+
+# Run schema migrations from backend/
+cd backend
+python -m venv ../.venv
+# Windows PowerShell:
+..\.venv\Scripts\Activate.ps1
+# macOS/Linux: source ../.venv/bin/activate
+
+pip install -r requirements.txt
+alembic upgrade head
+```
+
+### 2. Run the FastAPI Clinical & OCR Backend (`backend/`)
+
+1. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` and Clerk keys:
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
+2. Start the FastAPI server on port `8000`:
+   ```bash
+   uvicorn backend.ocr_server:app --host 127.0.0.1 --port 8000 --reload
+   ```
+   > **Note**: If `paddleocr` / `paddlepaddle` are not installed, `ocr_server.py` automatically falls back to deterministic medical extraction heuristics so local development works out of the box.
+
+### 3. Run the Next.js Web Portal (`website/`)
+
+1. Configure environment variables (copy from root `.env.example` or `website/.env.example` into `website/.env.local`):
+   ```env
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+   CLERK_SECRET_KEY=sk_test_...
+   CLERK_WEBHOOK_SIGNING_SECRET=whsec_...
+
+   DATABASE_URL=postgresql://jivyya_app:your_secure_password_here@localhost:5432/jivyya
+   STORAGE_TYPE=local
+   LOCAL_STORAGE_DIR=../storage/uploads
+
+   OCR_API_URL=http://127.0.0.1:8000/ocr
+   NEXT_PUBLIC_OCR_API_URL=http://127.0.0.1:8000/ocr
+   SPEECH_API_URL=http://127.0.0.1:8000/api/speech/transcribe
+   ```
+2. Install dependencies and start the dev server:
+   ```bash
+   cd website
+   npm install
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
+
+### 4. Run the Flutter Patient App (`app/`)
+
+1. Copy `app/.env.example` to `app/.env`:
+   ```env
+   CLERK_PUBLISHABLE_KEY=pk_test_...
+   # Use http://10.0.2.2:3000 for Android Emulator, or http://localhost:3000 for Web/iOS Simulator
+   API_BASE_URL=http://localhost:3000
+   ```
+2. Fetch packages and launch:
+   ```bash
+   cd app
+   flutter pub get
+
+   # Run on Chrome (Web)
+   flutter run -d chrome
+
+   # Run on Android Emulator / Device
+   flutter run -d android
+   ```
+   *(Alternatively pass `--dart-define=CLERK_PUBLISHABLE_KEY=pk_test_...` at build time.)*
+
+---
+
+## 🧪 Testing & Verification
+
+### Backend Automated Tests (`pytest`)
+Covers Clerk JWT authentication, RBAC enforcement, PostgreSQL persistence across restarts, document storage, clinical summaries, and structured findings:
+```bash
+pytest backend/tests
+```
+
+### Flutter Tests
 ```bash
 cd app
-cp .env.example .env
-```
-Edit `app/.env`:
-```env
-CLERK_PUBLISHABLE_KEY=pk_test_your_actual_publishable_key
-CLERK_SECRET_KEY=sk_test_your_actual_secret_key
-
-# Backend REST API (http://10.0.2.2:3000 for Android emulator)
-API_BASE_URL=http://localhost:3000
+flutter test
 ```
 
-### 2. Install Packages & Run
+### Cross-Platform Verification Flow
+1. Sign up as a new user at `http://localhost:3000/sign-up` (automatically receives `role: "patient"` via Clerk webhook, or defaults to patient view).
+2. Upload a lab report or prescription from either the **Web Patient Portal** (`/dashboard/patient/documents`) or the **Flutter App**; verify OCR extraction and unified PostgreSQL persistence across both clients.
+3. Log in as an `admin` at `/dashboard/admin/invite` to invite a `doctor`, then verify clinical summaries, intakes, and patient records in `/dashboard/doctor`.
+
+---
+
+## 🛡️ Backups & Disaster Recovery
+
+Logical PostgreSQL snapshots (`pg_dump -Fc`) with SHA-256 checksums and AWS S3 retention are built into `scripts/`:
+
 ```bash
-flutter pub get
+# Create compressed backup (saves locally to ./storage/backups/ or uploads to S3 if configured)
+python scripts/backup_postgres_to_s3.py
 
-# Run on Chrome (Web)
-flutter run -d chrome
-
-# Run on Android Device / Emulator
-flutter run -d android
+# Verify & restore latest backup
+python scripts/restore_postgres_from_s3.py
 ```
 
----
-
-## 📂 Unified Server Storage Architecture (Images, Data & Documents)
-
-Both the Next.js web portal and the Flutter app use the unified server REST endpoints and file store:
-- **Binary File Storage (Images & Documents)**: High-speed server binary storage supporting files of any size (JPG, PNG, HEIC, PDF).
-- **File Upload Endpoint**: `POST /api/documents/upload` (multipart streaming directly to server file store).
-- **File Retrieval & Image Serving**: `GET /api/files/:id` (streams directly with proper MIME type and caching).
-- **Core Clinical Collections**:
-  - `documents`: Document metadata with file pointer and extracted clinical insights.
-  - `appointments`: Patient appointment schedule and status.
-  - `prescriptions`: Active & historic prescriptions with structured medication lists.
-  - `medical_records`: Diagnoses, clinical notes, and treatment plans.
-  - `diagnostic_reports`: Lab results with abnormal flag parameters.
-  - `clinical_intakes`: Digital triage questionnaire submissions.
-
-Alternatively, pass the publishable key directly at compile time:
-```bash
-flutter run -d chrome --dart-define=CLERK_PUBLISHABLE_KEY=pk_test_your_actual_publishable_key
-```
+See [docs/backup_and_recovery.md](./docs/backup_and_recovery.md) for S3 bucket hardening, IAM policies, and Point-In-Time Recovery (PITR) setup.
 
 ---
 
-## ⚠️ Known Limitations & Flutter Integration Notes
+## ⚠️ Technical Notes
 
-1. **Package Status (`clerk_flutter` and `clerk_auth`)**:
-   - Package chosen: `clerk_flutter: ^0.0.18-beta` (with `clerk_auth: ^0.0.18-beta`).
-   - Publisher: `clerk.com` / `clerk-community` on pub.dev.
-   - Status: Active **Beta**. Breaking API changes may occur prior to v1.0. All Clerk calls are abstracted in `lib/services/auth_service.dart` and `lib/config/clerk_config.dart` to minimize upstream churn.
-
-2. **Cross-Platform Account Recognition (Website & App)**:
-   - **Confirmed**: A user registered via the Next.js website signs into the Flutter app using the exact same credentials because both frontends communicate with the same Clerk instance.
-   - User creation can happen directly via the website sign-up flow (`/sign-up`), or via Clerk's prebuilt authentication widgets.
-
-3. **Role Retrieval from `publicMetadata`**:
-   - The Flutter SDK retrieves `user.publicMetadata['role']` upon session synchronization.
-   - Because `publicMetadata` is read-only on client SDKs, role edits must be performed via the Clerk Dashboard or via Clerk's Backend API (`CLERK_SECRET_KEY`).
-
-4. **Direct REST API Fallback Architecture**:
-   If the team ever needs to bypass the community Flutter SDK in favor of direct HTTP calls, Clerk exposes the Frontend API (FAPI):
-   - **Sign In Initiation**:
-     ```http
-     POST https://<your-clerk-frontend-api>/v1/client/sign_ins
-     Content-Type: application/x-www-form-urlencoded
-
-     identifier=patient@example.com&password=yourpassword
-     ```
-   - **Session Token & User Profile Retrieval**:
-     ```http
-     GET https://<your-clerk-frontend-api>/v1/client
-     Authorization: Bearer <session_token>
-     ```
-   - The user's `public_metadata` is returned in the `response.user.public_metadata` payload.
-
----
-
-## 🧪 Verification Walkthrough
-
-1. **Sign Up on Website**:
-   - Navigate to `http://localhost:3000/sign-up` and create an account (e.g., `patient1@example.com`).
-   - Set the role to `"patient"` in the Clerk Dashboard.
-2. **Log In on Flutter App**:
-   - Run `flutter run -d chrome` in `app/`.
-   - Sign in with `patient1@example.com`.
-   - The Home Screen reads `user.publicMetadata['role']` and displays `Role: PATIENT` with an active session indicator and a single-click "Log Out" button.
+- **Clerk Flutter SDK (`clerk_flutter: ^0.0.18-beta`)**: Currently in beta. All Clerk interactions in Flutter are isolated inside `app/lib/services/auth_service.dart` and `app/lib/config/clerk_config.dart` to insulate UI screens from upstream SDK changes.
+- **Secrets Hygiene**: Never commit real `.env`, `.env.local`, `backend/.env`, or unmasked ABDM client secrets to version control.
